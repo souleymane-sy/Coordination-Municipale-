@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4f6c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coordination">
+<title>COORDINATION MUNICIPALE (Commune de Thiaroye sur Mer)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1519);--ink:light-dark(#0f1f28,#e5eef2);--mut:light-dark(#4d5f68,#9db1ba);--line:light-dark(#d9e1e5,#23353d);--panel:light-dark(#f5f1ea,#122128);--sea:light-dark(#0b4f6c,#0d5f80);--sea2:light-dark(#083b51,#08384c);--acc:#00853f;--gold:#f2c200;--red:light-dark(#b3261e,#ff8a80);--chip:light-dark(#e7f1ec,#123326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}/* couleurs de suivi */.c-rouge{--k:#c62828}.c-orange{--k:#e08a00}.c-violet{--k:#7b4bb7}.c-bleu{--k:#1f6fb5}.c-gris{--k:#7a7a7a}.c-vert{--k:#2e7d32}.tag.c-rouge,.tag.c-orange,.tag.c-violet,.tag.c-bleu,.tag.c-gris,.tag.c-vert{background:var(--k);color:#fff}.card.kc{border-top:5px solid var(--k)}.card.kc .stat{color:var(--k)}.c-rappel{border-inline-start:6px solid #c62828}.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#c62828;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;margin-inline-start:4px}.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}.pcard img,.pph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}.pph{display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:700;font-size:26px}td.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.fbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}.fbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}html{scroll-padding-top:72px}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{background:var(--sea2);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;margin-inline-end:auto}
+.brand img,.brand svg{width:42px;height:42px;border-radius:50%;background:#fff;object-fit:contain}
+.brand small{display:block;font-weight:400;font-size:13px;opacity:.8}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a:hover,nav a[aria-current]{background:rgba(255,255,255,.14)}
+nav a[aria-current]{box-shadow:inset 0 -3px 0 var(--gold)}
+.me{font-size:14px;display:flex;align-items:center;gap:8px}
+.me b{display:block}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.del{color:var(--red)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+label span{display:block;margin-bottom:4px}
+.hero{background:var(--sea);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:48px}
+.hero p{font-size:17px;max-width:60ch;opacity:.95}
+.hero svg.scene{width:100%;height:auto;border-radius:14px;display:block}
+.kicker{font-size:15px;font-weight:600;color:var(--gold);margin-bottom:8px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--acc);font-weight:600;white-space:nowrap}
+.tag.prov{background:light-dark(#fff3c4,#3a3110);color:light-dark(#6b5300,#f2d46b)}
+.tag.off{background:light-dark(#fde2e0,#3d1a18);color:var(--red)}
+.hero .tag.prov{background:var(--gold);color:#1d1600}
+.band{padding-block:48px}
+.band.alt{background:var(--panel)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.step{border-top:6px solid var(--sea);padding:14px 4px 0}
+.step:nth-child(1){border-color:var(--gold)}.step:nth-child(2){border-color:var(--acc)}
+.step b{font-size:28px;font-family:"Libre Caslon Text",serif;color:var(--sea)}
+.step h3{margin:.2em 0}.step p{margin:0;font-size:15px;color:var(--mut)}
+.phases{display:grid;gap:8px;margin-top:16px}
+.ph{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+.ph .bar{height:34px;border-radius:6px;background:var(--line);display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600}
+.ph .bar.on{background:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.stat{font-size:40px;font-family:"Libre Caslon Text",serif;color:var(--sea);line-height:1}
+:root[data-theme=dark] .stat,:root[data-theme=dark] .step b{color:#7cc6e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stat,:root:not([data-theme=light]) .step b{color:#7cc6e6}}
+.muted{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.welcome{background:var(--sea);color:#fff;padding-block:36px}
+.welcome .tag{background:var(--gold);color:#1d1600}
+.org-top{display:grid;justify-items:center;gap:14px;margin:20px 0 28px}
+.org-top .lvl{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.box{border-radius:10px;padding:12px 16px;text-align:center;min-width:220px;background:var(--sea);color:#fff}
+.box.l2{background:var(--sea2)}
+.box small{display:block;opacity:.85;font-size:13px}
+.div{border:1px solid var(--line);border-top:6px solid var(--acc);border-radius:12px;padding:16px}
+.div ul{list-style:none;margin:10px 0 0;padding:0}
+.div li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:start}
+.mx td.y{color:var(--acc);font-weight:600}.mx td.n{color:var(--mut)}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#banner:not(:empty){background:var(--gold);color:#1d1600;font-weight:600}
+#banner .wrap{padding-block:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#banner button{min-height:36px;background:#fff;color:#1d1600}
+dialog{border:0;border-radius:14px;padding:0;width:min(620px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,20,28,.55)}
+dialog form{padding:22px}
+dialog .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.hits button{display:flex;width:100%;justify-content:flex-start;margin-top:6px}
+#toast{position:fixed;inset-inline:0;bottom:18px;display:flex;justify-content:center;pointer-events:none;z-index:20}
+#toast span{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px}
+.note{border-inline-start:4px solid var(--gold);background:var(--panel);padding:12px 14px;border-radius:6px;font-size:15px}
+.logo-prev{width:96px;height:96px;border-radius:50%;border:1px solid var(--line);background:#fff;object-fit:contain}
+footer{background:var(--sea2);color:#cfe1ea;font-size:14px;padding-block:22px}
+code{overflow-wrap:anywhere;font-size:14px;background:var(--panel);padding:2px 6px;border-radius:4px}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.subnav a{padding:10px 14px;text-decoration:none;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent;font-weight:600;color:var(--mut)}
+.subnav a[aria-current]{color:var(--ink);border-color:var(--acc)}
+.docwrap{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:84px;display:grid;gap:2px;max-height:calc(100vh - 100px);overflow:auto}
+.toc button{justify-content:flex-start;text-align:start;border:0;background:transparent;min-height:40px;padding:6px 10px;font-size:15px;line-height:1.3}
+.toc button[aria-current]{background:var(--chip);color:var(--acc);font-weight:600}
+.doc{font-size:16px;max-width:860px}
+.doc h1,.doc h2{font-size:24px;margin-top:1.2em}.doc h3{font-size:19px;margin-top:1em}
+.doc table{display:block;overflow-x:auto;border-collapse:collapse;font-size:14px;margin:12px 0}
+.doc td,.doc th{border:1px solid var(--line);padding:6px 8px;min-width:90px}
+.doc th{background:var(--panel);color:var(--ink)}
+.doc blockquote{margin:0;padding-inline-start:14px;border-inline-start:4px solid var(--line)}
+.doc[contenteditable]{border:2px solid var(--acc);border-radius:10px;padding:16px;min-height:300px;outline:none}
+.tb{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:72px;background:var(--bg);padding:8px 0;z-index:2}
+.texte{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:6px}
+.texte h3{margin:0}
+.hero .logo-big{width:112px;height:112px;border-radius:50%;background:#fff;padding:6px;object-fit:contain;display:block;margin-bottom:16px}
+@media(max-width:860px){.docwrap{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:520px){.steps,.filters,dialog .two{grid-template-columns:minmax(0,1fr)}.ph{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#accueil"><span id="logo"></span><span>COORDINATION MUNICIPALE<small>Commune de Thiaroye sur Mer</small></span></a>
+  <nav id="nav"></nav>
+  <div class="me" id="me"></div>
+</div></header>
+<div id="banner"></div>
+<main id="main"><div class="wrap band"><p>Chargement de la plateforme…</p></div></main>
+<footer><div class="wrap row between"><span>COORDINATION MUNICIPALE, Commune de Thiaroye sur Mer · Système intégré de coordination, de gestion administrative et de pilotage municipal</span><span>Phase 2 · En construction</span></div></footer>
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+<div id="toast"></div>
+<script src="js/purify.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/cm-db.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROLES={MAIRE:{l:'Maire',n:1},SM:{l:'Secrétaire municipal',n:2},SP_COS:{l:'Secrétariat permanent du COS',n:2},CHEF_DIV:{l:'Chef de division ou de service',n:3},CHEF_BUR:{l:'Chef de bureau',n:4},AGENT:{l:'Agent',n:5}};
+const NIV=[
+ {n:1,t:'Autorité municipale',w:'Maire',d:'Tableau de bord général, rapports de synthèse, avancement des missions et indicateurs de performance.'},
+ {n:2,t:'Administration centrale',w:'Secrétaire municipal et Secrétaire permanent du COS',d:'Avec le Maire, seuls à voir toutes les informations de la plateforme. Supervision, coordination, validation et édition des rapports. Le Secrétaire permanent paramètre la plateforme et tient à jour les textes et procédures.'},
+ {n:3,t:'Chefs de division et de service',w:'Chefs de division et responsables de service',d:'Voient tout ce qui concerne leur division ou leur service : bureaux rattachés, personnel, dossiers, activités et observations.'},
+ {n:4,t:'Chefs de bureau',w:'Chefs de bureau',d:'Pilotage opérationnel des missions de leur bureau : réception et imputation des tâches, traitement des dossiers, rapports, difficultés et recommandations.'},
+ {n:5,t:'Agents et services',w:'Agents',d:'Accès limité aux activités, dossiers et informations relevant de leur affectation.'}];
+const PH=[['Phase 1','Architecture institutionnelle, textes et procédures',1],['Phase 2','Registre central et cahiers de bord des services, paramétrables',1],['Phase 3','Tableaux de bord et tableau du Maire',0],['Phase 4','PDC, budget, recettes et performance',0],['Phase 5','Notifications, rapports automatiques, archivage',0]];
+// colonnes : Maire, SM, SP COS, Chef div, Chef bureau, Agent
+const PERMS=[
+ ['Consulter l\'organigramme',1,['o','o','o','o','o','o']],
+ ['Répertoire du personnel',1,['Tout','Tout','Tout','Son service','Son bureau','']],
+ ['Créer et modifier les utilisateurs',1,['','','o','','','']],
+ ['Gérer divisions, services et bureaux',1,['','','o','','','']],
+ ['Consulter les textes et lois, le manuel, le règlement intérieur, la procédure de coordination et la matrice RACI',1,['o','o','o','o','o','o']],
+ ['Modifier le manuel, le règlement intérieur et le cadre juridique',1,['','','o','','','']],
+ ['Paramétrer la plateforme',1,['','','o','','','']],
+ ['Journal des actions',1,['o','o','o','','','']],
+ ['Paramétrer les registres et cahiers de bord',2,['','','o','','','']],
+ ['Créer et imputer des missions',2,['o','o','o','Son service','','']],
+ ['Pilotage opérationnel des missions',2,['Tout','Tout','Tout','Son service','Son bureau','Ses tâches']],
+ ['Traiter les dossiers imputés',2,['','','','o','o','o']],
+ ['Valider et clôturer les missions',2,['','o','o','Son service','','']],
+ ['Consulter les finances : comptes, situation et budget',2,['o','o','o','Chef DAGF seulement','','']],
+ ['Saisir l\'exécution du budget 2027',2,['o','o','o','Chef DAGF seulement','','']],
+ ['Tableau de bord stratégique',3,['o','o','o','','','']],
+ ['Rapports de synthèse',3,['o','o','o','Son service','Son bureau','']]];
+const S={presentation:[],tk:{s:'',r:'',c:'',mine:null},finances:[],execution:[],fin:{tab:'synthese',q:'',doc:''},registres:[],entrees:[],cb:{svc:'',reg:'',q:'',st:'',al:''},regEdit:null,divs:[],burs:[],users:[],journal:[],textes:[],manuel:[],reglement:[],chap:{},tf:{q:'',c:''},dq:'',editing:null,assets:null,params:{},loaded:{},meId:null,owner:false,edit:false,view:null,db:null,user:null,slow:false,nodb:false,f:{q:'',n:'',d:'',s:''},v:''};
+const fullName=u=>u?(`${u.prenom||''} ${u.nom||''}`.trim()||'Titulaire à renseigner'):'';
+const lvl=p=>p?(ROLES[p.roleCode]?.n||5):9;
+const div=id=>S.divs.find(d=>d.id===id);
+const bur=id=>S.burs.find(b=>b.id===id);
+const chefDiv=id=>S.users.find(u=>u.roleCode==='CHEF_DIV'&&u.divisionId===id)||(id==='cos'?S.users.find(u=>u.roleCode==='SP_COS'):id==='sm'?S.users.find(u=>u.roleCode==='SM'):null);
+const chefBur=id=>S.users.find(u=>u.roleCode==='CHEF_BUR'&&u.bureauId===id);
+const byRole=r=>S.users.filter(u=>u.roleCode===r);
+const fmt=d=>{try{return new Date(d).toLocaleString('fr-FR',{timeZone:'Africa/Dakar',dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
+function realProfile(){
+  const u=S.agentId?S.users.find(x=>x.id===S.agentId&&x.statut!=='suspendu'):null;
+  if(u)return u;
+  if(S.compte?.admin)return{id:null,prenom:'Administrateur',nom:'',fonction:'Compte administrateur',roleCode:'SP_COS',virtual:true};
+  return null;
+}
+function profile(){
+  if(S.view){const u=S.users.find(x=>x.id===S.view);if(u)return{...u,preview:true}}
+  return realProfile();
+}
+const isAdmin=p=>!!p&&!p.preview&&p.roleCode==='SP_COS'&&S.edit;
+function scopeUsers(p){const n=lvl(p);if(n<=2)return S.users;if(n===3)return S.users.filter(u=>p.divisionId&&u.divisionId===p.divisionId);if(n===4)return S.users.filter(u=>p.bureauId&&u.bureauId===p.bureauId);return S.users.filter(u=>u.id===p.id)}
+function toast(m){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3200)}
+function provLogo(sz){return`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" role="img" aria-label="Logo provisoire"><circle cx="50" cy="50" r="48" fill="#0b4f6c"/><circle cx="64" cy="36" r="11" fill="#f2c200"/><path d="M8 62q10-7 21 0t21 0 21 0 21 0v30H8z" fill="#2f8fb5"/><path d="M8 72q10-6 21 0t21 0 21 0 21 0v24H8z" fill="#083b51"/><path d="M24 58h52l-8 8H32z" fill="#00853f"/><path d="M28 58h44" stroke="#f2c200" stroke-width="3"/><path d="M48 58V26l14 26z" fill="#fff"/><text x="50" y="92" font-size="9" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">TSM</text></svg>`}
+const logoHtml=sz=>{const l=S.params.logo,u=blobUrl(S.params.logoId);return typeof l==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(l)?`<img src="${esc(l)}" alt="Logo de la Commune" width="${sz}" height="${sz}">`:u?`<img src="${u}" alt="Logo de la Commune" width="${sz}" height="${sz}">`:provLogo(sz)};
+const scene=`<svg class="scene" viewBox="0 0 640 420" role="img" aria-label="Le littoral de Thiaroye sur Mer : mer, pirogues et soleil">
+<rect width="640" height="420" fill="#0e6a8f"/><rect width="640" height="200" fill="#f6d77a"/><rect y="120" width="640" height="80" fill="#f2b84b"/>
+<circle cx="470" cy="150" r="56" fill="#fff2b8"/>
+<path d="M0 200h640v220H0z" fill="#127aa3"/>
+<path d="M0 230q40-14 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0v30H0z" fill="#1d8fba" opacity=".8"/>
+<path d="M0 300q40-14 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0v120H0z" fill="#0b4f6c"/>
+<path d="M0 350q40-12 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0v70H0z" fill="#083b51"/>
+<path d="M0 380l640-30v70H0z" fill="#e9cf98"/>
+<g><path d="M90 262h200l-30 26H118z" fill="#00853f"/><path d="M98 268h184" stroke="#f2c200" stroke-width="5"/><path d="M104 276h170" stroke="#e03c31" stroke-width="4"/><path d="M80 254l18 8M300 254l-18 8" stroke="#00853f" stroke-width="8" stroke-linecap="round"/><path d="M190 262V170l52 86z" fill="#fff"/><path d="M188 262V164" stroke="#5a3a1a" stroke-width="4"/></g>
+<g transform="translate(360 220) scale(.62)"><path d="M90 262h200l-30 26H118z" fill="#e03c31"/><path d="M98 268h184" stroke="#f2c200" stroke-width="6"/><path d="M104 278h170" stroke="#00853f" stroke-width="5"/><path d="M80 254l18 8M300 254l-18 8" stroke="#e03c31" stroke-width="9" stroke-linecap="round"/></g>
+<path d="M40 70q12-10 24 0M64 70q12-10 24 0M520 60q10-8 20 0M540 60q10-8 20 0" stroke="#7a5a1a" stroke-width="3" fill="none"/>
+</svg>`;
+const sel=(opts,v,empty)=>(empty!=null?`<option value="">${esc(empty)}</option>`:'')+opts.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(v??'')?' selected':''}>${esc(l)}</option>`).join('');
+const sortDivs=()=>S.divs.slice().sort((a,b)=>(a.ordre??99)-(b.ordre??99)||String(a.nom).localeCompare(String(b.nom)));
+const divOpts=()=>sortDivs().map(d=>[d.id,d.nom||d.sigle||'']);
+const burOpts=dv=>S.burs.filter(b=>!dv||b.divisionId===dv).map(b=>[b.id,b.nom||b.code||'']);
+const prov=x=>x&&x.provisoire?' <span class="tag prov">Provisoire</span>':'';
+
+const DOCV=[];
+const NAV=[['espace','Mon espace',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
+function header(){
+  $('#logo').innerHTML=logoHtml(42);
+  const p=profile(),h=S.v;
+  $('#nav').innerHTML=p?NAV.filter(n=>n[2](p)&&!n[3]).map(n=>`<a href="#${n[0]}"${h===n[0]||(n[0]==='cadre-juridique'&&h==='texte')||(n[0]==='cahiers'&&h==='registres')?' aria-current="page"':''}>${n[1]}${n[0]==='taches'&&mesRappels(p).length?` <span class="badge" title="Tâches en retard ou à échéance proche">${mesRappels(p).length}</span>`:''}</a>`).join(''):`<a href="#accueil"${h==='accueil'?' aria-current="page"':''}>Accueil</a>`;
+  $('#me').innerHTML=p?`<span><b>${esc(fullName(p))}</b>${esc(ROLES[p.roleCode]?.l||'')}</span><button type="button" class="sm" id="cm-out">Déconnexion</button>`:S.session?'<button type="button" class="sm" id="cm-out">Déconnexion</button>':'';
+  $('#banner').innerHTML=S.view&&p?`<div class="wrap"><span>Aperçu : vous voyez la plateforme comme ${esc(fullName(p))}, ${esc(ROLES[p.roleCode]?.l||'')} (niveau ${lvl(p)}).</span><button id="unview">Revenir à mon profil</button></div>`:'';
+}
+
+/* ---------- vues ---------- */
+function vAccueil(){
+  const P=S.params,p=profile();
+  return`<section class="hero"><div class="wrap">
+   <div>${logoHtml(112).replace('<img','<img class="logo-big"').replace('<svg','<svg class="logo-big"')}<div class="kicker">Commune de Thiaroye sur Mer · Département de Pikine · Région de Dakar</div>
+   <h1>COORDINATION MUNICIPALE</h1>
+   <p><b>Système intégré de coordination, de gestion administrative et de pilotage municipal.</b></p>
+   <p>${esc(P.presentation||'Une administration connectée, organisée, traçable et orientée vers les résultats.')}</p>
+   ${P.vision?`<p><b>Vision.</b> ${esc(P.vision)}</p>`:''}
+   ${P.provisoire!==false?'<p><span class="tag prov">Textes provisoires</span></p>':''}
+   <div class="row" style="margin-top:20px">${!S.session?'':`<a class="btn pri" href="#espace">${p?'Accéder à mon espace':'Se connecter'}</a>`}<a class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" href="#habilitations">Niveaux d'accès</a></div>
+   </div><div>${scene}</div></div></section>
+  <section class="band"><div class="wrap"><h2>Cinq niveaux d'habilitation, un seul système</h2>
+   <p class="muted">Chacun travaille dans son espace de responsabilité, le Maire pilote à partir d'une vue d'ensemble.</p>
+   <div class="steps">${NIV.map(n=>`<div class="step"><b>${n.n}</b><h3>${n.t}</h3><p>${n.d}</p></div>`).join('')}</div></div></section>
+  <section class="band alt"><div class="wrap"><h2>Feuille de route</h2><p class="muted">La plateforme se construit par modules, sans reconstruire ce qui fonctionne déjà.</p>
+   <div class="phases">${PH.map(x=>`<div class="ph"><b>${x[0]}</b><div class="bar${x[2]?' on':''}">${x[1]}${x[2]?' · en service':''}</div></div>`).join('')}</div></div></section>`;
+}
+function vEspace(p){
+  const h=+new Date().toLocaleString('en-GB',{timeZone:'Africa/Dakar',hour:'2-digit',hour12:false});
+  const n=lvl(p),us=scopeUsers(p),N=NIV[n-1];
+  const per=n<=2?'Toute l\'administration municipale':n===3?(div(p.divisionId)?.nom||'Service non renseigné'):n===4?(bur(p.bureauId)?.nom||'Bureau non renseigné'):[bur(p.bureauId)?.nom,div(p.divisionId)?.nom].filter(Boolean).join(' · ')||'Affectation à renseigner';
+  const nd=n<=2?S.divs.length:n===3&&p.divisionId?1:0;
+  const nb=n<=2?S.burs.length:n===3?S.burs.filter(b=>b.divisionId===p.divisionId).length:n===4&&p.bureauId?1:0;
+  const linked=us.filter(u=>S.lies.has(u.id)).length;
+  const adm=isAdmin(p);
+  return`<section class="welcome"><div class="wrap">
+   <div class="kicker" style="color:#fff">${h<13?'Bonjour':h<18?'Bon après-midi':'Bonsoir'}</div>
+   <h1>${esc(fullName(p))}</h1>
+   <p class="row"><span class="tag">Niveau ${n} · ${esc(N.t)}</span><span>${esc(ROLES[p.roleCode]?.l||'')}${p.fonction?' · '+esc(p.fonction):''}</span></p>
+   <p>Périmètre : <b>${esc(per)}</b></p></div></section>
+  <section class="band"><div class="wrap">
+   ${p.virtual?`<p class="note">Vous êtes connecté avec le compte administrateur. ${S.users.length?'Reliez ce compte à votre fiche dans <a href="#comptes">Comptes et mots de passe</a>.':'Commencez par importer les données de l\'ancienne plateforme dans <a href="#parametres">Paramètres</a>.'}</p>`:''}
+   <div class="grid">
+    <div class="card"><div class="stat">${nd}</div><p class="muted">Division${nd>1?'s':''} ou service${nd>1?'s':''} dans votre périmètre</p></div>
+    <div class="card"><div class="stat">${nb}</div><p class="muted">Bureau${nb>1?'x':''} dans votre périmètre</p></div>
+    <div class="card"><div class="stat">${us.length}</div><p class="muted">Agent${us.length>1?'s':''} visible${us.length>1?'s':''} · ${linked} compte${linked>1?'s':''} rattaché${linked>1?'s':''}</p></div>
+   </div>
+   ${adm?`<h2 style="margin-top:36px">Administration</h2><div class="row"><button class="pri" data-a="newuser">Ajouter un utilisateur</button><button data-a="newdiv">Ajouter une division ou un service</button><button data-a="newbur">Ajouter un bureau</button><a class="btn" href="#manuel">Manuel de procédures</a><a class="btn" href="#parametres">Identité de la Commune</a></div>
+   <div class="card" style="margin-top:18px"><h3>Voir la plateforme comme un autre profil</h3><p class="muted">Pour vérifier ce que chaque niveau voit, sans changer ses droits.</p>
+    <div class="row"><select id="asuser" style="max-width:420px">${sel(S.users.map(u=>[u.id,`${fullName(u)} · ${ROLES[u.roleCode]?.l||''}`]),'','Choisir un utilisateur')}</select></div></div>`:''}
+   ${rappelsHtml(p)}${alertCards(p)}
+   <h2 style="margin-top:36px">Vos fonctions sur la plateforme</h2>
+   <p>${esc(N.d)}</p>
+   <div class="phases">${PH.map(x=>`<div class="ph"><b>${x[0]}</b><div class="bar${x[2]?' on':''}">${x[1]}${x[2]?' · en service':' · à venir'}</div></div>`).join('')}</div>
+  </div></section>`;
+}
+function vOrg(p){
+  const adm=isAdmin(p);
+  const box=(r,cls)=>{const us=byRole(r);return`<div class="box ${cls}"><small>${ROLES[r].l}</small><b>${us.length?us.map(u=>esc(fullName(u))).join(', '):'À désigner'}</b></div>`};
+  const card=d=>{const bs=S.burs.filter(b=>b.divisionId===d.id&&!(b.parentId&&bur(b.parentId))).sort((a,b)=>(a.ordre??99)-(b.ordre??99)||String(a.nom).localeCompare(String(b.nom)));const c=chefDiv(d.id);const eff=S.users.filter(u=>u.divisionId===d.id).length;
+    return`<div class="div"><div class="row between"><span class="tag">${esc(d.type||'Division')}${d.sigle?' · '+esc(d.sigle):''}</span>${prov(d)}</div>
+     <h3 style="margin-top:8px">${esc(d.nom)}</h3><div class="muted" style="font-size:14px">${esc(d.chefLibelle||'Responsable')} : <b>${c?esc(fullName(c)):'À désigner'}</b> · ${eff} agent${eff>1?'s':''}</div>
+     ${d.missions?`<p style="font-size:14px;margin:8px 0 0">${esc(d.missions)}</p>`:''}${d.note?`<p class="muted" style="font-size:13px;margin:6px 0 0">${esc(d.note)}</p>`:''}
+     ${bs.length||d.type==='Division'||d.type==='Secrétariat'?`<ul>${bs.flatMap(b=>[b,...S.burs.filter(x=>x.parentId===b.id).sort((a,c)=>(a.ordre??99)-(c.ordre??99))]).map(b=>{const cb=chefBur(b.id),e=S.users.filter(u=>u.bureauId===b.id).length,sub=b.parentId&&bur(b.parentId),sec=(b.sections||[]).filter(Boolean);return`<li${sub?' style="padding-inline-start:28px"':''}><span>${sub?'<span class="muted">↳ </span>':''}<b>${esc(b.nom)}</b><br><span class="muted" style="font-size:14px">${cb?esc(fullName(cb)):(sub?'Responsable à désigner':'Chef à désigner')} · ${e} agent${e>1?'s':''}</span>${sec.length?`<br><span class="row" style="gap:4px;margin-top:4px">${sec.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</span>`:''}</span>${adm?`<span class="row"><button class="sm" data-a="editbur" data-id="${esc(b.id)}">Modifier</button><button class="sm del" data-a="delbur" data-id="${esc(b.id)}">Supprimer</button></span>`:''}</li>`}).join('')||'<li class="muted">Aucun bureau</li>'}</ul>`:''}
+     ${adm?`<div class="row" style="margin-top:10px"><button class="sm" data-a="newbur" data-id="${esc(d.id)}">Ajouter un bureau</button><button class="sm" data-a="editdiv" data-id="${esc(d.id)}">Modifier</button><button class="sm del" data-a="deldiv" data-id="${esc(d.id)}">Supprimer</button></div>`:''}</div>`};
+  const all=sortDivs(),gm=all.filter(d=>d.rattachement==='MAIRE'),gs=all.filter(d=>d.rattachement!=='MAIRE');
+  return`<section class="band"><div class="wrap">
+   <div class="row between"><div><h1>Organigramme de l'administration</h1><p class="muted">Organigramme type des autres communes : décret n° 2020-30 du 8 janvier 2020, section IV, modifié par le décret n° 2022-1567 du 31 août 2022 · ${S.divs.length} divisions et services · ${S.burs.length} bureaux · ${S.users.length} agents enregistrés</p></div>
+   ${adm?'<div class="row"><button class="pri" data-a="newdiv">Ajouter une division ou un service</button><button data-a="newbur">Ajouter un bureau</button></div>':''}</div>
+   <div class="org-top">${box('MAIRE','')}</div>
+   ${gm.length?`<h2>Rattachés directement au Maire</h2><div class="grid" style="margin-bottom:32px">${gm.map(card).join('')}</div>`:''}
+   <div class="org-top"><div class="lvl">${box('SM','l2')}${box('SP_COS','l2')}</div></div>
+   <h2>Sous l'autorité du Secrétaire municipal</h2><p class="muted">Le Secrétaire municipal est le chef des services administratifs (décret n° 2020-30, art. 23). Le Secrétaire permanent du COS agit sous l'autorité du Maire, en articulation avec lui.</p>
+   ${gs.length?'':'<p class="note">Aucune division enregistrée pour l\'instant.</p>'}
+   <div class="grid">${gs.map(card).join('')}</div>
+  </div></section>`;
+}
+function vPerso(p){
+  const adm=isAdmin(p),n=lvl(p);
+  return`<section class="band"><div class="wrap">${subnav()}
+   <div class="row between"><div><h1>Personnel</h1><p class="muted" id="pcount"></p></div>${adm?'<div class="row"><button class="pri" data-a="newuser">Ajouter un agent</button><button data-a="importrh">Importer depuis le classeur RH</button></div>':''}</div>
+   <div class="grid" id="rhkpi" style="margin-bottom:16px"></div>
+   ${n>2?`<p class="note">Vous voyez uniquement le personnel de votre périmètre (${n===3?'votre division ou votre service':n===4?'votre bureau':'votre fiche'}).</p>`:''}
+   <div class="filters">
+    <label><span>Rechercher</span><input id="fq" type="search" placeholder="Nom, matricule, fonction" value="${esc(S.f.q)}"></label>
+    <label><span>Niveau</span><select id="fn">${sel(NIV.map(x=>[x.n,`${x.n} · ${x.t}`]),S.f.n,'Tous')}</select></label>
+    <label><span>Division ou service</span><select id="fd">${sel(divOpts(),S.f.d,'Toutes')}</select></label>
+    <label><span>Statut</span><select id="fs">${sel([['actif','Actif'],['suspendu','Suspendu']],S.f.s,'Tous')}</select></label>
+   </div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Matricule</th><th>Nom et fonction</th><th>Affectation</th><th>Statut et contrat</th><th>Ancienneté</th><th>Alertes</th><th>Compte</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
+  </div></section>`;
+}
+function rows(){
+  const p=profile(),adm=isAdmin(p),f=S.f,q=f.q.trim().toLowerCase();
+  const list=scopeUsers(p).filter(u=>(!q||[u.prenom,u.nom,u.matricule,u.fonction,u.email,u.rh?.poste_ref,u.rh?.grade].join(' ').toLowerCase().includes(q))&&(!f.n||lvl(u)===+f.n)&&(!f.d||u.divisionId===f.d)&&(!f.s||(u.statut||'actif')===f.s))
+   .sort((a,b)=>lvl(a)-lvl(b)||fullName(a).localeCompare(fullName(b)));
+  $('#pcount').textContent=`${list.length} sur ${scopeUsers(p).length} agent(s) dans votre périmètre`;
+  const al=scopeUsers(p).map(rhAlertes);const c=t=>al.filter(a=>a.some(x=>x[1]===t)).length;
+  if($('#rhkpi'))$('#rhkpi').innerHTML=kpi(scopeUsers(p).filter(u=>(u.rh?.position||'En activité')!=='Sorti des effectifs').length,'Agents en effectif')+kpi(c('Contrat à échéance')+c('Contrat expiré'),'Contrats expirés ou à échéance (60 jours)')+kpi(c('Retraite dans l\'année')+c('Âge de la retraite atteint'),'Départs à la retraite dans l\'année')+kpi(c('Fiche de poste non signée'),'Fiches de poste non signées');
+  $('#ptb').innerHTML=list.map(u=>{const h=u.rh||{};return`<tr><td>${esc(u.matricule||'')}</td><td><b>${esc(fullName(u))}</b>${u.provisoire?' <span class="tag prov">Provisoire</span>':''}<br><span class="muted">${esc(u.fonction||h.poste_ref||'')}</span><br><span class="muted" style="font-size:12px">${esc(ROLES[u.roleCode]?.l||'')}</span></td><td>${esc([bur(u.bureauId)?.nom,div(u.divisionId)?.sigle||div(u.divisionId)?.nom].filter(Boolean).join(' · ')||'Administration centrale')}</td><td>${esc([h.statut,h.contrat].filter(Boolean).join(' · '))}<br><span class="tag${u.statut==='suspendu'||h.position==='Sorti des effectifs'?' off':''}">${esc(h.position||(u.statut==='suspendu'?'Suspendu':'En activité'))}</span></td><td>${esc(anc(h.recrutement))}</td><td>${rhAlertes(u).map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join(' ')}</td><td>${S.lies.has(u.id)?'Rattaché':'<span class="muted">Non rattaché</span>'}</td><td><span class="row"><button class="sm" data-a="voiragent" data-id="${esc(u.id)}">Fiche</button>${adm?`<button class="sm" data-a="edituser" data-id="${esc(u.id)}">Modifier</button><button class="sm del" data-a="deluser" data-id="${esc(u.id)}">Supprimer</button>`:''}</span></td></tr>`}).join('')||`<tr><td colspan="8" class="muted">Aucun agent ne correspond à la recherche.</td></tr>`;
+}
+function vHab(){
+  const v=x=>x==='o'?'<td class="y">Oui</td>':x?`<td class="y">${esc(x)}</td>`:'<td class="n">Non</td>';
+  return`<section class="band"><div class="wrap"><h1>Niveaux d'accès et habilitations</h1>
+   <p class="muted">Le rôle de chaque utilisateur fixe son niveau et son périmètre. Les lignes des phases suivantes sont prévues et s'activeront avec leurs modules.</p>
+   <div class="steps">${NIV.map(n=>`<div class="step"><b>${n.n}</b><h3>${n.t}</h3><p><b>${n.w}.</b> ${n.d}</p></div>`).join('')}</div>
+   <h2 style="margin-top:36px">Matrice des droits</h2>
+   <div class="scroll"><table class="mx" style="min-width:760px"><thead><tr><th>Fonction</th><th>Maire</th><th>SM</th><th>SP du COS</th><th>Chef de division</th><th>Chef de bureau</th><th>Agent</th></tr></thead>
+   <tbody>${PERMS.map(r=>`<tr><td>${esc(r[0])}${r[1]>1?` <span class="tag prov">Phase ${r[1]}</span>`:''}</td>${r[2].map(v).join('')}</tr>`).join('')}</tbody></table></div>
+  </div></section>`;
+}
+function vParams(){
+  const P=S.params;
+  return`<section class="band"><div class="wrap" style="max-width:860px"><h1>Identité de la Commune</h1>
+   <p class="muted">Ces informations alimentent la page d'accueil, l'en-tête et, plus tard, les rapports destinés au Maire.</p>
+   <form id="pform">
+    <div class="row" style="margin-bottom:16px"><span id="lprev">${logoHtml(96).replace('<img','<img class="logo-prev"').replace('<svg','<svg class="logo-prev"')}</span>
+     <label style="flex:1;min-width:220px"><span>Logo officiel (PNG ou JPEG)</span><input type="file" id="logof" accept="image/png,image/jpeg,image/webp"></label></div>
+    <label><span>Nom de la Commune</span><input name="nom" value="${esc(P.nom||'Commune de Thiaroye sur Mer')}"></label>
+    <label><span>Présentation institutionnelle</span><textarea name="presentation">${esc(P.presentation||'')}</textarea></label>
+    <label><span>Vision municipale</span><textarea name="vision">${esc(P.vision||'')}</textarea></label>
+    <label><span>Devise ou slogan</span><input name="devise" value="${esc(P.devise||'')}"></label>
+    <label class="row" style="font-weight:500"><input type="checkbox" name="provisoire" style="width:auto;min-height:0"${P.provisoire!==false?' checked':''}> Afficher la mention « Logo et textes provisoires »</label>
+    <h2>Seuils du tableau de bord</h2><div class="row"><label style="flex:1"><span>Ligne rouge d'alerte (%)</span><input name="seuilAlerte" type="number" min="0" max="100" value="${esc(P.seuilAlerte??50)}"></label><label style="flex:1"><span>Ligne verte de performance (%)</span><input name="seuilPerf" type="number" min="0" max="100" value="${esc(P.seuilPerf??80)}"></label></div>
+    <button class="pri" type="submit">Enregistrer</button>
+   </form>
+   <h2 style="margin-top:40px">Comptes de connexion</h2>
+   <p>Chaque agent reçoit un identifiant et un mot de passe que vous créez dans <a href="#comptes">Comptes et mots de passe</a>. Il installe ensuite l'application sur son téléphone ou son ordinateur depuis l'adresse de la plateforme.</p>
+   ${vImport()}
+  </div></section>`;
+}
+function vJournal(){
+  return`<section class="band"><div class="wrap"><h1>Journal des actions</h1><p class="muted">Les ${S.journal.length} dernières opérations enregistrées sur les référentiels.</p>
+   <table class="stack"><thead><tr><th>Date</th><th>Auteur</th><th>Action</th><th>Objet</th></tr></thead><tbody>
+   ${S.journal.map(j=>`<tr><td>${esc(fmt(j.date))}</td><td>${esc(j.auteur||'')}</td><td>${esc(j.action||'')}</td><td>${esc(j.objet||'')} · ${esc(j.libelle||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Aucune opération pour l\'instant.</td></tr>'}</tbody></table></div></section>`;
+}
+function vNoAccount(){
+  return`<section class="band"><div class="wrap" style="max-width:760px"><h1>Votre compte n'est pas encore relié à une fiche</h1>
+   <p>Vous êtes bien connecté${S.compte?.login?` avec l'identifiant <b>${esc(S.compte.login)}</b>`:''}, mais votre compte n'est relié à aucune fiche du personnel municipal, ou cette fiche est suspendue.</p>
+   <p>Signalez-le au Secrétariat permanent du COS, qui reliera votre compte à votre fiche.</p>
+   <button type="button" id="cm-out2">Se déconnecter</button></div></section>`;
+}
+function vLoading(){return`<section class="band"><div class="wrap"><p>${S.nodb?'Connexion au serveur impossible. Vérifiez votre connexion internet.':S.slow?'Les données ne répondent pas encore. Vérifiez votre connexion, la page se mettra à jour seule.':'Chargement des données…'}</p></div></section>`}
+
+const ready=()=>S.loaded.users&&S.loaded.divs&&S.loaded.burs;
+function render(){
+  S.v=(location.hash.slice(1)||'accueil');
+  const p=profile();let h;
+  if(S.session===undefined)h=vLoading();
+  else if(!S.session)h=vLogin();
+  else if(S.v==='accueil')h=vAccueil();
+  else if(!ready())h=vLoading();
+  else if(!p)h=vNoAccount();
+  else{
+    const ok=NAV.find(n=>n[0]===S.v);
+    if(!ok||!ok[2](p))S.v='espace';
+    const V={espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
+    if(!V[S.v])S.v='espace';
+    h=V[S.v](p);
+  }
+  $('#main').innerHTML=h;header();
+  if(S.v==='personnel'&&$('#ptb'))rows();
+  if(S.v==='cadre-juridique'&&$('#tlist'))tlist();
+  if(S.v==='cahiers'&&$('#cbody'))cbody();
+}
+function refresh(){
+  if(S.v==='registres'&&S.regEdit){header();return}
+  if(S.v==='cahiers'&&$('#cbody')&&!dlg.open){header();if($('#cbody').contains(document.activeElement)&&$('#cbtab'))cbtable();else cbody();return}
+  if(S.editing||document.activeElement?.id==='dq'||dlg.open&&S.v!=='personnel'){header();if(S.v==='cadre-juridique'&&$('#tlist'))tlist();return}
+  if(S.v==='cadre-juridique'&&$('#tlist')){header();tlist();return}
+  if(S.v==='personnel'&&$('#ptb')&&profile()){header();rows();return}
+  if(S.v==='parametres'&&$('#pform')){header();return}
+  if(S.v==='taches'&&$('#tkbody')&&!dlg.open){header();tkbody();return}
+  if(S.v==='finances'&&$('#fbody')&&profile()&&S.finances.length){header();if(!$('#fbody').contains(document.activeElement))$('#fbody').innerHTML=S.fin.tab==='recettes'?finRec(profile()):S.fin.tab==='depenses'?finDep(profile()):S.fin.tab==='comptes'?finComptes():finSynth();return}
+  render();
+}
+
+/* ---------- textes et procédures ---------- */
+const clean=h=>window.DOMPurify?DOMPurify.sanitize(String(h||''),{FORBID_ATTR:['style','class','id'],FORBID_TAGS:['img','style','form','input','button','iframe','svg','math','video','audio']}):`<p>${esc(String(h||'').replace(/<[^>]+>/g,' '))}</p>`;
+const plain=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
+const blobUrl=id=>/^[A-Za-z0-9_.-]+$/.test(id||'')?CM.assets.url(id,()=>{if(!dlg.open)refresh()}):'';
+const errMsg=e=>e?.code==='invalid_argument'?'Refusé : droits d\'administration requis.':e?.code==='quota_exceeded'?'Espace de stockage plein.':e?.code==='unsupported_type'?String(e.message||'Type de fichier refusé.'):'Enregistrement impossible, réessayez.';
+const DOCS={manuel:{t:'Manuel de procédures administratives',sub:'Annexe 1 · Organisation, missions, coordination, système d\'information, management, droits et devoirs, procédures opérationnelles'},reglement:{t:'Règlement intérieur de l\'administration communale',sub:'Annexe 2 · Horaires, retards, absences, congés, permissions, conduite au travail, discipline et sanctions'}};
+const STATUTS_DOC=['Projet en cours de rédaction','Projet non validé','Soumis à validation','Adopté'];
+const CATS=['Constitution','Lois et codes','Décrets','Arrêtés et décisions','Délibérations','Procédures internes','Circulaires et notes de service','Autres textes'];
+const STATUTS_TXT=['En vigueur','Projet','À compléter','Abrogé'];
+function subnav(){return''}
+function vCadre(p){
+  const adm=isAdmin(p);
+  if(S.texte){const t=S.textes.find(x=>x.id===S.texte);if(t)return vTexte(t);S.texte=null}
+  return`<section class="band"><div class="wrap">${subnav()}
+   <div class="row between"><div><h1>Textes et lois en vigueur</h1><p class="muted">Consultables par tous les agents. Textes et lois qui encadrent l'organisation et le fonctionnement de la Commune.</p></div>${adm?'<button class="pri" data-a="newtexte">Ajouter un texte</button>':''}</div>
+   <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label><span>Rechercher</span><input id="tq" type="search" value="${esc(S.tf.q)}" placeholder="Intitulé, numéro, objet"></label><label><span>Catégorie</span><select id="tc">${sel(CATS.map(c=>[c,c]),S.tf.c,'Toutes')}</select></label></div>
+   <div id="tlist"></div></div></section>`;
+}
+function tlist(){
+  const adm=isAdmin(profile()),q=S.tf.q.trim().toLowerCase();
+  const L=S.textes.filter(t=>(!S.tf.c||t.categorie===S.tf.c)&&(!q||[t.intitule,t.reference,t.objet].join(' ').toLowerCase().includes(q)));
+  const cats=CATS.concat([...new Set(L.map(t=>t.categorie||'Autres textes').filter(c=>!CATS.includes(c)))]);
+  const groups=cats.map(c=>[c,L.filter(t=>(t.categorie||'Autres textes')===c).sort((a,b)=>(a.ordre??99)-(b.ordre??99))]).filter(g=>g[1].length);
+  $('#tlist').innerHTML=groups.map(([c,ts])=>`<h2 style="margin-top:28px">${esc(c)}</h2><div class="grid">${ts.map(t=>{const u=blobUrl(t.fichierId),st=t.statut||'En vigueur';return`<div class="texte"><div class="row between"><span class="muted" style="font-size:14px">${esc(t.reference||'')}${t.date?' · '+esc(t.date):''}</span><span class="tag${st==='Abrogé'?' off':st!=='En vigueur'?' prov':''}">${esc(st)}</span></div><h3>${esc(t.intitule)}</h3>${t.objet?`<p style="margin:0;font-size:15px">${esc(t.objet)}</p>`:''}<div class="row" style="margin-top:6px">${t.html||(adm&&t.seedFile)?`<button class="sm" data-a="lire" data-id="${esc(t.id)}">Lire le texte</button>`:''}${/^#[a-z-]+$/.test(t.lien||'')?`<a class="btn sm" style="min-height:36px" href="${t.lien}">Ouvrir dans la plateforme</a>`:''}${u?`<a class="btn sm" style="min-height:36px" href="${u}" target="_blank" rel="noopener">Ouvrir le PDF</a>`:''}${adm?`<button class="sm" data-a="edittexte" data-id="${esc(t.id)}">Modifier</button><button class="sm del" data-a="deltexte" data-id="${esc(t.id)}">Supprimer</button>`:''}</div></div>`}).join('')}</div>`).join('')||'<p class="note">Aucun texte ne correspond.</p>';
+}
+function vTexte(t){const u=blobUrl(t.fichierId);
+  return`<section class="band"><div class="wrap">${subnav()}<button data-a="backtextes">Retour aux textes et lois</button>
+   <h1 style="margin-top:20px">${esc(t.intitule)}</h1><p class="row"><span class="tag">${esc(t.statut||'En vigueur')}</span><span class="muted">${esc(t.reference||'')}${t.date?' · '+esc(t.date):''}</span>${u?`<a class="btn sm" href="${u}" target="_blank" rel="noopener">Ouvrir le PDF</a>`:''}</p>
+   ${!t.html&&t.seedFile&&isAdmin(profile())?`<p class="note">Le texte intégral n'est pas encore chargé dans la plateforme.</p><button class="pri" data-a="importtexte" data-id="${esc(t.id)}">Charger le texte intégral</button>`:`<div class="doc">${clean(t.html)}</div>`}</div></section>`}
+async function importDoc(k,b){
+  if(S[k].length){toast('Le document contient déjà des sections.');return}
+  b.disabled=true;
+  try{const L=await modele(k);
+    for(const c of L){if(!/^[a-z0-9-]+$/.test(c.id))continue;await S.db.doc(k+'/'+c.id).set({titre:String(c.titre||''),html:String(c.html||''),ordre:+c.ordre||99,version:1,creeLe:new Date().toISOString(),majPar:'Import du projet de novembre 2026'})}
+    await log('Création',DOCS[k].t,'Import du projet de novembre 2026');toast('Document importé')}
+  catch(e){toast(errMsg(e));b.disabled=false}
+}
+async function importTexte(id,b){
+  const t=S.textes.find(x=>x.id===id);if(!t||!/^seed\/[a-z0-9-]+\.json$/.test(t.seedFile||''))return;
+  b.disabled=true;
+  try{const j=await modele(t.seedFile.slice(5,-5));await S.db.doc('textes/'+id).update({html:String(j.html||''),majLe:new Date().toISOString()});await log('Modification','Cadre juridique',t.intitule);toast('Texte intégral chargé')}
+  catch(e){toast(errMsg(e));b.disabled=false}
+}
+const pdfField=cur=>S.assets?`<label><span>Fichier PDF${cur?' (laisser vide pour garder le fichier actuel)':''}</span><input type="file" id="fpdf" accept="application/pdf"></label>`:'<p class="muted">L\'envoi de fichiers est réservé aux comptes autorisés à modifier la plateforme.</p>';
+async function takePdf(o,key){const f=$('#fpdf')?.files?.[0];if(!f)return'';if(f.type!=='application/pdf')return'Choisissez un fichier PDF.';const a=await S.assets.upload(f);o[key]=a.id;return''}
+function formTexte(id){
+  const t=id?S.textes.find(x=>x.id===id):{categorie:'Lois et codes',statut:'En vigueur'};
+  openForm(id?'Modifier le texte':'Nouveau texte',[{k:'intitule',l:'Intitulé',req:1,w:1},{k:'categorie',l:'Catégorie',t:'select',o:CATS.map(c=>[c,c]),req:1},{k:'statut',l:'Statut',t:'select',o:STATUTS_TXT.map(c=>[c,c])},{k:'reference',l:'Référence (numéro)'},{k:'date',l:'Date'},{k:'objet',l:'Objet et dispositions utiles',t:'area',w:1},{k:'ordre',l:'Ordre',t:'number'}],t||{},async v=>{
+    const o={intitule:v.intitule,categorie:v.categorie,statut:v.statut,reference:v.reference,date:v.date,objet:v.objet,ordre:v.ordre===''?99:+v.ordre,majLe:new Date().toISOString()};
+    const er=await takePdf(o,'fichierId');if(er)return er;
+    if(id)await S.db.doc('textes/'+id).update(o);else{o.creeLe=o.majLe;await S.db.collection('textes').add(o)}
+    await log(id?'Modification':'Création','Cadre juridique',o.intitule);toast('Texte enregistré');return true;
+  },pdfField(t.fichierId));
+}
+function delTexte(id){const t=S.textes.find(x=>x.id===id);ask(`Retirer « ${esc(t?.intitule)} » du cadre juridique ?`,async()=>{await S.db.doc('textes/'+id).delete();await log('Suppression','Cadre juridique',t?.intitule||'');toast('Texte retiré')})}
+const sortedChaps=k=>S[k].slice().sort((a,b)=>(a.ordre??99)-(b.ordre??99));
+const visChaps=k=>{const q=S.dq.trim().toLowerCase(),ch=sortedChaps(k);return q?ch.filter(c=>(c.titre+' '+plain(c.html)).toLowerCase().includes(q)):ch};
+const curChap=k=>{const ch=sortedChaps(k);return ch.find(c=>c.id===S.chap[k])||visChaps(k)[0]||ch[0]};
+const toc=k=>{const cur=curChap(k);return visChaps(k).map(c=>`<button data-a="chap" data-k="${k}" data-id="${esc(c.id)}"${cur&&c.id===cur.id?' aria-current="true"':''}>${esc(c.titre)}</button>`).join('')||'<p class="muted">Aucune section ne contient ce texte.</p>'};
+function vDoc(k,p){
+  const D=DOCS[k],adm=isAdmin(p),P=S.params,ch=sortedChaps(k),cur=curChap(k);
+  const st=P[k+'Statut']||'Projet non validé',pdf=blobUrl(P[k+'Pdf']),ed=S.editing&&S.editing.k===k;
+  return`<section class="band"><div class="wrap">${subnav()}
+   <div class="row between"><div><h1>${D.t}</h1><p class="muted">${D.sub}</p>
+   <p class="row"><span class="tag${st==='Adopté'?'':' prov'}">${esc(st)}</span>${P[k+'Ref']?`<span class="muted">${esc(P[k+'Ref'])}</span>`:''}${pdf?`<a class="btn sm" href="${pdf}" target="_blank" rel="noopener">Document source (PDF)</a>`:''}</p></div>
+   ${adm&&!ed?`<div class="row"><button data-a="docstatut" data-k="${k}">Statut et document source</button><button data-a="newchap" data-k="${k}">Ajouter une section</button></div>`:''}</div>
+   ${st!=='Adopté'?`<p class="note">Document de travail, ni terminé ni validé. Il ne s'impose pas aux agents tant qu'il n'est pas adopté${k==='reglement'?' par arrêté du Maire':''}.${adm?' Vous pouvez le modifier ici : chaque enregistrement conserve la version précédente.':''}</p>`:''}
+   ${ch.length?`<div class="docwrap"><div><label><span>Rechercher dans le document</span><input id="dq" type="search" value="${esc(S.dq)}"></label><div class="toc" id="toc">${toc(k)}</div></div>
+   <div id="dview">${cur?(ed?editor(k,cur):chapView(k,cur,adm)):''}</div></div>`:`<p class="note">Aucune section pour l'instant.${adm?' Importez le projet transmis en novembre 2026 ou ajoutez une première section.':''}</p>${adm&&S.loaded[k]?`<button class="pri" data-a="importdoc" data-k="${k}">Importer le projet de novembre 2026</button>`:''}`}
+  </div></section>`;
+}
+function vCoord(p){
+  const adm=isAdmin(p),ch=sortedChaps('manuel'),st=S.params.manuelStatut||'Projet non validé';
+  const pick=re=>ch.find(c=>re.test(c.titre||''));
+  const A=[pick(/coordination/i),pick(/RACI/i)].filter(Boolean);
+  return`<section class="band"><div class="wrap">
+   <div><h1>Coordination des services et matrice RACI</h1><p class="muted">Procédure de coordination et répartition des responsabilités (R : réalise, A : approuve et rend compte, C : consulté, I : informé). Consultable par tous les services utilisateurs de la plateforme.</p>
+   <p class="row"><span class="tag${st==='Adopté'?'':' prov'}">${esc(st)}</span><span class="muted">Extrait du manuel de procédures</span>${adm?'<a class="btn sm" href="#manuel">Modifier dans le manuel</a>':''}</p></div>
+   ${A.length?A.map(c=>`<article class="card" style="margin-top:20px"><h2 style="margin-top:0">${esc(c.titre)}</h2><p class="muted" style="font-size:14px">Version ${c.version||1}${c.majLe?' · mise à jour le '+esc(fmt(c.majLe)):''}</p><div class="doc">${clean(c.html)}</div></article>`).join(''):`<p class="note">Ces chapitres apparaîtront dès que le manuel de procédures sera importé.${adm?' Ouvrez « Manuel de procédures » et cliquez sur « Importer le projet de novembre 2026 ».':''}</p>`}
+  </div></section>`;
+}
+function chapView(k,c,adm){return`<div class="row between"><h2 style="margin:0">${esc(c.titre)}</h2>${adm?`<div class="row"><button class="sm" data-a="editchap" data-k="${k}" data-id="${esc(c.id)}">Modifier</button><button class="sm" data-a="histchap" data-k="${k}" data-id="${esc(c.id)}">Versions</button><button class="sm del" data-a="delchap" data-k="${k}" data-id="${esc(c.id)}">Supprimer</button></div>`:''}</div>
+  <p class="muted" style="font-size:14px">Version ${c.version||1}${c.majLe?' · mise à jour le '+esc(fmt(c.majLe)):''}${c.majPar?' par '+esc(c.majPar):''}</p><div class="doc">${clean(c.html)}</div>`}
+function editor(k,c){return`<label><span>Titre de la section</span><input id="ctitle" value="${esc(c.titre)}"></label>
+  <div class="tb">${[['formatBlock','<h2>','Titre'],['formatBlock','<h3>','Sous-titre'],['formatBlock','<p>','Paragraphe'],['bold','','Gras'],['italic','','Italique'],['insertUnorderedList','','Liste'],['insertOrderedList','','Liste numérotée'],['undo','','Annuler la frappe']].map(b=>`<button type="button" class="sm" data-cmd="${b[0]}" data-v="${esc(b[1])}">${b[2]}</button>`).join('')}</div>
+  <div class="doc" id="ced" contenteditable="true">${clean(c.html)}</div>
+  <div class="row" style="margin-top:14px"><button class="pri" data-a="savechap" data-k="${k}" data-id="${esc(c.id)}">Enregistrer la nouvelle version</button><button data-a="cancelchap">Annuler</button></div>`}
+async function saveChap(k,id,titre,html,label){
+  const c=S[k].find(x=>x.id===id);if(!c)return;
+  await S.db.collection(k+'/'+id+'/versions').add({titre:c.titre||'',html:c.html||'',version:c.version||1,date:c.majLe||c.creeLe||'',auteur:c.majPar||''});
+  await S.db.doc(k+'/'+id).update({titre,html,version:(c.version||1)+1,majLe:new Date().toISOString(),majPar:fullName(realProfile())});
+  await log(label,DOCS[k].t,titre);
+}
+async function histChap(k,id){
+  const c=S[k].find(x=>x.id===id);onSave=null;
+  df.innerHTML=`<h2>Versions de « ${esc(c?.titre)} »</h2><p class="muted">Version actuelle : ${c?.version||1}. Chargement…</p>`;if(!dlg.open)dlg.showModal();
+  try{const snap=await S.db.collection(k+'/'+id+'/versions').orderBy('version','desc').limit(50).get();S.hist=snap.docs.map(d=>({id:d.id,...d.data()}));
+    df.innerHTML=`<h2>Versions de « ${esc(c?.titre)} »</h2><p class="muted">Version actuelle : ${c?.version||1}. Restaurer une version enregistre d'abord la version actuelle.</p>
+    <table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Auteur</th><th></th></tr></thead><tbody>${S.hist.map(h=>`<tr><td>${esc(h.version)} · ${esc(h.titre)}</td><td>${esc(h.date?fmt(h.date):'Version d\'origine')}</td><td>${esc(h.auteur||'')}</td><td><button type="button" class="sm" data-a="restore" data-k="${k}" data-id="${esc(id)}" data-h="${esc(h.id)}">Restaurer</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Aucune version antérieure.</td></tr>'}</tbody></table>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-a="close">Fermer</button></div>`}
+  catch(e){df.innerHTML=`<p>Impossible de charger les versions.</p><button type="button" data-a="close">Fermer</button>`}
+}
+async function newChap(k){
+  const ch=sortedChaps(k),o={titre:'Nouvelle section',html:'<p>Texte à rédiger.</p>',ordre:(ch.length?Math.max(...ch.map(c=>+c.ordre||0)):0)+1,version:1,creeLe:new Date().toISOString(),majPar:fullName(realProfile())};
+  try{const r=await S.db.collection(k).add(o);S.chap[k]=r.id;S.editing={k,id:r.id};await log('Création',DOCS[k].t,o.titre);render()}catch(e){toast(errMsg(e))}
+}
+function formDocStatut(k){
+  const P=S.params;
+  openForm('Statut du document',[{k:'statut',l:'Statut',t:'select',o:STATUTS_DOC.map(x=>[x,x]),w:1},{k:'ref',l:'Référence d\'adoption (arrêté, délibération)',w:1}],{statut:P[k+'Statut']||'Projet non validé',ref:P[k+'Ref']||''},async v=>{
+    const o={[k+'Statut']:v.statut,[k+'Ref']:v.ref};const er=await takePdf(o,k+'Pdf');if(er)return er;
+    await S.db.doc('parametres/commune').update(o);await log('Modification',DOCS[k].t,'Statut : '+v.statut);toast('Statut enregistré');return true;
+  },pdfField(P[k+'Pdf']));
+}
+
+/* ---------- cahiers de bord ---------- */
+const TYPESCH=[['texte','Texte court'],['texte_long','Texte long'],['date','Date'],['heure','Heure'],['nombre','Nombre'],['montant','Montant (FCFA)'],['pourcent','Pourcentage'],['liste','Liste de choix'],['oui_non','Oui ou non'],['agent','Agent'],['service','Service']];
+const todayStr=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Dakar'});
+const addDays=(x,n)=>{const d=new Date(x+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const reg=id=>S.registres.find(r=>r.id===id);
+const regsActifs=()=>S.registres.filter(r=>r.actif!==false).sort((a,b)=>(a.ordre??99)-(b.ordre??99));
+const inSvc=(e,svc)=>!!svc&&(e.serviceId===svc||(!!reg(e.registreId)?.partage&&(reg(e.registreId).services||[]).includes(svc)));
+const regsFor=svc=>regsActifs().filter(r=>r.portee==='central'||!(r.services||[]).length||(r.services||[]).includes(svc));
+const champs=r=>Array.isArray(r?.champs)?r.champs:[];
+const isClos=(r,e)=>!!(r?.statut&&(r.clos||[]).includes(e.v?.[r.statut]));
+function alerte(r,e){if(!r||!r.echeance||isClos(r,e))return'';const d=e.v?.[r.echeance];if(!d||typeof d!=='string')return'';const t=todayStr();if(d<t)return'retard';if(d<=addDays(t,+(r.seuil??3)))return'proche';return''}
+const agentOf=(e,p)=>{const r=reg(e.registreId);return!!(r?.agent&&p?.id&&e.v?.[r.agent]===p.id)};
+function scopeEntrees(p){const n=lvl(p);if(n<=2)return S.entrees;const sr=new Set(S.registres.filter(r=>saisit(p,r)).map(r=>r.id));if(sr.size)return S.entrees.filter(e=>sr.has(e.registreId)||scopeBase(p,n,e));return S.entrees.filter(e=>scopeBase(p,n,e))}
+function scopeBase(p,n,e){if(n===3)return inSvc(e,p.divisionId)||agentOf(e,p)||(!!p.divisionId&&champs(reg(e.registreId)).some(f=>f.t==='service'&&e.v?.[f.k]===p.divisionId));
+  if(n===4)return(!!p.bureauId&&e.bureauId===p.bureauId)||agentOf(e,p);return agentOf(e,p)||e.creeParId===S.meId}
+const svcScope=p=>lvl(p)<=2?sortDivs():sortDivs().filter(d=>d.id===p.divisionId);
+const saisit=(p,r)=>!!p&&!!r&&(r.saisiePar||[]).some(x=>x&&(x===p.divisionId||x===p.bureauId||x===p.id));
+function canCreate(p,r,svc){if(!S.db||!p||p.preview)return false;if(saisit(p,r))return true;if(r?.ouvert&&svc&&svc===p.divisionId)return true;if(r?.imputation)return isAdmin(p);const n=lvl(p);return n<=2||(n===3&&svc===p.divisionId)||(n===4&&r.portee!=='central'&&svc===p.divisionId&&!!p.bureauId)}
+function canEditE(p,e){if(!S.db||!p||p.preview)return false;if(saisit(p,reg(e.registreId)))return true;if(reg(e.registreId)?.ouvert&&e.creeParId===S.meId)return true;if(reg(e.registreId)?.imputation)return isAdmin(p);const n=lvl(p);return n<=2||(n===3&&inSvc(e,p.divisionId))||(n===4&&(e.bureauId===p.bureauId||agentOf(e,p)))||agentOf(e,p)}
+function fmtVal(f,v){if(v==null||v==='')return'';if(f.t==='agent'){const u=S.users.find(x=>x.id===v);return u?fullName(u):''}if(f.t==='service')return div(v)?.nom||'';if(f.t==='date'){const[y,m,d]=String(v).split('-');return d?`${d}/${m}/${y}`:String(v)}if(f.t==='montant')return Number(v).toLocaleString('fr-FR')+' F';if(f.t==='pourcent')return v+' %';return String(v)}
+const alTag=a=>a==='retard'?'<span class="tag off">En retard</span>':a==='proche'?'<span class="tag prov">Échéance proche</span>':'';
+const kpi=(n,l)=>`<div class="card"><div class="stat">${n}</div><p class="muted" style="margin:6px 0 0">${l}</p></div>`;
+function alertCards(p){
+  if(!S.registres.length)return'';const E=scopeEntrees(p);
+  const ret=E.filter(e=>alerte(reg(e.registreId),e)==='retard').length,pro=E.filter(e=>alerte(reg(e.registreId),e)==='proche').length,dr=reg('difficultes'),dif=dr?E.filter(e=>e.registreId==='difficultes'&&!isClos(dr,e)).length:0;
+  return`<h2 style="margin-top:36px">À suivre</h2><div class="grid">${kpi(ret,'Échéances dépassées')}${kpi(pro,'Échéances dans les prochains jours')}${kpi(dif,'Difficultés en attente de décision')}</div><p style="margin-top:12px"><a class="btn" href="#cahiers">Ouvrir les cahiers de bord</a></p>`;
+}
+function vCahiers(p){
+  const n=lvl(p),adm=isAdmin(p),svcs=svcScope(p);
+  if(n>2)S.cb.svc=p.divisionId||'';
+  if(!regsActifs().length)return`<section class="band"><div class="wrap"><h1>Cahiers de bord</h1><p class="note">Aucun registre n'est encore paramétré.</p>${adm&&S.loaded.registres?'<button class="pri" data-a="installregs">Installer les cahiers de bord issus de vos classeurs</button>':''}</div></section>`;
+  if(n>2&&!S.cb.svc)return`<section class="band"><div class="wrap"><h1>Cahiers de bord</h1><p class="note">Votre fiche n'est rattachée à aucun service.</p></div></section>`;
+  return`<section class="band"><div class="wrap">
+   <div class="row between"><div><h1>Cahiers de bord</h1><p class="muted">Chaque information est saisie une seule fois par le service, puis reprise dans les tableaux de bord.</p></div>${adm?'<a class="btn" href="#registres">Paramétrer les registres</a>':''}</div>
+   <div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label><span>Service</span><select id="cbsvc">${n<=2?'<option value="">Vue d\'ensemble de l\'administration</option>':''}${sel(svcs.map(d=>[d.id,d.nom]),S.cb.svc)}</select></label>${S.cb.svc?`<label><span>Registre</span><select id="cbreg">${sel(regsFor(S.cb.svc).map(r=>[r.id,r.nom]),S.cb.reg)}</select></label>`:''}</div>
+   <div id="cbody"></div></div></section>`;
+}
+function cbody(){
+  const p=profile(),el=$('#cbody');if(!el||!p)return;const E=scopeEntrees(p);
+  if(!S.cb.svc){
+    const R=sortDivs().map(d=>{const es=E.filter(e=>e.serviceId===d.id);return{d,n:es.length,o:es.filter(e=>!isClos(reg(e.registreId),e)).length,r:es.filter(e=>alerte(reg(e.registreId),e)==='retard').length,pr:es.filter(e=>alerte(reg(e.registreId),e)==='proche').length,df:es.filter(e=>e.registreId==='difficultes'&&!isClos(reg('difficultes'),e)).length}});
+    const t=k=>R.reduce((a,x)=>a+x[k],0);
+    el.innerHTML=`<div class="grid">${kpi(t('n'),'Entrées enregistrées')}${kpi(t('o'),'Dossiers ouverts')}${kpi(t('r'),'Échéances dépassées')}${kpi(t('df'),'Difficultés en attente')}</div>
+     <h2 style="margin-top:28px">Par service</h2><table class="stack"><thead><tr><th>Service</th><th>Entrées</th><th>Ouverts</th><th>En retard</th><th>Échéance proche</th><th>Difficultés</th><th></th></tr></thead><tbody>${R.map(x=>`<tr><td><b>${esc(x.d.nom)}</b></td><td>${x.n}</td><td>${x.o}</td><td>${x.r?`<b style="color:var(--red)">${x.r}</b>`:0}</td><td>${x.pr}</td><td>${x.df}</td><td><button class="sm" data-a="cbsvc" data-id="${esc(x.d.id)}">Ouvrir</button></td></tr>`).join('')}</tbody></table>`;
+    return;
+  }
+  const regs=regsFor(S.cb.svc),r=regs.find(x=>x.id===S.cb.reg)||regs[0];
+  if(!r){el.innerHTML='<p class="note">Aucun registre pour ce service.</p>';return}
+  S.cb.reg=r.id;if($('#cbreg')&&$('#cbreg').value!==r.id)$('#cbreg').value=r.id;
+  const all=E.filter(e=>e.registreId===r.id&&inSvc(e,S.cb.svc)),stF=champs(r).find(f=>f.k===r.statut);
+  const op=all.filter(e=>!isClos(r,e)).length,rt=all.filter(e=>alerte(r,e)==='retard').length,pr=all.filter(e=>alerte(r,e)==='proche').length;
+  el.innerHTML=`${r.description?`<p class="muted">${esc(r.description)}</p>`:''}${r.partage&&(r.services||[]).length>1?`<p class="note">Registre partagé entre : ${esc(r.services.map(x=>div(x)?.nom||x).join(', '))}.</p>`:''}${r.refHtml?`<details class="card" style="margin-bottom:16px"><summary><b>${esc(r.refTitre||'Situation de référence')}</b></summary><div class="doc scroll">${clean(r.refHtml)}</div></details>`:''}
+   <div class="grid">${kpi(all.length,'Entrées')}${r.statut?kpi(op,'Ouvertes'):''}${r.echeance?kpi(rt,'En retard')+kpi(pr,'Échéance proche'):''}</div>
+   <div class="row between" style="margin-top:20px"><h2 style="margin:0">${esc(r.nom)}</h2>${canCreate(profile(),r,S.cb.svc)?`<button class="pri" data-a="newentree" data-id="${esc(r.id)}">Nouvelle entrée</button>`:''}</div>
+   <div class="filters" style="grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))"><label><span>Rechercher</span><input id="cbq" type="search" value="${esc(S.cb.q)}"></label>
+    ${stF?`<label><span>${esc(stF.l)}</span><select id="cbst">${sel((stF.o||[]).map(x=>[x,x]),S.cb.st,'Tous')}</select></label>`:'<span></span>'}
+    ${r.echeance?`<label><span>Alerte</span><select id="cbal">${sel([['retard','En retard'],['proche','Échéance proche']],S.cb.al,'Toutes')}</select></label>`:'<span></span>'}</div>
+   ${calHtml(r,all)}<div id="cbtab"></div>`;
+  cbtable();
+}
+function totauxHtml(r,L){const N=champs(r).filter(f=>f.t==='nombre'||f.t==='montant');if(!r.totaux||!N.length||!L.length)return'';
+  return`<div class="card" style="margin-top:12px"><b>Totaux des ${L.length} ligne${L.length>1?'s':''} affichée${L.length>1?'s':''}</b><div class="row" style="gap:6px 18px;margin-top:6px">${N.map(f=>`<span>${esc(f.l)} : <b>${nf(L.reduce((a,e)=>a+(+e.v?.[f.k]||0),0))}</b></span>`).join('')}</div></div>`}
+function calHtml(r,all){
+  if(!r.cal?.date)return'';const t=todayStr(),fin=addDays(t,14);
+  const L=all.filter(e=>{const d=e.v?.[r.cal.date];return d&&d>=t&&d<=fin&&!isClos(r,e)}).sort((a,b)=>(a.v[r.cal.date]+(a.v[r.cal.heure]||'')).localeCompare(b.v[r.cal.date]+(b.v[r.cal.heure]||'')));
+  const jours=[...new Set(L.map(e=>e.v[r.cal.date]))],titre=champs(r).find(f=>f.k===r.cal.titre)||champs(r).find(f=>f.req&&f.t==='texte_long');
+  const jl=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}catch(x){return d}};
+  return`<details open class="card" style="margin:18px 0"><summary><b>Calendrier des 14 prochains jours (${L.length})</b></summary>${L.length?jours.map(d=>`<h3 style="margin:14px 0 6px;text-transform:capitalize">${esc(jl(d))}${d===t?' <span class="tag c-orange">Aujourd\'hui</span>':''}</h3><ul style="padding-inline-start:18px;margin:0">${L.filter(e=>e.v[r.cal.date]===d).map(e=>`<li><b>${esc(e.v[r.cal.heure]||'Heure à fixer')}</b> · ${esc(String(e.v?.[titre?.k]||'').slice(0,120))}${r.cal.qui&&e.v?.[r.cal.qui]?` · ${esc(e.v[r.cal.qui])}`:''}${r.cal.lieu&&e.v?.[r.cal.lieu]?` · ${esc(e.v[r.cal.lieu])}`:''} <button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button></li>`).join('')}</ul>`).join(''):'<p class="muted">Aucun rendez-vous programmé.</p>'}</details>`;
+}
+function cbtable(){
+  const p=profile(),r=reg(S.cb.reg),el=$('#cbtab');if(!r||!el)return;
+  const q=S.cb.q.trim().toLowerCase(),cols=champs(r).filter(f=>f.tab).slice(0,6);
+  const L=scopeEntrees(p).filter(e=>e.registreId===r.id&&inSvc(e,S.cb.svc)&&(!q||(e.ref+' '+champs(r).map(f=>fmtVal(f,e.v?.[f.k])).join(' ')).toLowerCase().includes(q))&&(!S.cb.st||e.v?.[r.statut]===S.cb.st)&&(!S.cb.al||alerte(r,e)===S.cb.al)).sort((a,b)=>String(b.creeLe||'').localeCompare(String(a.creeLe||'')));
+  el.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th>${cols.map(f=>`<th>${esc(f.l)}</th>`).join('')}<th>Alerte</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><b>${esc(e.ref)}</b>${e.bureauId?`<br><span class="muted" style="font-size:13px">${esc(bur(e.bureauId)?.nom||'')}</span>`:''}</td>${cols.map(f=>`<td>${esc(fmtVal(f,e.v?.[f.k]))}</td>`).join('')}<td>${alTag(alerte(r,e))}</td><td><span class="row"><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${canEditE(p,e)?`<button class="sm" data-a="editentree" data-r="${esc(r.id)}" data-id="${esc(e.id)}">Modifier</button>`:''}</span></td></tr>`).join('')||`<tr><td colspan="${cols.length+3}" class="muted">Aucune entrée.</td></tr>`}</tbody></table></div>${totauxHtml(r,L)}`;
+}
+function formEntree(rid,id){
+  const r=reg(rid),p=profile(),n=lvl(p),e=id?S.entrees.find(x=>x.id===id):null;if(!r)return;
+  const svc=e?.serviceId||S.cb.svc,vals={...(e?.v||{})};
+  if(!e){for(const f of champs(r)){if(f.k===r.statut&&f.o?.length&&!vals[f.k])vals[f.k]=f.o[0];if(f.t==='date'&&f.req&&!vals[f.k])vals[f.k]=todayStr();if(f.t==='service'&&r.portee==='central'&&!vals[f.k])vals[f.k]=svc}}
+  const V={};for(const k in vals)V['v_'+k]=vals[k];V.bureauId=e?.bureauId||(n===4?p.bureauId:'');
+  const users0=S.users.filter(u=>u.statut!=='suspendu'&&(u.divisionId===svc||lvl(u)<=2||!svc));
+  const users=r.imputation||r.portee==='central'?S.users.filter(u=>u.statut!=='suspendu'):users0;
+  const F=champs(r).map(f=>({k:'v_'+f.k,l:esc(f.l),req:!!f.req,w:f.t==='texte_long',si:f.si?.k?{k:'v_'+f.si.k,v:f.si.v}:null,
+    t:{texte_long:'area',date:'date',heure:'time',nombre:'number',montant:'number',pourcent:'number'}[f.t]||(['liste','oui_non','agent','service'].includes(f.t)?'select':'text'),
+    o:f.t==='liste'?(f.o||[]).map(x=>[x,x]):f.t==='oui_non'?[['Oui','Oui'],['Non','Non']]:f.t==='agent'?users.map(u=>[u.id,fullName(u)+(u.fonction?' · '+u.fonction:'')]):f.t==='service'?(n===3?divOpts().filter(o=>o[0]===p.divisionId):divOpts()):[],e:f.req?null:''}));
+  if(r.portee!=='central'&&n<=3)F.push({k:'bureauId',l:'Bureau concerné',t:'select',o:burOpts(svc),e:'Aucun',w:1});
+  openForm(`${e?'Modifier':'Nouvelle entrée'} · ${esc(r.nom)}${e?' · '+esc(e.ref):''}`,F,V,async v=>{
+    const nv={};for(const f of champs(r)){let x=v['v_'+f.k]??'';if(f.si?.k&&String(v['v_'+f.si.k]??'')!==String(f.si.v))x='';if(['nombre','montant','pourcent'].includes(f.t)&&x!=='')x=+x;nv[f.k]=x}
+    let serviceId=svc;if(r.portee==='central'){const sf=champs(r).find(f=>f.t==='service');if(sf&&nv[sf.k])serviceId=nv[sf.k]}
+    if(!serviceId)return'Choisissez le service concerné.';
+    if(n===3&&serviceId!==p.divisionId)return'Vous ne pouvez enregistrer que pour votre service.';
+    const bureauId=n===4?(e?.bureauId||p.bureauId):(v.bureauId??e?.bureauId??'');
+    const now=new Date().toISOString(),qui=fullName(realProfile());
+    if(e){const h=(Array.isArray(e.hist)?e.hist:[]).slice(-29),sf=champs(r).find(f=>f.k===r.statut);
+      h.push({d:now,qui,txt:sf&&e.v?.[r.statut]!==nv[r.statut]?`${sf.l} : ${e.v?.[r.statut]||'vide'} devient ${nv[r.statut]||'vide'}`:'Modification'});
+      await S.db.doc('entrees/'+e.id).update({v:nv,serviceId,bureauId,majLe:now,majPar:qui,hist:h})}
+    else{const pre=(r.prefixe||'REG')+'-'+todayStr().slice(0,4)+'-',max=S.entrees.filter(x=>x.registreId===r.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0);
+      await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(max+1).padStart(4,'0'),serviceId,bureauId,v:nv,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Création'}]})}
+    toast('Enregistré');return true;
+  });
+}
+function voirEntree(id){
+  const e=S.entrees.find(x=>x.id===id),r=reg(e?.registreId),p=profile();if(!e||!r)return;onSave=null;
+  df.innerHTML=`<h2>${esc(e.ref)} · ${esc(r.nom)}</h2><p class="row">${alTag(alerte(r,e))}<span class="muted">${esc(div(e.serviceId)?.nom||'')}${e.bureauId?' · '+esc(bur(e.bureauId)?.nom||''):''}</span></p>
+   <table class="stack"><tbody>${champs(r).filter(f=>!f.si?.k||String(e.v?.[f.si.k]??'')===String(f.si.v)).map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${esc(fmtVal(f,e.v?.[f.k]))}</td></tr>`).join('')}</tbody></table>
+   ${(e.notes||[]).length?`<h3 style="margin-top:18px">Suivi du traitement</h3><ul style="padding-inline-start:18px">${e.notes.slice().reverse().map(x=>`<li>${esc(fmt(x.d))} · ${esc(x.qui)} · <b>${esc(x.type)}</b> : ${esc(x.txt)}</li>`).join('')}</ul>`:''}
+   <h3 style="margin-top:18px">Historique</h3><ul style="padding-inline-start:18px">${(Array.isArray(e.hist)?e.hist:[]).slice().reverse().map(h=>`<li>${esc(fmt(h.d))} · ${esc(h.qui||'')} · ${esc(h.txt||'')}</li>`).join('')}</ul>
+   <div class="row" style="justify-content:flex-end">${(r.imputation?isAdmin(p):lvl(p)<=2||e.creeParId===S.meId)?`<button type="button" class="del" data-a="delentree" data-id="${esc(e.id)}">Supprimer</button>`:''}${r.agent&&r.statut&&canSuivi(p,e)?`<button type="button" class="pri" data-a="suivi" data-id="${esc(e.id)}">Renseigner le suivi</button>`:''}${canEditE(p,e)?`<button type="button" data-a="editentree" data-r="${esc(r.id)}" data-id="${esc(e.id)}">Modifier</button>`:''}<button type="button" data-a="close">Fermer</button></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+function delEntree(id){const e=S.entrees.find(x=>x.id===id);ask(`Supprimer l'entrée ${esc(e?.ref)} ?`,async()=>{await S.db.doc('entrees/'+id).delete();toast('Entrée supprimée')})}
+async function installRegs(b){
+  b.disabled=true;
+  try{const j=await modele('registres');
+    const neuf=j.registres.filter(r=>/^[a-z0-9_-]+$/.test(r.id)&&!reg(r.id)),ids=new Set(neuf.map(r=>r.id));
+    if(!neuf.length){toast('Tous les modèles sont déjà installés');b.disabled=false;return}
+    for(const r of neuf){const{id,...o}=r;await S.db.doc('registres/'+id).set({...o,majLe:new Date().toISOString()})}
+    const es=(j.entrees||[]).filter(e=>ids.has(e.registreId)&&/^[a-z0-9_-]+$/.test(e.id)&&!S.entrees.some(x=>x.id===e.id));
+    for(let i=0;i<es.length;i+=10)await Promise.all(es.slice(i,i+10).map(e=>{const{id,...o}=e;return S.db.doc('entrees/'+id).set(o)}));
+    await log('Création','Cahiers de bord',neuf.length+' registres et '+es.length+' entrées installés');toast('Cahiers de bord installés')}
+  catch(e){toast(errMsg(e));b.disabled=false}
+}
+/* ---------- finances (DAGF) ---------- */
+const canFin=p=>!!p&&(lvl(p)<=2||(p.roleCode==='CHEF_DIV'&&p.divisionId==='dagf'));
+const canFinEdit=p=>canFin(p)&&!p.preview&&!!S.db;
+const FIN_Y=[['cg-2022',2022],['cg-2023',2023],['cg-2024',2024],['cg-2025',2025],['sit-2026',2026]];
+const SECL={RF:'Recettes de fonctionnement',RI:"Recettes d'investissement",DF:'Dépenses de fonctionnement',DI:"Dépenses d'investissement"};
+const fdoc=id=>S.finances.find(d=>d.id===id);
+const nf=n=>n==null||n===''||isNaN(n)?'':Math.round(+n).toLocaleString('fr-FR').replace(/ | /g,' ');
+const tx=(a,b)=>b?(a/b*100):null;
+const ftx=t=>t==null?'':`${t.toFixed(1).replace('.',',')} %`;
+const bar=t=>t==null?'':`<span class="fbar"><i style="width:${Math.max(0,Math.min(100,t))}%"></i></span>`;
+const exId=l=>`2027-${l.s}-${l.svc||'x'}-${l.c}`;
+const exOf=l=>S.execution.find(x=>x.id===exId(l));
+const sumS=(L,s,k)=>L.filter(l=>l.s===s).reduce((a,l)=>a+(+l[k]||0),0);
+function finYears(){
+  const R=FIN_Y.map(([id,y])=>{const d=fdoc(id);if(!d)return null;const L=d.lignes||[];
+    return{y,lib:d.type==='situation'?`${y} (au ${fmtD(d.situation)})`:`${y}`,rp:sumS(L,'RF','p')+sumS(L,'RI','p'),rr:sumS(L,'RF','r')+sumS(L,'RI','r'),rfp:sumS(L,'RF','p'),rfr:sumS(L,'RF','r'),dp:sumS(L,'DF','p')+sumS(L,'DI','p'),dr:sumS(L,'DF','r')+sumS(L,'DI','r'),di:sumS(L,'DI','r')}}).filter(Boolean);
+  const bp=fdoc('bp-2027');
+  if(bp){const L=bp.lignes||[],ex=s=>L.filter(l=>l.s===s).reduce((a,l)=>a+(+(l.s[0]==='R'?exOf(l)?.real:exOf(l)?.mand)||0),0);
+    R.push({y:2027,lib:'2027 (budget primitif, exécution saisie)',rp:sumS(L,'RF','p')+sumS(L,'RI','p'),rr:ex('RF')+ex('RI'),rfp:sumS(L,'RF','p'),rfr:ex('RF'),dp:sumS(L,'DF','p')+sumS(L,'DI','p'),dr:ex('DF')+ex('DI'),di:ex('DI')})}
+  return R;
+}
+const fmtD=d=>{const[y,m,j]=String(d||'').split('-');return j?`${j}/${m}/${y}`:''};
+function vFinances(p){
+  if(!canFin(p))return'';
+  const adm=isAdmin(p),t=S.fin.tab;
+  if(!S.finances.length)return`<section class="band"><div class="wrap"><h1>Finances</h1><p class="note">Aucune donnée financière n'est encore chargée.${adm&&S.loaded.finances?'':' Le Secrétaire permanent doit charger les comptes.'}</p>${adm&&S.loaded.finances?'<button class="pri" data-a="installfin">Charger les comptes 2022 à 2025, la situation 2026 et le budget 2027</button>':''}</div></section>`;
+  const tabs=[['synthese','Synthèse 2022 à 2027'],['recettes','Mobilisation des recettes 2027'],['depenses','Exécution des dépenses 2027'],['comptes','Comptes par exercice']];
+  return`<section class="band"><div class="wrap">
+   <div class="row between"><div><h1>Finances de la Commune</h1><p class="muted">Comptes de gestion 2022 à 2025, situation 2026 au 18 novembre et budget primitif 2027. Accès réservé au Maire, au Secrétaire municipal, au Secrétaire permanent et au Chef de la DAGF.</p></div></div>
+   <nav class="subnav" aria-label="Finances">${tabs.map(([k,l])=>`<a href="#finances" data-a="fintab" data-id="${k}"${t===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>
+   <div id="fbody">${t==='recettes'?finRec(p):t==='depenses'?finDep(p):t==='comptes'?finComptes():finSynth()}</div>
+  </div></section>`;
+}
+function finSynth(){
+  const R=finYears();
+  return`<div class="scroll"><table class="stack"><thead><tr><th>Exercice</th><th>Recettes prévues</th><th>Recettes réalisées</th><th>Taux</th><th>Dont fonctionnement réalisé</th><th>Dépenses prévues</th><th>Dépenses exécutées</th><th>Taux</th><th>Dont investissement</th></tr></thead><tbody>
+   ${R.map(r=>`<tr><td><b>${esc(r.lib)}</b></td><td class="num">${nf(r.rp)}</td><td class="num">${nf(r.rr)}</td><td>${ftx(tx(r.rr,r.rp))}${bar(tx(r.rr,r.rp))}</td><td class="num">${nf(r.rfr)}</td><td class="num">${nf(r.dp)}</td><td class="num">${nf(r.dr)}</td><td>${ftx(tx(r.dr,r.dp))}${bar(tx(r.dr,r.dp))}</td><td class="num">${nf(r.di)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="muted" style="font-size:14px">Montants en FCFA. Réalisé = recouvrements pour les recettes, paiements pour les dépenses (comptes de gestion du receveur) ; pour 2027, recouvrements et mandats saisis par la DAGF. Les recettes réalisées incluent les reports (comptes 121 et 123).</p>`;
+}
+const journal=()=>{const m={};for(const e of S.entrees){if(e.registreId!=='recouvrements')continue;const d=String(e.v?.date||'');if(!d.startsWith('2027'))continue;const c=String(e.v?.ligne||'').split(' ·')[0].trim();m[c]=(m[c]||0)+(+e.v?.montant||0)}return m};
+function finRecRows(){
+  const bp=fdoc('bp-2027');if(!bp)return[];
+  const hist=(s,c)=>FIN_Y.map(([id])=>{const l=(fdoc(id)?.lignes||[]).find(x=>x.s===s&&x.c===c);return l?l.r:null});
+  const J=journal();return(bp.lignes||[]).filter(l=>l.s[0]==='R').map(l=>{const x=exOf(l),j=J[l.c]||0,r=x?.real!=null&&x.real!==''?+x.real:j;return{l,x,j,r,h:hist(l.s,l.c),t:tx(r,l.p)}});
+}
+function finRec(p){
+  const q=S.fin.q.toLowerCase(),R=finRecRows().filter(o=>!q||(o.l.c+' '+o.l.l+' '+(o.l.g||'')).toLowerCase().includes(q));
+  const ed=canFinEdit(p),tp=R.reduce((a,o)=>a+o.l.p,0),tr=R.reduce((a,o)=>a+o.r,0),s26=fdoc('sit-2026');
+  return`<div class="grid">${kpi(nf(tp),'Prévisions 2027 (FCFA)')}${kpi(nf(tr),'Recouvré 2027 (FCFA)')}${kpi(ftx(tx(tr,tp))||'0 %','Taux de mobilisation')}${kpi(nf(tp-tr),'Reste à recouvrer')}</div>
+   <div class="filters" style="grid-template-columns:minmax(0,1fr)"><label><span>Rechercher une ligne</span><input id="fnq" type="search" value="${esc(S.fin.q)}" placeholder="Compte, libellé, chapitre"></label></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Compte</th><th>Ligne budgétaire</th><th>Réalisé 2024</th><th>Réalisé 2025</th><th>Réalisé 2026${s26?' (au '+fmtD(s26.situation)+')':''}</th><th>Prévision 2027</th><th>Saisies quotidiennes 2027</th><th>Recouvré 2027 retenu</th><th>Taux 2027</th>${ed?'<th></th>':''}</tr></thead><tbody>
+   ${R.map(o=>`<tr><td>${esc(o.l.c)}</td><td><b>${esc(o.l.l)}</b><br><span class="muted" style="font-size:13px">${esc(o.l.g||'')}</span></td><td class="num">${nf(o.h[2])}</td><td class="num">${nf(o.h[3])}</td><td class="num">${nf(o.h[4])}</td><td class="num"><b>${nf(o.l.p)}</b></td><td class="num">${nf(o.j)}</td><td class="num">${nf(o.r)}${o.x?.dateSit?`<br><span class="muted" style="font-size:12px">au ${fmtD(o.x.dateSit)}</span>`:''}</td><td>${ftx(o.t)}${bar(o.t)}</td>${ed?`<td><button class="sm" data-a="finsaisie" data-id="${esc(exId(o.l))}">Saisir</button></td>`:''}</tr>`).join('')}
+   </tbody></table></div><p class="muted" style="font-size:14px">Les agents saisissent chaque jour les encaissements dans le registre « Recouvrements quotidiens ». Le montant retenu est la situation du receveur quand elle est saisie (bouton Saisir), sinon le total des saisies quotidiennes.</p>`;
+}
+function finDep(p){
+  const bp=fdoc('bp-2027');if(!bp)return'';const q=S.fin.q.toLowerCase(),ed=canFinEdit(p);
+  const L=(bp.lignes||[]).filter(l=>l.s[0]==='D'&&(!q||(l.c+' '+l.l+' '+(l.g||'')).toLowerCase().includes(q))).map(l=>{const x=exOf(l);return{l,x,e:+(x?.eng)||0,m:+(x?.mand)||0,pa:+(x?.paye)||0}});
+  const T=k=>L.reduce((a,o)=>a+(k==='p'?o.l.p:o[k]),0);
+  let g='';const G=[...new Set(L.map(o=>o.l.g))].map(gr=>{const X=L.filter(o=>o.l.g===gr),t=k=>X.reduce((a,o)=>a+(k==='p'?o.l.p:o[k]),0);return{gr,s:X[0].l.s,p:t('p'),e:t('e'),m:t('m'),pa:t('pa')}});
+  const rec=finRecRows().reduce((a,o)=>a+o.r,0),tres=rec-T('pa');
+  const SA=+(S.params.seuilAlerte||50),SP=+(S.params.seuilPerf||80);
+  const lignesOpts=(bp.lignes||[]).filter(l=>l.s[0]==='D').map(l=>[exId(l),`${l.c} · ${l.l} (${l.g.replace(/^Service \d+ - /,'')})`]);
+  const simu=`<details class="card" style="margin:16px 0"><summary><b>Vérifier une possibilité d'engagement ou de mandatement</b></summary>
+   <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)"><label><span>Ligne budgétaire</span><select id="simL">${sel(lignesOpts,S.fin.simL||'','Choisir')}</select></label><label><span>Montant envisagé (FCFA)</span><input id="simM" type="number" value="${esc(S.fin.simM||'')}"></label><label><span>Opération</span><select id="simO">${sel([['eng','Engagement'],['mand','Mandatement']],S.fin.simO||'eng')}</select></label></div><div id="simR">${simRes()}</div></details>`;
+  return`<div class="grid">${kpi(nf(T('p')),'Crédits 2027 (FCFA)')}${kpi(nf(T('p')-T('e')),'Disponible à engager')}${kpi(nf(T('e')-T('m')),'Engagé restant à mandater')}${kpi(ftx(tx(T('m'),T('p')))||'0 %',"Taux d'exécution (mandats)")}${kpi(nf(tres),'Fonds disponibles estimés')}</div>
+   <p class="muted" style="font-size:14px">Fonds disponibles estimés = recouvrements 2027 retenus (y compris reports) moins paiements 2027 saisis. Le solde réel du compte est celui du receveur.</p>
+   ${simu}
+   <h2>Disponibilités par chapitre</h2><div class="scroll"><table class="stack"><thead><tr><th>Chapitre ou service</th><th>Crédits</th><th>Engagé</th><th>Disponible à engager</th><th>Mandaté</th><th>Reste à mandater</th><th>Taux d'engagement</th></tr></thead><tbody>
+   ${G.map(x=>{const t=tx(x.e,x.p),d=x.p-x.e;return`<tr><td><b>${esc(x.gr)}</b><br><span class="muted" style="font-size:12px">${esc(SECL[x.s])}</span></td><td class="num">${nf(x.p)}</td><td class="num">${nf(x.e)}</td><td class="num"><b>${nf(d)}</b>${x.p&&d/x.p<.1?' <span class="tag c-rouge">Moins de 10 %</span>':''}</td><td class="num">${nf(x.m)}</td><td class="num">${nf(x.e-x.m)}</td><td>${ftx(t)}${bar(t)}</td></tr>`}).join('')}</tbody></table></div>
+   <h2>Détail par ligne</h2>
+   <div class="filters" style="grid-template-columns:minmax(0,1fr)"><label><span>Rechercher une ligne</span><input id="fnq" type="search" value="${esc(S.fin.q)}" placeholder="Compte, libellé, service"></label></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Compte</th><th>Ligne budgétaire</th><th>Crédits 2027</th><th>Engagé</th><th>Mandaté</th><th>Payé</th><th>Disponible</th><th>Taux</th>${ed?'<th></th>':''}</tr></thead><tbody>
+   ${L.map(o=>{const h=o.l.g!==g?(g=o.l.g,`<tr><td colspan="${ed?9:8}" style="background:var(--bg2,#f3f1ec)"><b>${esc(SECL[o.l.s])} · ${esc(o.l.g)}</b></td></tr>`):'';const t=tx(o.m,o.l.p);
+     return h+`<tr><td>${esc(o.l.c)}</td><td>${esc(o.l.l)}${o.l.rep?`<br><span class="muted" style="font-size:12px">dont reports 2026 : ${nf(o.l.rep)}</span>`:''}</td><td class="num"><b>${nf(o.l.p)}</b></td><td class="num">${nf(o.e)}</td><td class="num">${nf(o.m)}</td><td class="num">${nf(o.pa)}</td><td class="num">${nf(o.l.p-o.e)}</td><td>${ftx(t)}${bar(t)}</td>${ed?`<td><button class="sm" data-a="finsaisie" data-id="${esc(exId(o.l))}">Saisir</button></td>`:''}</tr>`}).join('')}
+   </tbody></table></div><p class="muted" style="font-size:14px">Disponible = crédits moins engagements. Les montants saisis sont cumulés depuis le 1er janvier 2027.</p>`;
+}
+function finComptes(){
+  const id=S.fin.doc||'cg-2025',d=fdoc(id),q=S.fin.q.toLowerCase();
+  const opts=[...FIN_Y.map(([i,y])=>[i,i.startsWith('sit')?`Situation ${y} au ${fmtD(fdoc(i)?.situation)}`:`Compte de gestion ${y}`]),['bp-2027','Budget primitif 2027']].filter(o=>fdoc(o[0]));
+  const L=(d?.lignes||[]).filter(l=>!q||(l.c+' '+l.l).toLowerCase().includes(q));
+  return`<div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label><span>Exercice</span><select id="fndoc">${sel(opts,id)}</select></label><label><span>Rechercher une ligne</span><input id="fnq" type="search" value="${esc(S.fin.q)}"></label></div>
+   ${d?`<p class="muted">${esc(d.libelle||'')}${d.source?' · Source : '+esc(d.source):''}</p>`+['RF','RI','DF','DI'].map(s=>{const X=L.filter(l=>l.s===s);if(!X.length)return'';const R=s[0]==='R',bp=d.type==='bp';
+    return`<h2>${SECL[s]}</h2><div class="scroll"><table class="stack"><thead><tr><th>Compte</th><th>Libellé</th><th>${bp?'Prévision':'Prévisions totales'}</th>${bp?'':`<th>${R?'Recouvré':'Payé'}</th><th>Taux</th><th>${R?'Reste à recouvrer':d.type==='cg'?'Crédits annulés':'Reste'}</th>`}</tr></thead><tbody>
+    ${X.map(l=>`<tr><td>${esc(l.c)}</td><td>${esc(l.l)}${bp&&l.g?`<br><span class="muted" style="font-size:12px">${esc(l.g)}</span>`:''}</td><td class="num">${nf(l.p)}</td>${bp?'':`<td class="num">${nf(l.r)}</td><td>${ftx(tx(l.r,l.p))}</td><td class="num">${nf(R||d.type!=='cg'?l.rar:l.an)}</td>`}</tr>`).join('')}
+    <tr><td></td><td><b>Total</b></td><td class="num"><b>${nf(X.reduce((a,l)=>a+l.p,0))}</b></td>${bp?'':`<td class="num"><b>${nf(X.reduce((a,l)=>a+(+l.r||0),0))}</b></td><td>${ftx(tx(X.reduce((a,l)=>a+(+l.r||0),0),X.reduce((a,l)=>a+l.p,0)))}</td><td></td>`}</tr></tbody></table></div>`}).join(''):''}`;
+}
+function simRes(){
+  const bp=fdoc('bp-2027'),l=(bp?.lignes||[]).find(x=>exId(x)===S.fin.simL),m=+S.fin.simM||0;if(!l||!m)return'<p class="muted">Choisissez une ligne et un montant.</p>';
+  const x=exOf(l)||{},e=+x.eng||0,md=+x.mand||0,eng=S.fin.simO!=='mand';
+  const dispo=eng?l.p-e:e-md,ok=m<=dispo,rec=finRecRows().reduce((a,o)=>a+o.r,0),tres=rec-finDepTotPaye();
+  return`<p>${ok?'<span class="tag c-vert">Possible</span>':'<span class="tag c-rouge">Insuffisant</span>'} ${eng?'Crédit disponible à engager':'Engagements restant à mandater'} sur cette ligne : <b>${nf(dispo)}</b> FCFA ; montant envisagé : <b>${nf(m)}</b> FCFA${ok?`, reste après opération : ${nf(dispo-m)} FCFA`:`, dépassement de ${nf(m-dispo)} FCFA`}.</p>${!eng&&m>tres?`<p><span class="tag c-orange">Attention</span> Les fonds disponibles estimés (${nf(tres)} FCFA) ne couvrent pas ce mandatement.</p>`:''}`;
+}
+const finDepTotPaye=()=>(fdoc('bp-2027')?.lignes||[]).filter(l=>l.s[0]==='D').reduce((a,l)=>a+(+exOf(l)?.paye||0),0);
+function formSaisie(id){
+  const bp=fdoc('bp-2027'),l=(bp?.lignes||[]).find(x=>exId(x)===id);if(!l)return;const x=S.execution.find(e=>e.id===id)||{},R=l.s[0]==='R';
+  const F=R?[{k:'real',l:'Montant recouvré cumulé (FCFA)',t:'number',req:1}]:[{k:'eng',l:'Engagé cumulé (FCFA)',t:'number'},{k:'mand',l:'Mandaté cumulé (FCFA)',t:'number'},{k:'paye',l:'Payé cumulé (FCFA)',t:'number'}];
+  F.push({k:'dateSit',l:'Date de la situation',t:'date',req:1},{k:'obs',l:'Observations',t:'area',w:1});
+  openForm(`${esc(l.c)} · ${esc(l.l)}`,F,{dateSit:todayStr(),...x},async v=>{
+    const o={annee:2027,s:l.s,code:l.c,svc:l.svc||'',dateSit:v.dateSit,obs:v.obs||'',majLe:new Date().toISOString(),majPar:fullName(realProfile())};
+    for(const k of R?['real']:['eng','mand','paye'])o[k]=v[k]===''||v[k]==null?0:Math.round(+v[k]);
+    if(!R&&o.mand>o.eng&&o.eng){$('#ferr').textContent='Le mandaté ne peut pas dépasser l\'engagé.';return false}
+    o.hist=[{d:o.majLe,qui:o.majPar,txt:R?`Recouvré ${nf(o.real)}`:`Engagé ${nf(o.eng)}, mandaté ${nf(o.mand)}, payé ${nf(o.paye)}`},...(x.hist||[])].slice(0,20);
+    await S.db.doc('execution/'+id).set(o);toast('Situation enregistrée');return true;
+  },`<p class="muted">Prévision 2027 : <b>${nf(l.p)}</b> FCFA.${x.majLe?` Dernière saisie le ${esc(fmt(x.majLe))} par ${esc(x.majPar||'')}.`:''}</p>`);
+}
+async function installFin(b){
+  if(S.finances.length)return;b.disabled=true;
+  try{const j=await modele('finances');
+    for(const[id,d]of Object.entries(j.docs)){if(/^[a-z0-9-]+$/.test(id))await S.db.doc('finances/'+id).set({...d,chargeLe:new Date().toISOString()})}
+    await log('Création','Finances','Comptes 2022 à 2025, situation 2026 et budget primitif 2027 chargés');toast('Données financières chargées')}
+  catch(e){toast(errMsg(e));b.disabled=false}
+}
+/* ---------- transfert vers l'application autonome ---------- */
+async function exportTout(){
+  const m=$('#expmsg'),b=$('#expgo');b.disabled=true;m.textContent='Préparation…';
+  try{const cols=['parametres','divisions','bureaux','utilisateurs','textes','registres','entrees','finances','execution','presentation','manuel','reglement','journal'],docs={};
+    for(const c of cols){const sn=await S.db.collection(c).get();docs[c]={};sn.docs.forEach(d=>{docs[c][d.id]=d.data()})}
+    for(const k of['manuel','reglement'])for(const id of Object.keys(docs[k]||{})){try{const sn=await S.db.collection(k+'/'+id+'/versions').get();if(sn.docs.length){const c=k+'/'+id+'/versions';docs[c]={};sn.docs.forEach(d=>{docs[c][d.id]=d.data()})}}catch(e){}}
+    const seeds={};for(const k of['registres','finances','manuel','reglement','arrete-cos']){try{seeds[k]=await (await fetch('seed/'+k+'.json')).json()}catch(e){}}
+    const t=JSON.stringify({format:'coordination-municipale-1',exportLe:new Date().toISOString(),docs,seeds});$('#exptxt').value=t;$('#expcopy').disabled=false;
+    const n=Object.values(docs).reduce((a,x)=>a+Object.keys(x).length,0);m.textContent=`${n} fiches prêtes (${Math.round(t.length/1024)} Ko). Cliquez sur « Copier toutes les données ».`}
+  catch(e){m.textContent='Préparation impossible : rechargez la page et réessayez.'}
+  b.disabled=false;
+}
+/* ---------- connexion et comptes ---------- */
+function vLogin(){
+  return`<section class="hero"><div class="wrap"><div>${logoHtml(112).replace('<img','<img class="logo-big"').replace('<svg','<svg class="logo-big"')}
+   <div class="kicker">Commune de Thiaroye sur Mer · Département de Pikine · Région de Dakar</div>
+   <h1>COORDINATION MUNICIPALE</h1><p><b>Système intégré de coordination, de gestion administrative et de pilotage municipal.</b></p>
+   <form id="cm-login" class="card" style="max-width:420px;margin-top:18px;color:var(--ink)" autocomplete="on">
+    <h2 style="margin-top:0">Connexion</h2>
+    <label><span>Identifiant</span><input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label><span>Mot de passe</span><input name="mdp" type="password" autocomplete="current-password" required></label>
+    <p class="muted" id="cm-lerr" style="color:var(--red)">${esc(S.loginErr||'')}</p>
+    <button class="pri" type="submit">Se connecter</button>
+    <p class="muted" style="font-size:14px">Identifiant ou mot de passe oublié : adressez-vous au Secrétariat permanent du COS.</p>
+   </form></div><div>${scene}</div></div></section>`;
+}
+const loginDe=u=>String(`${u?.prenom||''}.${u?.nom||''}`).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,30)||'agent';
+const mdpAuHasard=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint8Array(10));return[...r].map(x=>a[x%a.length]).join('')};
+const errCompte=e=>{const m=String(e?.message||'');return /existe déjà|invalide|trop court|Non autoris|propres droits|propre compte|Seul le/.test(m)?m.replace(/^.*?:\s*(?=[A-Z])/,''):'Opération impossible. Vérifiez la connexion internet et réessayez.'};
+function vMonCompte(p){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inst=matchMedia('(display-mode: standalone)').matches;
+  return`<section class="band"><div class="wrap" style="max-width:760px"><h1>Mon compte</h1>
+   <p>Identifiant : <b>${esc(S.compte?.login||'')}</b>${p&&!p.virtual?` · Fiche : <b>${esc(fullName(p))}</b>, ${esc(ROLES[p.roleCode]?.l||'')}`:''}</p>
+   <form id="cm-mdp" class="card"><h2 style="margin-top:0">Changer mon mot de passe</h2>
+    <label><span>Nouveau mot de passe (8 caractères au moins)</span><input name="m1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label><span>Confirmer le nouveau mot de passe</span><input name="m2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="pri" type="submit">Enregistrer</button></form>
+   <h2>Installer l'application</h2>
+   ${inst?'<p class="note">L\'application est déjà installée sur cet appareil.</p>':''}
+   ${S.installer?'<p><button class="pri" type="button" id="cm-install">Installer sur cet appareil</button></p>':''}
+   <ul>
+    <li><b>Android</b> : dans Chrome, ouvrez le menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li>
+    <li><b>iPhone et iPad</b> : dans Safari, touchez le bouton Partager puis « Sur l'écran d'accueil ».${ios?' <span class="tag">Votre appareil</span>':''}</li>
+    <li><b>Windows</b> : dans Edge ou Chrome, cliquez sur l'icône d'installation à droite de la barre d'adresse, ou menu ⋯ puis « Applications » et « Installer ».</li>
+   </ul>
+   <p class="muted">Une connexion internet est nécessaire pour consulter et enregistrer les données.</p>
+   <p><button type="button" id="cm-out3">Se déconnecter</button></p></div></section>`;
+}
+function vComptes(p){
+  if(S.comptes==null){chargeComptes();return`<section class="band"><div class="wrap"><h1>Comptes et mots de passe</h1><p>Chargement…</p></div></section>`}
+  const C=S.comptes,byAgent=new Map(C.filter(c=>c.agent_id).map(c=>[c.agent_id,c]));
+  const sans=S.users.filter(u=>u.statut!=='suspendu'&&!byAgent.has(u.id)).sort((a,b)=>(lvl(a)-lvl(b))||fullName(a).localeCompare(fullName(b)));
+  const row=c=>{const u=S.users.find(x=>x.id===c.agent_id);return`<tr><td><b>${esc(c.login)}</b>${c.admin?' <span class="tag">Administrateur</span>':''}</td><td>${u?esc(fullName(u))+'<br><span class="muted" style="font-size:13px">'+esc(u.fonction||ROLES[u.roleCode]?.l||'')+'</span>':'<span class="muted">Aucune fiche reliée</span>'}</td><td>${c.actif?'<span class="tag c-vert">Actif</span>':'<span class="tag c-rouge">Suspendu</span>'}</td><td class="row" style="gap:6px"><button class="sm" type="button" data-cm="cpte" data-id="${esc(c.uid)}">Modifier</button><button class="sm" type="button" data-cm="mdp" data-id="${esc(c.uid)}">Nouveau mot de passe</button>${c.uid!==S.meId?`<button class="sm" type="button" data-cm="actif" data-id="${esc(c.uid)}">${c.actif?'Suspendre':'Réactiver'}</button><button class="sm del" type="button" data-cm="supp" data-id="${esc(c.uid)}">Supprimer</button>`:''}</td></tr>`};
+  return`<section class="band"><div class="wrap">
+   <div class="row between"><div><h1>Comptes et mots de passe</h1><p class="muted">Vous créez l'identifiant et le mot de passe de chaque agent. Ses droits suivent le rôle, la division et le bureau de sa fiche dans Personnel. ${C.length} compte${C.length>1?'s':''}, ${C.filter(c=>c.actif).length} actif${C.filter(c=>c.actif).length>1?'s':''}.</p></div><button class="pri" type="button" data-cm="new">Créer un compte</button></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Identifiant</th><th>Agent</th><th>État</th><th>Actions</th></tr></thead><tbody>${C.map(row).join('')||'<tr><td colspan="4" class="muted">Aucun compte.</td></tr>'}</tbody></table></div>
+   ${sans.length?`<h2>Agents sans compte (${sans.length})</h2><div class="scroll"><table class="stack"><thead><tr><th>Agent</th><th>Rôle</th><th></th></tr></thead><tbody>${sans.map(u=>`<tr><td><b>${esc(fullName(u))}</b><br><span class="muted" style="font-size:13px">${esc(u.fonction||'')}</span></td><td>${esc(ROLES[u.roleCode]?.l||'')}</td><td><button class="sm" type="button" data-cm="new" data-id="${esc(u.id)}">Créer son compte</button></td></tr>`).join('')}</tbody></table></div>`:''}
+   <p class="muted" style="font-size:14px">Un compte suspendu est déconnecté immédiatement. Le mot de passe n'est affiché qu'au moment de sa création : notez-le et remettez-le à l'agent, qui pourra le changer dans « Mon compte ».</p>
+  </div></section>`;
+}
+const agentOpts=cur=>S.users.filter(u=>u.statut!=='suspendu'||u.id===cur).sort((a,b)=>fullName(a).localeCompare(fullName(b))).map(u=>[u.id,`${fullName(u)} · ${u.fonction||ROLES[u.roleCode]?.l||''}`]);
+function montreIdentifiants(login,mdp,titre){
+  df.innerHTML=`<h2>${esc(titre)}</h2><p>Remettez ces informations à l'agent. Le mot de passe ne sera plus affiché.</p>
+   <div class="card"><p>Adresse : <b>${esc(location.origin+location.pathname)}</b></p><p>Identifiant : <b>${esc(login)}</b></p><p>Mot de passe : <b style="font-family:monospace;font-size:18px">${esc(mdp)}</b></p></div>
+   <div class="row" style="justify-content:flex-end"><button type="button" id="cm-copie">Copier</button><button class="pri" type="button" data-a="close">Terminé</button></div>`;
+  onSave=null;S.copie=`COORDINATION MUNICIPALE\nAdresse : ${location.origin+location.pathname}\nIdentifiant : ${login}\nMot de passe : ${mdp}`;
+  if(!dlg.open)dlg.showModal();
+}
+function formCompte(agentId){
+  const u=S.users.find(x=>x.id===agentId),mdp=mdpAuHasard();
+  openForm('Créer un compte',[{k:'login',l:'Identifiant (lettres minuscules, chiffres, points)'},{k:'mdp',l:'Mot de passe (8 caractères au moins)'},{k:'agent',l:'Fiche de l\'agent',t:'select',o:agentOpts(agentId),e:'Choisir'},{k:'admin',l:'Administrateur (droits du SP)',t:'select',o:[['non','Non'],['oui','Oui']]}],
+   {login:u?loginDe(u):'',mdp,agent:agentId||'',admin:'non'},async v=>{
+    const login=String(v.login||'').trim().toLowerCase();
+    if(!/^[a-z0-9][a-z0-9._]{2,30}$/.test(login))return'Identifiant : 3 à 31 caractères, lettres minuscules sans accent, chiffres ou points.';
+    if(String(v.mdp||'').length<8)return'Le mot de passe doit avoir 8 caractères au moins.';
+    if(!v.agent&&v.admin!=='oui')return'Choisissez la fiche de l\'agent.';
+    try{await CM.auth.creer(login,v.mdp,v.agent,v.admin==='oui')}catch(e){return errCompte(e)}
+    await log('Création','Compte',login);await chargeComptes();montreIdentifiants(login,v.mdp,'Compte créé');return false;
+  });
+}
+function formMdp(uid){
+  const c=S.comptes.find(x=>x.uid===uid);if(!c)return;
+  openForm('Nouveau mot de passe pour '+esc(c.login),[{k:'mdp',l:'Mot de passe (8 caractères au moins)'}],{mdp:mdpAuHasard()},async v=>{
+    if(String(v.mdp||'').length<8)return'Le mot de passe doit avoir 8 caractères au moins.';
+    try{await CM.auth.motDePasse(uid,v.mdp)}catch(e){return errCompte(e)}
+    await log('Modification','Compte','Mot de passe de '+c.login);montreIdentifiants(c.login,v.mdp,'Mot de passe changé');return false;
+  });
+}
+function formCpte(uid){
+  const c=S.comptes.find(x=>x.uid===uid);if(!c)return;
+  openForm('Modifier le compte '+esc(c.login),[{k:'agent',l:'Fiche de l\'agent',t:'select',o:agentOpts(c.agent_id),e:'Aucune'},{k:'admin',l:'Administrateur (droits du SP)',t:'select',o:[['non','Non'],['oui','Oui']]}],
+   {agent:c.agent_id||'',admin:c.admin?'oui':'non'},async v=>{
+    if(v.agent&&S.comptes.some(x=>x.uid!==uid&&x.agent_id===v.agent))return'Cette fiche est déjà reliée à un autre compte.';
+    try{await CM.auth.majCompte(uid,v.agent,c.actif,v.admin==='oui')}catch(e){return errCompte(e)}
+    if(uid===S.meId){S.agentId=v.agent||null;S.compte={...S.compte,agent_id:S.agentId,admin:v.admin==='oui'}}
+    await log('Modification','Compte',c.login);await chargeComptes();toast('Compte enregistré');return true;
+  });
+}
+/* ---------- import des données de l'ancienne plateforme ---------- */
+function vImport(){
+  return`<h2 style="margin-top:40px">Importer les données de l'ancienne plateforme</h2>
+   <p>Dans l'ancienne plateforme sur claude.ai, ouvrez Paramètres et cliquez sur « Copier toutes les données ». Collez ici le texte copié, ou choisissez le fichier de sauvegarde. Ajoutez les fichiers joints (PDF, logo, photos) remis avec la sauvegarde. Les fiches existantes portant le même identifiant sont remplacées.</p>
+   <div class="card"><label><span>Texte copié</span><textarea id="cm-imp-txt" rows="4" placeholder="Collez ici"></textarea></label>
+   <label><span>Ou fichier de sauvegarde (.json)</span><input type="file" id="cm-imp-file" accept="application/json,.json"></label>
+   <label><span>Fichiers joints (facultatif, plusieurs à la fois)</span><input type="file" id="cm-imp-assets" multiple accept="application/pdf,image/*"></label>
+   <p id="cm-imp-msg" class="muted"></p><button class="pri" type="button" id="cm-imp-go">Importer</button></div>`;
+}
+async function importer(){
+  const msg=t=>{const m=$('#cm-imp-msg');if(m)m.textContent=t},b=$('#cm-imp-go');
+  let txt=$('#cm-imp-txt').value.trim();const f=$('#cm-imp-file').files?.[0];if(!txt&&f)txt=await f.text();
+  const fichiers=[...($('#cm-imp-assets').files||[])];
+  let j=null;if(txt){try{j=JSON.parse(txt)}catch(e){msg('Le texte collé n\'est pas une sauvegarde valide : copiez-le de nouveau.');return}}
+  if(!j&&!fichiers.length){msg('Collez la sauvegarde ou choisissez un fichier.');return}
+  if(j&&j.format!=='coordination-municipale-1'){msg('Ce texte ne vient pas de la plateforme COORDINATION MUNICIPALE.');return}
+  b.disabled=true;let n=0,err=0;
+  const L=[];if(j){for(const[col,m]of Object.entries(j.docs||{}))if(/^[a-z]+(\/[A-Za-z0-9_-]+\/versions)?$/.test(col))for(const[id,d]of Object.entries(m||{}))if(/^[A-Za-z0-9_.-]+$/.test(id))L.push([col,id,d]);
+    for(const[k,v]of Object.entries(j.seeds||{}))if(/^[a-z0-9-]+$/.test(k))L.push(['modeles',k,v])}
+  const tot=L.length+fichiers.length;
+  for(let i=0;i<L.length;i+=6){await Promise.all(L.slice(i,i+6).map(([c,id,d])=>CM.ecrit(c,id,d).then(()=>n++,()=>err++)));msg(`Import en cours : ${n} sur ${tot}…`)}
+  for(const fi of fichiers){const id=fi.name.replace(/\.[A-Za-z0-9]+$/,'');try{await CM.assets.uploadAs(id,fi);n++}catch(e){err++}msg(`Import en cours : ${n} sur ${tot}…`)}
+  if(S.compte?.admin&&!S.compte.agent_id){const sp=Object.entries(j?.docs?.utilisateurs||{}).find(([id,u])=>u.roleCode==='SP_COS'&&u.statut!=='suspendu');
+    if(sp){try{await CM.auth.majCompte(S.meId,sp[0],true,true);S.agentId=sp[0];S.compte={...S.compte,agent_id:sp[0]};S.lies.add(sp[0])}catch(e){}}}
+  await log('Création','Import',`${n} éléments importés depuis l'ancienne plateforme`);
+  msg(err?`${n} éléments importés, ${err} refusés. Relancez l'import pour réessayer.`:`Import terminé : ${n} éléments.`);b.disabled=false;
+  if(!err)setTimeout(()=>{location.hash='#espace';render()},1200);
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='cm-login'){e.preventDefault();const fd=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;$('#cm-lerr').textContent='';
+    try{const s=await CM.auth.connexion(String(fd.get('login')||''),String(fd.get('mdp')||''));S.loginErr='';await ouvrir(s);if(location.hash===''||location.hash==='#accueil')location.hash='#espace'}
+    catch(er){b.disabled=false;$('#cm-lerr').textContent=/invalid|credentials/i.test(String(er?.message))?'Identifiant ou mot de passe incorrect.':'Connexion impossible. Vérifiez votre connexion internet.'}}
+  if(e.target.id==='cm-mdp'){e.preventDefault();const fd=new FormData(e.target);if(fd.get('m1')!==fd.get('m2')){toast('Les deux mots de passe sont différents.');return}
+    try{await CM.auth.motDePasse(S.meId,String(fd.get('m1')));e.target.reset();toast('Mot de passe changé')}catch(er){toast(errCompte(er))}}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  if(['cm-out','cm-out2','cm-out3'].includes(t.id)){await CM.auth.deconnexion();location.hash='';location.reload();return}
+  if(t.id==='cm-install'&&S.installer){S.installer.prompt();S.installer=null;return}
+  if(t.id==='cm-copie'){navigator.clipboard?.writeText(S.copie||'').then(()=>toast('Copié'),()=>toast('Copie refusée : notez les informations.'));return}
+  if(t.id==='cm-imp-go'){importer();return}
+  const b=t.closest('[data-cm]');if(!b||!isAdmin(realProfile()))return;const id=b.dataset.id,a=b.dataset.cm;
+  if(a==='new')formCompte(id||'');
+  else if(a==='mdp')formMdp(id);
+  else if(a==='cpte')formCpte(id);
+  else if(a==='actif'){const c=S.comptes.find(x=>x.uid===id);if(!c)return;try{await CM.auth.majCompte(id,c.agent_id,!c.actif,c.admin);await log('Modification','Compte',(c.actif?'Suspension de ':'Réactivation de ')+c.login);await chargeComptes();toast(c.actif?'Compte suspendu':'Compte réactivé')}catch(er){toast(errCompte(er))}}
+  else if(a==='supp'){const c=S.comptes.find(x=>x.uid===id);if(!c)return;ask(`Supprimer définitivement le compte ${c.login} ? La fiche de l'agent et ses saisies sont conservées.`,async()=>{try{await CM.auth.supprimer(id);await log('Suppression','Compte',c.login);await chargeComptes();toast('Compte supprimé')}catch(er){toast(errCompte(er))}})}
+});
+
+/* ---------- tableau de bord ---------- */
+const short=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
+function hbars(items,o={}){
+  if(!items.length)return'<p class="muted">Pas encore de données.</p>';
+  const W=820,LW=300,VW=110,PW=W-LW-VW-10,RH=30,top=26,H=top+items.length*RH+8,max=o.max||100,x=v=>LW+Math.max(0,Math.min(v,max))/max*PW;
+  const line=(v,c,t)=>v==null?'':`<line x1="${x(v)}" x2="${x(v)}" y1="${top-6}" y2="${H-4}" stroke="${c}" stroke-width="2" stroke-dasharray="5 3"/><text x="${x(v)}" y="${top-10}" text-anchor="middle" font-size="12" font-weight="700" fill="${c}">${t}</text>`;
+  const grid=[0,25,50,75,100].map(g=>`<line x1="${x(g)}" x2="${x(g)}" y1="${top-4}" y2="${H-4}" stroke="#e7e7e7"/>`).join('');
+  const rows=items.map((it,i)=>{const y=top+i*RH,v=it.v==null?0:it.v,w=Math.max(0,x(v)-LW),st=it.v==null?'':o.sa!=null&&it.v<o.sa?'#c62828':o.sp!=null&&it.v>=o.sp?'#2e7d32':'#333';
+    return`<g><title>${esc(it.l)} : ${it.v==null?'sans objectif':ftx(it.v)}${it.sub?' · '+esc(it.sub):''}</title><rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/><text x="${LW-8}" y="${y+19}" text-anchor="end" font-size="13" fill="#333">${esc(short(it.l,40))}</text><rect x="${LW}" y="${y+6}" width="${w}" height="${RH-12}" rx="4" fill="#2370cd"/><text x="${LW+PW+8}" y="${y+19}" font-size="13" font-weight="700" fill="${st}">${it.v==null?'n.d.':ftx(it.v)}</text></g>`}).join('');
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(o.aria||'')}" style="max-width:${W}px;font-family:inherit">${grid}${rows}${line(o.sa,'#c62828','Alerte '+(o.sa??'')+' %')}${line(o.sp,'#2e7d32','Performance '+(o.sp??'')+' %')}</svg>`;
+}
+function vbars(items,o={}){
+  if(!items.length||!items.some(i=>i.v))return'<p class="muted">Pas encore de saisies.</p>';
+  const W=820,H=220,L=10,B=40,T=14,n=items.length,bw=(W-2*L)/n,max=Math.max(...items.map(i=>i.v))||1,y=v=>T+(1-v/max)*(H-T-B);
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(o.aria||'')}" style="max-width:${W}px;font-family:inherit"><line x1="${L}" x2="${W-L}" y1="${H-B}" y2="${H-B}" stroke="#999"/>
+   ${items.map((it,i)=>{const X=L+i*bw,h=H-B-y(it.v);return`<g><title>${esc(it.l)} : ${nf(it.v)}${o.u||''}</title><rect x="${X}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>${it.v?`<rect x="${X+bw*.15}" y="${y(it.v)}" width="${bw*.7}" height="${Math.max(h,1)}" rx="3" fill="#2370cd"/>`:''}${n<=16||i%Math.ceil(n/12)===0?`<text x="${X+bw/2}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#555">${esc(it.l)}</text>`:''}</g>`}).join('')}
+   <text x="${W-L}" y="${T}" text-anchor="end" font-size="12" fill="#555">max ${nf(max)}${o.u||''}</text></svg>`;
+}
+const tabView=(head,rows)=>`<details style="margin-top:6px"><summary class="muted">Voir le tableau</summary><div class="scroll"><table class="stack"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="num"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+const lundi=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+function vPilotage(p){
+  const SA=+(S.params.seuilAlerte||50),SP=+(S.params.seuilPerf||80),adm=isAdmin(p),bp=fdoc('bp-2027');
+  const card=(t,sub,body)=>`<div class="card" style="margin:18px 0"><h2 style="margin-top:0">${t}</h2>${sub?`<p class="muted" style="font-size:14px">${sub}</p>`:''}${body}</div>`;
+  let h='';
+  // tâches
+  const T=tachesScope(p),nf_=T.filter(t=>t.k==='fait').length,nr=T.filter(t=>t.k==='retard').length;
+  const tsvc=sortDivs().map(d=>{const X=T.filter(t=>t.e.serviceId===d.id);return{d,n:X.length,f:X.filter(t=>t.k==='fait').length,r:X.filter(t=>t.k==='retard').length}}).filter(o=>o.n);
+  // finances
+  let rec=null,dep=null,recG=[],depG=[];
+  if(bp){const R=finRecRows();rec={p:R.reduce((a,o)=>a+o.l.p,0),r:R.reduce((a,o)=>a+o.r,0)};
+    recG=[...new Set(R.map(o=>o.l.g))].map(g=>{const X=R.filter(o=>o.l.g===g),pp=X.reduce((a,o)=>a+o.l.p,0),rr=X.reduce((a,o)=>a+o.r,0);return{l:g||'Autres',v:tx(rr,pp),sub:`${nf(rr)} sur ${nf(pp)} FCFA`,pp,rr}});
+    const D=(bp.lignes||[]).filter(l=>l.s[0]==='D').map(l=>{const x=exOf(l)||{};return{l,e:+x.eng||0,m:+x.mand||0}});dep={p:D.reduce((a,o)=>a+o.l.p,0),e:D.reduce((a,o)=>a+o.e,0),m:D.reduce((a,o)=>a+o.m,0)};
+    depG=[...new Set(D.map(o=>o.l.g))].map(g=>{const X=D.filter(o=>o.l.g===g),pp=X.reduce((a,o)=>a+o.l.p,0),e=X.reduce((a,o)=>a+o.e,0),m=X.reduce((a,o)=>a+o.m,0);return{l:String(g||'Autres').replace(/^Service \d+ - /,''),v:tx(e,pp),sub:`engagé ${nf(e)}, mandaté ${nf(m)} sur ${nf(pp)} FCFA`,pp,e,m}})}
+  const st=v=>v==null?'':v<SA?'c-rouge':v>=SP?'c-vert':'c-orange';
+  const tile=(v,l,cls)=>`<div class="card kc ${cls}"><div class="stat">${v}</div><p class="muted" style="margin:6px 0 0">${l}</p></div>`;
+  const tr=rec?tx(rec.r,rec.p):null,te=dep?tx(dep.m,dep.p):null,tt=T.length?tx(nf_,T.length):null;
+  h+=`<div class="grid">${tile(ftx(tr)||'n.d.','Taux de recouvrement 2027',st(tr))}${tile(ftx(te)||'n.d.',"Taux d'exécution des dépenses 2027 (mandats)",st(te))}${tile(ftx(tt)||'n.d.',`Tâches réalisées (${nf_} sur ${T.length})`,st(tt))}${tile(String(nr),'Tâches en retard',nr?'c-rouge':'c-vert')}</div>`;
+  h+=`<p class="row" style="gap:10px;margin-top:10px"><span class="tag c-rouge">Sous ${SA} % : alerte</span><span class="tag c-orange">Entre ${SA} et ${SP} % : à surveiller</span><span class="tag c-vert">${SP} % et plus : performance</span>${adm?'<a href="#parametres">Modifier les seuils</a>':''}</p>`;
+  if(bp){
+    h+=card('Recouvrement des recettes 2027 par chapitre',`Montant retenu (situation du receveur ou saisies quotidiennes) rapporté à la prévision. Ligne rouge : alerte à ${SA} %. Ligne verte : performance à ${SP} %.`,hbars(recG.filter(x=>x.pp),{sa:SA,sp:SP,aria:'Taux de recouvrement par chapitre'})+tabView(['Chapitre','Prévision','Recouvré','Taux'],recG.map(x=>[esc(x.l),nf(x.pp),nf(x.rr),ftx(x.v)])));
+    h+=card("Engagement des crédits 2027 par service",`Part des crédits déjà engagés. Le détail des disponibilités est dans <a href="#finances">Finances</a>, onglet Dépenses.`,hbars(depG.filter(x=>x.pp),{sa:SA,sp:SP,aria:"Taux d'engagement par service"})+tabView(['Service','Crédits','Engagé','Mandaté','Taux d\'engagement'],depG.map(x=>[esc(x.l),nf(x.pp),nf(x.e),nf(x.m),ftx(x.v)])));
+    const Y=finYears();h+=card('Taux de réalisation des recettes, 2022 à 2027','Recettes réalisées rapportées aux prévisions de chaque année (comptes de gestion, situation 2026, exécution 2027 saisie).',hbars(Y.map(y=>({l:y.lib,v:tx(y.rr,y.rp),sub:`${nf(y.rr)} sur ${nf(y.rp)} FCFA`})),{sa:SA,sp:SP,aria:'Taux de réalisation des recettes par année'})+tabView(['Année','Prévisions','Réalisations','Taux'],Y.map(y=>[esc(y.lib),nf(y.rp),nf(y.rr),ftx(tx(y.rr,y.rp))])));
+  }else h+=`<p class="note">Les données financières ne sont pas encore chargées (Finances, bouton « Charger les comptes »).</p>`;
+  // recouvrements quotidiens : 30 derniers jours
+  const today=todayStr(),days=[...Array(30)].map((_,i)=>{const d=new Date(today+'T12:00:00');d.setDate(d.getDate()-29+i);return d.toISOString().slice(0,10)});
+  const RJ={};for(const e of S.entrees)if(e.registreId==='recouvrements'){const d=String(e.v?.date||'');RJ[d]=(RJ[d]||0)+(+e.v?.montant||0)}
+  h+=card('Recouvrements quotidiens, 30 derniers jours','Total des encaissements saisis chaque jour par les agents du Bureau des recettes (FCFA).',vbars(days.map(d=>({l:d.slice(8)+'/'+d.slice(5,7),v:RJ[d]||0})),{u:' FCFA',aria:'Recouvrements par jour'})+tabView(['Jour','Montant'],days.filter(d=>RJ[d]).map(d=>[fmtD(d),nf(RJ[d])])));
+  // tâches par service
+  h+=card('Réalisation des tâches imputées par service',`Part des tâches réalisées. ${nr} tâche(s) en retard au total.`,hbars(tsvc.map(o=>({l:o.d.nom,v:tx(o.f,o.n),sub:`${o.f} réalisées sur ${o.n}, ${o.r} en retard`})),{sa:SA,sp:SP,aria:'Taux de réalisation des tâches par service'})+tabView(['Service','Tâches','Réalisées','En retard','Taux'],tsvc.map(o=>[esc(o.d.nom),o.n,o.f,o.r,ftx(tx(o.f,o.n))])));
+  // état civil par semaine
+  const ec=reg('etat_civil');if(ec){const nums=champs(ec).filter(f=>f.t==='nombre').map(f=>f.k),W={};
+    for(const e of S.entrees)if(e.registreId==='etat_civil'&&e.v?.semaine){const k=lundi(e.v.semaine);W[k]=(W[k]||0)+nums.reduce((a,k2)=>a+(+e.v[k2]||0),0)}
+    const wk=[...Array(12)].map((_,i)=>{const d=new Date(lundi(today)+'T12:00:00');d.setDate(d.getDate()-7*(11-i));return d.toISOString().slice(0,10)});
+    h+=card("État civil : actes et déclarations par semaine",'Total des actes délivrés et déclarations enregistrées chaque semaine, tous centres confondus (12 dernières semaines).',vbars(wk.map(d=>({l:fmtD(d).slice(0,5),v:W[d]||0})),{u:' actes',aria:'Actes par semaine'})+tabView(['Semaine du','Actes'],wk.filter(d=>W[d]).map(d=>[fmtD(d),nf(W[d])])))}
+  // registres hebdomadaires renseignés
+  const lim=new Date(today+'T12:00:00');lim.setDate(lim.getDate()-28);const L4=lim.toISOString().slice(0,10);
+  const hebdo=sortDivs().map(d=>({d,n:S.entrees.filter(e=>e.serviceId===d.id&&String(e.creeLe||e.date||'').slice(0,10)>=L4).length}));
+  h+=card('Saisies des services sur les 4 dernières semaines','Nombre de lignes enregistrées par chaque service dans ses cahiers et registres. Un service à zéro ne renseigne pas son travail.',`<div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>Saisies</th><th>Situation</th></tr></thead><tbody>${hebdo.map(o=>`<tr><td>${esc(o.d.nom)}</td><td class="num">${o.n}</td><td>${o.n?'<span class="tag c-vert">Renseigné</span>':'<span class="tag c-rouge">Aucune saisie</span>'}</td></tr>`).join('')}</tbody></table></div>`);
+  return`<section class="band"><div class="wrap"><h1>Tableau de bord du Maire, du SM et du SP</h1><p class="muted">Indicateurs mis à jour en direct à partir des saisies des services. Survolez une barre pour le détail ; chaque graphique a son tableau.</p>${h}</div></section>`;
+}
+/* ---------- suivi des tâches ---------- */
+const COUL={retard:['En retard','c-rouge'],proche:['Échéance proche','c-orange'],difficulte:['Difficulté signalée','c-violet'],cours:['En cours','c-bleu'],afaire:['À démarrer','c-gris'],fait:['Réalisé','c-vert']};
+const COUL_ORD=['retard','proche','difficulte','cours','afaire','fait'];
+const regsTaches=()=>regsActifs().filter(r=>r.agent&&r.statut);
+const tacheTxt=(r,e)=>{const f=champs(r).find(f=>f.req&&(f.t==='texte_long'||f.t==='texte'))||champs(r).find(f=>f.t==='texte_long');return String(e.v?.[f?.k]||'')};
+function couleur(r,e){
+  if(isClos(r,e))return'fait';const a=alerte(r,e);if(a)return a;const st=String(e.v?.[r.statut]||'').toLowerCase();
+  if(e.difficulte||/difficult|bloqu|suspendu|attente/.test(st))return'difficulte';
+  if(/cours|imput|reçu|exécution|négociation|démarrage/.test(st)||+e.avancement>0)return'cours';return'afaire'}
+const coulTag=k=>`<span class="tag ${COUL[k][1]}">${COUL[k][0]}</span>`;
+function tachesScope(p){
+  const ids=new Set(regsTaches().map(r=>r.id));const E=scopeEntrees(p).filter(e=>ids.has(e.registreId));
+  return E.map(e=>{const r=reg(e.registreId);return{e,r,k:couleur(r,e),resp:e.v?.[r.agent]||'',ech:r.echeance?e.v?.[r.echeance]||'':''}});
+}
+const canSuivi=(p,e)=>!!S.db&&!!p&&!p.preview&&(isAdmin(p)||agentOf(e,p)||(!reg(e.registreId)?.imputation&&canEditE(p,e)));
+const mesRappels=p=>p?tachesScope(p).filter(t=>(agentOf(t.e,p)||(saisit(p,t.r)&&!t.resp))&&(t.k==='retard'||t.k==='proche')):[];
+function vTaches(p){
+  const n=lvl(p);if(!regsTaches().length)return`<section class="band"><div class="wrap"><h1>Suivi des tâches</h1><p class="note">Les cahiers de bord ne sont pas encore installés.</p></div></section>`;
+  if(S.tk.mine==null)S.tk.mine=n>2;
+  return`<section class="band"><div class="wrap">
+   <div class="row between"><div><h1>${n<=2?'Suivi des tâches imputées':'Mes tâches et celles de mon périmètre'}</h1><p class="muted">Instructions, décisions des réunions de coordination, demandes du Cabinet et courriers imputés. Chaque responsable renseigne l'avancement, ses observations, son rapport ou ses difficultés avant l'échéance.</p></div></div>
+   <p class="row" style="gap:6px">${COUL_ORD.map(coulTag).join('')}</p>
+   <div class="filters" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    ${n<=3?`<label><span>Service</span><select id="tks">${sel(svcScope(p).map(d=>[d.id,d.nom]),S.tk.s,n<=2?'Tous':'')}</select></label>`:'<span></span>'}
+    <label><span>Responsable</span><select id="tkr">${sel(S.users.filter(u=>u.statut!=='suspendu').map(u=>[u.id,fullName(u)]),S.tk.r,'Tous')}</select></label>
+    <label><span>Situation</span><select id="tkc">${sel(COUL_ORD.map(k=>[k,COUL[k][0]]),S.tk.c,'Toutes sauf réalisées')}</select></label>
+    <label class="row" style="font-weight:500;align-self:end"><input type="checkbox" id="tkm" style="width:auto;min-height:0"${S.tk.mine?' checked':''}> Seulement mes tâches</label>
+   </div>
+   <div id="tkbody"></div></div></section>`;
+}
+function tkbody(){
+  const p=profile(),el=$('#tkbody');if(!el||!p)return;const n=lvl(p);
+  let T=tachesScope(p);
+  if(S.tk.mine)T=T.filter(t=>agentOf(t.e,p));
+  if(S.tk.s)T=T.filter(t=>inSvc(t.e,S.tk.s)||(t.r.portee==='central'&&t.e.serviceId===S.tk.s));
+  if(S.tk.r)T=T.filter(t=>t.resp===S.tk.r);
+  const cnt=k=>T.filter(t=>t.k===k).length;
+  const L=(S.tk.c?T.filter(t=>t.k===S.tk.c):T.filter(t=>t.k!=='fait')).sort((a,b)=>COUL_ORD.indexOf(a.k)-COUL_ORD.indexOf(b.k)||String(a.ech||'9').localeCompare(String(b.ech||'9')));
+  const parSvc=n<=2&&!S.tk.s&&!S.tk.mine?sortDivs().map(d=>({d,T:T.filter(t=>t.e.serviceId===d.id)})).filter(x=>x.T.length):[];
+  el.innerHTML=`<div class="grid">${COUL_ORD.map(k=>`<div class="card kc ${COUL[k][1]}"><div class="stat">${cnt(k)}</div><p class="muted" style="margin:6px 0 0">${COUL[k][0]}</p></div>`).join('')}</div>
+   ${parSvc.length?`<h2 style="margin-top:24px">Par service</h2><div class="scroll"><table class="stack"><thead><tr><th>Service</th>${COUL_ORD.map(k=>`<th>${COUL[k][0]}</th>`).join('')}<th>Taux de réalisation</th></tr></thead><tbody>${parSvc.map(x=>{const c=k=>x.T.filter(t=>t.k===k).length;const t=tx(c('fait'),x.T.length);return`<tr><td><b>${esc(x.d.nom)}</b></td>${COUL_ORD.map(k=>`<td>${c(k)?`<span class="tag ${COUL[k][1]}">${c(k)}</span>`:'0'}</td>`).join('')}<td>${ftx(t)}${bar(t)}</td></tr>`}).join('')}</tbody></table></div>`:''}
+   <h2 style="margin-top:24px">${S.tk.c?COUL[S.tk.c][0]:'Tâches en cours de traitement'} (${L.length})</h2>
+   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th><th>Tâche</th><th>Origine</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Situation</th><th></th></tr></thead><tbody>
+   ${L.map(t=>{const u=S.users.find(x=>x.id===t.resp),last=(t.e.notes||[]).slice(-1)[0],org=t.e.v?.origine||'';
+     return`<tr><td><b>${esc(t.e.ref)}</b><br><span class="muted" style="font-size:12px">${esc(div(t.e.serviceId)?.nom||'')}</span></td><td>${esc(tacheTxt(t.r,t.e).slice(0,160))}${last?`<br><span class="muted" style="font-size:13px">${esc(last.type)} : ${esc(String(last.txt).slice(0,120))}</span>`:''}</td><td>${esc(t.r.nom)}${org?`<br><span class="muted" style="font-size:12px">${esc(org)}</span>`:''}</td><td>${u?esc(fullName(u)):'<span class="muted">À désigner</span>'}</td><td>${esc(fmtD(t.ech))}</td><td>${t.e.avancement!=null&&t.e.avancement!==''?`${+t.e.avancement} %${bar(+t.e.avancement)}`:''}</td><td>${coulTag(t.k)}<br><span class="muted" style="font-size:12px">${esc(t.e.v?.[t.r.statut]||'')}</span></td>
+     <td><div class="row" style="gap:4px">${canSuivi(p,t.e)?`<button class="sm pri" data-a="suivi" data-id="${esc(t.e.id)}">Renseigner</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(t.e.id)}">Voir</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Aucune tâche dans cette sélection.</p>'}`;
+}
+function formSuivi(id){
+  const e=S.entrees.find(x=>x.id===id),r=reg(e?.registreId),p=profile();if(!e||!r)return;
+  const sf=champs(r).find(f=>f.k===r.statut),cur=e.v?.[r.statut]||'';
+  const F=[{k:'statut',l:'Statut du traitement',t:'select',o:(sf?.o||[]).map(x=>[x,x]),req:1},{k:'avancement',l:'Avancement (%)',t:'number'},
+    {k:'type',l:'Type d\'information',t:'select',o:[['Observation','Observation sur l\'évolution'],['Rapport d\'exécution','Rapport d\'exécution'],['Difficulté','Difficulté rencontrée'],['Difficulté levée','Difficulté levée']],req:1},
+    {k:'txt',l:'Texte',t:'area',w:1}];
+  const notes=(e.notes||[]).slice().reverse();
+  openForm(`${esc(e.ref)} · Renseigner le traitement`,F,{statut:cur,avancement:e.avancement??'',type:'Observation'},async v=>{
+    if(!v.txt&&v.statut===cur&&String(v.avancement)===String(e.avancement??''))return'Indiquez au moins un changement ou une observation.';
+    if((v.type==='Rapport d\'exécution'||v.type==='Difficulté')&&!v.txt)return'Rédigez le rapport ou décrivez la difficulté.';
+    const now=new Date().toISOString(),qui=fullName(realProfile());let st=v.statut;
+    if(v.type==='Difficulté'){const o=(sf?.o||[]).find(x=>/difficult|bloqu/i.test(x));if(o&&st===cur)st=o}
+    const nv={...(e.v||{}),[r.statut]:st};const av=v.avancement===''?null:Math.max(0,Math.min(100,Math.round(+v.avancement)));
+    if(r.agent&&champs(r).some(f=>f.k==='avancement'&&f.t==='pourcent')&&av!=null)nv.avancement=av;
+    if(v.type==='Rapport d\'exécution'&&champs(r).some(f=>f.k==='rapport'))nv.rapport=v.txt;
+    const n2=[...(e.notes||[]),...(v.txt?[{d:now,qui,type:v.type,txt:v.txt}]:[])].slice(-40);
+    const h=[...(Array.isArray(e.hist)?e.hist:[]).slice(-29),{d:now,qui,txt:[st!==cur?`Statut : ${cur||'vide'} → ${st}`:'',av!=null&&av!==e.avancement?`Avancement ${av} %`:'',v.txt?v.type:''].filter(Boolean).join(' · ')||'Mise à jour'}];
+    await S.db.doc('entrees/'+e.id).update({v:nv,avancement:av,notes:n2,difficulte:v.type==='Difficulté'?true:v.type==='Difficulté levée'?false:!!e.difficulte,majLe:now,majPar:qui,hist:h});
+    toast('Suivi enregistré');return true;
+  },`<p class="muted">${esc(tacheTxt(r,e).slice(0,300))}</p><p class="row">${coulTag(couleur(r,e))}${r.echeance&&e.v?.[r.echeance]?`<span class="muted">Échéance : ${esc(fmtD(e.v[r.echeance]))}</span>`:''}</p>
+   ${notes.length?`<details><summary>Suivi déjà renseigné (${notes.length})</summary><ul style="padding-inline-start:18px">${notes.map(x=>`<li>${esc(fmt(x.d))} · ${esc(x.qui)} · <b>${esc(x.type)}</b> : ${esc(x.txt)}</li>`).join('')}</ul></details>`:''}`);
+}
+function rappelsHtml(p){
+  const R=mesRappels(p);if(!R.length)return'';
+  return`<div class="card c-rappel" style="margin-top:24px"><h2 style="margin-top:0">Rappels : ${R.length} tâche${R.length>1?'s':''} à traiter</h2><ul style="padding-inline-start:18px">${R.sort((a,b)=>String(a.ech).localeCompare(String(b.ech))).slice(0,8).map(t=>`<li>${coulTag(t.k)} <b>${esc(t.e.ref)}</b> ${esc(tacheTxt(t.r,t.e).slice(0,100))} · échéance ${esc(fmtD(t.ech))}</li>`).join('')}</ul><a class="btn pri" href="#taches">Renseigner mes tâches</a></div>`;
+}
+/* ---------- dossier administratif du personnel ---------- */
+const RH={statut:['Fonctionnaire','Contractuel','Journalier','Stagiaire','Volontaire','Détaché'],contrat:['CDI','CDD','Contrat de prestation','Sans contrat écrit','Non applicable'],
+  position:['En activité','En congé','Suspendu','Détaché','En disponibilité','Sorti des effectifs'],
+  postes:['Secrétaire municipal','Chef de Cabinet','Assistant du Maire','Secrétaire permanent du COS','Chef de la DAGF','Chef du Bureau des Finances et du Budget','Comptable des matières','Chef du Bureau des recettes','Agent de recouvrement','Régisseur de recettes','Chef du Bureau du personnel','Responsable de la Cellule de passation des marchés','Chef de la Division des Services techniques',"Chef de la Division de l'État civil",'Chef du Bureau du courrier, des archives et de la documentation','Responsable informatique','Responsable du BDL et du suivi évaluation du PDC','Agent administratif','Secrétaire de service',"Agent d'état civil",'Agent technique','Chauffeur','Gardien ou agent de sécurité',"Agent d'entretien",'Planton ou agent de liaison','Autre poste']};
+const RHF=[['sexe','Sexe','select',[['F','Femme'],['H','Homme']]],['naissance','Date de naissance','date'],['statut','Statut','select',RH.statut],['categorie','Catégorie ou hiérarchie'],['grade','Grade ou emploi'],
+  ['poste_ref','Poste de référence (manuel)','select',RH.postes],['fiche_signee','Fiche de poste signée','select',['Oui','Non']],['missions','Missions effectives','select',['Oui','Non']],
+  ['recrutement','Date de recrutement','date'],['acte','Acte de recrutement (référence)'],['contrat','Type de contrat','select',RH.contrat],['fin_contrat','Fin du contrat','date'],
+  ['position','Position','select',RH.position],['salaire','Salaire brut mensuel (FCFA)','number'],['adresse','Adresse'],['urgence','Personne à prévenir et contact'],
+  ['prestations','Prestations assurées (missions, travaux, services rendus)','area'],['fiche_poste','Fiche de poste : missions et tâches principales','area'],['observations','Observations','area']];
+const ageRetraite=()=>+(S.params.ageRetraite||60);
+function anc(d){if(!d)return'';const a=new Date(d),b=new Date();if(isNaN(a))return'';let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;if(m<0)return'';const y=Math.floor(m/12),r=m%12;return`${y?y+' an'+(y>1?'s':''):''}${y&&r?' et ':''}${r?r+' mois':''}`||'Moins d\'un mois'}
+const ageDe=d=>{const a=new Date(d);if(!d||isNaN(a))return null;const b=new Date();let y=b.getFullYear()-a.getFullYear();if(b<new Date(b.getFullYear(),a.getMonth(),a.getDate()))y--;return y};
+const retraite=d=>{if(!d)return'';const[y,m,j]=String(d).split('-');return y?`${+y+ageRetraite()}-${m}-${j}`:''};
+function rhAlertes(u){const h=u.rh||{},t=todayStr(),A=[];
+  if(h.fin_contrat&&(h.position||'En activité')!=='Sorti des effectifs'){if(h.fin_contrat<t)A.push(['off','Contrat expiré']);else if(h.fin_contrat<=addDays(t,60))A.push(['prov','Contrat à échéance']);}
+  const rt=retraite(h.naissance);if(rt&&rt<=addDays(t,365)&&(h.position||'')!=='Sorti des effectifs')A.push(['prov',rt<t?'Âge de la retraite atteint':'Retraite dans l\'année']);
+  if(h.statut==='Contractuel'&&h.contrat==='Sans contrat écrit')A.push(['off','Sans contrat écrit']);
+  if(h.fiche_signee==='Non')A.push(['prov','Fiche de poste non signée']);if(h.missions==='Non')A.push(['prov','Sans missions effectives']);
+  return A}
+const voitSalaire=p=>!!p&&(lvl(p)<=2||(p.roleCode==='CHEF_DIV'&&p.divisionId==='dagf')||p.bureauId==='b-personnel');
+function voirAgent(id){
+  const u=S.users.find(x=>x.id===id),p=profile();if(!u)return;onSave=null;const h=u.rh||{};
+  const L=[['Matricule',u.matricule],['Fonction ou poste occupé',u.fonction],['Affectation',[bur(u.bureauId)?.nom,div(u.divisionId)?.nom].filter(Boolean).join(' · ')],['Rôle sur la plateforme',ROLES[u.roleCode]?.l],
+    ...RHF.filter(f=>f[0]!=='salaire'||voitSalaire(p)).map(f=>[f[1],f[2]==='date'?fmtD(h[f[0]]):f[0]==='sexe'?({F:'Femme',H:'Homme'})[h.sexe]:f[2]==='number'?nf(h[f[0]]):h[f[0]]]),
+    ['Âge',ageDe(h.naissance)!=null?ageDe(h.naissance)+' ans':''],['Ancienneté',anc(h.recrutement)],['Date prévue de départ à la retraite',fmtD(retraite(h.naissance))],['Téléphone',u.telephone],['Courriel',u.email]];
+  df.innerHTML=`<h2>${esc(fullName(u))}</h2><p class="row">${rhAlertes(u).map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join('')}${u.rh?.fichePdf?`<a class="btn sm" href="${blobUrl(u.rh.fichePdf)}" target="_blank" rel="noopener">Fiche de poste signée (PDF)</a>`:''}</p>
+   <table class="stack"><tbody>${L.filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<tr><th style="width:38%">${esc(x[0])}</th><td style="white-space:pre-line">${esc(x[1])}</td></tr>`).join('')}</tbody></table>
+   <div class="row" style="justify-content:flex-end;margin-top:12px">${isAdmin(p)?`<button type="button" data-a="edituser" data-id="${esc(u.id)}">Modifier</button>`:''}<button type="button" class="pri" data-a="close">Fermer</button></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+const normTxt=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function matchAffect(txt){const t=normTxt(txt);if(!t)return{};
+  const b=S.burs.find(x=>normTxt(x.nom).includes(t)||t.includes(normTxt(x.nom).replace(/^bureau (du |de la |des |de l )?/,'')));if(b)return{divisionId:b.divisionId,bureauId:b.id};
+  const d=sortDivs().find(x=>normTxt(x.sigle)===t||normTxt(x.nom).includes(t)||t.includes(normTxt(x.sigle||'#'))||(t.includes('technique')&&x.id==='dst')||(t.includes('etat civil')&&x.id==='dec')||(t.includes('cabinet')&&x.id==='cabinet')||(t.includes('cos')&&x.id==='cos')||(t.includes('secretariat municipal')&&x.id==='sm'));
+  return d?{divisionId:d.id,bureauId:''}:{}}
+const pDate=x=>{x=String(x||'').trim();let m=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;m=x.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:''};
+function formImportRH(){
+  openForm('Importer le fichier du personnel',[{k:'txt',l:'Lignes copiées depuis l\'onglet « Personnel » du classeur RH (colonnes A à U, sans l\'en-tête)',t:'area',w:1,req:1}],{},async v=>{
+    const rows=String(v.txt).split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c.length>=3&&c[0].trim()&&c[0].trim()!=='Matricule');
+    if(!rows.length)return'Aucune ligne reconnue : copiez les cellules directement depuis le classeur (séparées par des tabulations).';
+    let cr=0,mj=0,sa=[];const now=new Date().toISOString();
+    for(const c of rows){const g=i=>String(c[i]??'').trim(),mat=g(0);
+      const rh={sexe:g(3),naissance:pDate(g(4)),statut:g(5),categorie:g(6),grade:g(7),poste_ref:g(10),fiche_signee:g(11),missions:g(12),recrutement:pDate(g(13)),acte:g(14),contrat:g(15),fin_contrat:pDate(g(16)),salaire:g(17).replace(/[^\d]/g,''),position:g(19)||'En activité',observations:g(20)};
+      for(const k in rh)if(rh[k]==='')delete rh[k];
+      const aff=matchAffect(g(8));if(!aff.divisionId&&g(8))sa.push(`${mat} : service « ${g(8)} » non reconnu`);
+      const ex=S.users.find(u=>u.matricule&&u.matricule===mat);
+      const o={prenom:g(1),nom:g(2),matricule:mat,fonction:g(9),telephone:g(18),...aff,majLe:now};for(const k in o)if(o[k]==='')delete o[k];
+      if(ex){await S.db.doc('utilisateurs/'+ex.id).update({...o,rh:{...(ex.rh||{}),...rh}});mj++}
+      else{await S.db.collection('utilisateurs').add({...o,rh,roleCode:'AGENT',niveau:5,statut:(rh.position==='Sorti des effectifs'||rh.position==='Suspendu')?'suspendu':'actif',provisoire:false,creeLe:now});cr++}}
+    await log('Import','Personnel',`${cr} fiches créées, ${mj} mises à jour`);toast(`${cr} fiche(s) créée(s), ${mj} mise(s) à jour`);
+    if(sa.length){$('#ferr').textContent='Affectation à compléter à la main : '+sa.slice(0,8).join(' ; ');return false}return true;
+  },`<p class="muted">Ouvrez le classeur « COM TSM RH Gestion du personnel », onglet Personnel, sélectionnez les lignes des agents (de la colonne Matricule à Observations), copiez, puis collez ici. Une fiche existante (même matricule) est mise à jour, sinon elle est créée avec le niveau Agent. Les rôles et les comptes de connexion se règlent ensuite fiche par fiche.</p>`);
+}
+/* ---------- présentation de l'administration ---------- */
+const GRP=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et finances',''],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['autres','Autres services','']];
+function carte(c,adm){
+  const u=c.userId?S.users.find(x=>x.id===c.userId):null,pr=u?u.prenom:c.prenom,no=u?u.nom:c.nom,mat=u?u.matricule:c.matricule,ph=c.photoId||u?.photoId;
+  const nm=[c.civilite,pr,no].filter(Boolean).join(' ');
+  return`<div class="pcard">${ph?`<img src="${blobUrl(ph)}" alt="Photo de ${esc(nm||c.poste)}">`:`<div class="pph" aria-hidden="true">${esc(((pr||'?')[0]||'')+((no||'')[0]||''))}</div>`}
+   <div><b>${esc(nm||'Nom à renseigner')}</b><div class="muted">${esc(c.poste||'')}</div>${mat?`<div style="font-size:13px">Matricule ${esc(mat)}</div>`:''}${c.domaines?`<div style="font-size:13px;margin-top:4px">${esc(c.domaines)}</div>`:''}
+   ${adm?`<div class="row" style="margin-top:8px;gap:4px"><button class="sm" data-a="editcarte" data-id="${esc(c.id)}">Modifier</button><button class="sm del" data-a="delcarte" data-id="${esc(c.id)}">Retirer</button></div>`:''}</div></div>`}
+function vAdministration(p){
+  const adm=isAdmin(p);const C=S.presentation.slice().sort((a,b)=>(a.ordre??99)-(b.ordre??99));
+  return`<section class="band"><div class="wrap">
+   <div><h1>Administration communale</h1><p class="muted">Les élus du Bureau municipal et les principaux responsables de l'administration de la Commune de Thiaroye sur Mer.</p></div>
+   ${!C.length&&adm?'<p class="note">Aucune fiche de présentation.</p>':''}
+   ${GRP.map(([g,t,sub])=>{const L=C.filter(c=>(c.groupe||'autres')===g);if(!L.length&&!adm)return'';return`<h2 style="margin-top:30px">${esc(t)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:''}<div class="pgrid">${L.map(c=>carte(c,adm)).join('')}</div>${adm?`<button class="sm" style="margin-top:10px" data-a="newcarte" data-id="${g}">Ajouter une personne</button>`:''}`}).join('')}
+  </div></section>`;
+}
+async function takePhoto(o){
+  const f=$('#fphoto')?.files?.[0];if(!f)return'';if(!/^image\//.test(f.type))return'Choisissez une image (photo).';
+  const url=URL.createObjectURL(f);const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+  const s=480,r=Math.min(s/img.width,s/img.height,1),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));const a=await S.assets.upload(new File([blob],'photo.jpg',{type:'image/jpeg'}));o.photoId=a.id;return''}
+function formCarte(id,g){
+  const c=id?S.presentation.find(x=>x.id===id):{groupe:g||'autres',ordre:50};
+  openForm(id?'Modifier la fiche de présentation':'Nouvelle fiche de présentation',[{k:'poste',l:'Poste ou fonction',req:1,w:1},{k:'groupe',l:'Rubrique',t:'select',o:GRP.map(x=>[x[0],x[1]])},{k:'ordre',l:'Ordre',t:'number'},
+    {k:'userId',l:'Lier à une fiche agent (nom et matricule repris de la fiche)',t:'select',o:S.users.map(u=>[u.id,`${fullName(u)}${u.matricule?' · '+u.matricule:''}`]),e:'Aucune',w:1},
+    {k:'civilite',l:'Civilité (M., Mme, Me…)'},{k:'prenom',l:'Prénom'},{k:'nom',l:'Nom'},{k:'matricule',l:'Matricule'},{k:'domaines',l:'Domaines ou attributions',t:'area',w:1}],c,async v=>{
+    const o={poste:v.poste,groupe:v.groupe,ordre:v.ordre===''?50:+v.ordre,userId:v.userId||'',civilite:v.civilite||'',prenom:v.prenom||'',nom:v.nom||'',matricule:v.matricule||'',domaines:v.domaines||'',majLe:new Date().toISOString()};
+    if(v.suppPhoto)o.photoId='';const er=await takePhoto(o);if(er)return er;
+    if(id)await S.db.doc('presentation/'+id).update(o);else await S.db.collection('presentation').add(o);toast('Fiche enregistrée');return true;
+  },S.assets?`<label><span>Photo${c.photoId?' (laisser vide pour garder la photo actuelle)':''}</span><input type="file" id="fphoto" accept="image/*"></label>${c.photoId?'<label class="row" style="font-weight:500"><input type="checkbox" name="suppPhoto" value="1" style="width:auto;min-height:0"> Retirer la photo</label>':''}`:'');
+}
+/* ---------- paramétrage des registres ---------- */
+function vRegistres(p){
+  if(S.regEdit)return vRegEditor();
+  const R=S.registres.slice().sort((a,b)=>(a.ordre??99)-(b.ordre??99));
+  return`<section class="band"><div class="wrap"><a href="#cahiers">Retour aux cahiers de bord</a>
+   <div class="row between" style="margin-top:12px"><div><h1>Paramétrage des registres</h1><p class="muted">Créez ou modifiez les rubriques des cahiers de bord : champs, listes de choix, statuts, échéances et alertes. Les données déjà saisies sont conservées.</p></div><button class="pri" data-a="newreg">Nouveau registre</button></div>
+   ${R.length?'':`<p class="note">Aucun registre.</p>`}${S.loaded.registres&&S.loaded.entrees?`<p><button data-a="installregs">${R.length?'Installer les modèles de registres manquants':'Installer les cahiers de bord issus de vos classeurs'}</button></p>`:''}
+   <table class="stack"><thead><tr><th>Registre</th><th>Portée</th><th>Champs</th><th>Entrées</th><th>État</th><th></th></tr></thead><tbody>
+   ${R.map(r=>`<tr><td><b>${esc(r.nom)}</b><br><span class="muted">${esc(r.prefixe||'')}</span></td><td>${r.portee==='central'?'Registre central, tous services':(r.services||[]).length?esc((r.services||[]).map(i=>div(i)?.sigle||div(i)?.nom||'').join(', ')):'Tous les services'}</td><td>${champs(r).length}</td><td>${S.entrees.filter(e=>e.registreId===r.id).length}</td><td>${r.actif===false?'<span class="tag off">Désactivé</span>':'<span class="tag">Actif</span>'}</td><td><button class="sm" data-a="editreg" data-id="${esc(r.id)}">Modifier</button></td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function vRegEditor(){
+  const r=S.regEdit,F=r.champs,lists=F.filter(f=>f.t==='liste'),dates=F.filter(f=>f.t==='date'),agents=F.filter(f=>f.t==='agent');
+  const kf=f=>f.k,stF=F.find((f,i)=>kf(f,i)===r.statut);
+  return`<section class="band"><div class="wrap" id="regedit"><h1>${r.id?'Modifier le registre':'Nouveau registre'}</h1>
+   <div class="two" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">
+    <label style="grid-column:1/-1"><span>Nom du registre</span><input id="rg_nom" value="${esc(r.nom)}"></label>
+    <label><span>Préfixe des références</span><input id="rg_pre" value="${esc(r.prefixe||'')}" placeholder="Ex. INS"></label>
+    <label><span>Ordre d'affichage</span><input id="rg_ordre" type="number" value="${esc(r.ordre??50)}"></label>
+    <label><span>Portée</span><select id="rg_portee" data-struct>${sel([['services','Cahier de bord de services'],['central','Registre central (imputé aux services)']],r.portee)}</select></label>
+    <label class="row" style="font-weight:500;align-self:end"><input type="checkbox" id="rg_actif" style="width:auto;min-height:0"${r.actif!==false?' checked':''}> Registre actif</label>
+    <label style="grid-column:1/-1"><span>Description</span><input id="rg_desc" value="${esc(r.description||'')}"></label>
+    <label class="row" style="font-weight:500;grid-column:1/-1"><input type="checkbox" id="rg_imput" style="width:auto;min-height:0"${r.imputation?' checked':''}> Tâches imputées : seul le Secrétaire permanent crée et modifie ; le responsable renseigne le suivi</label>
+    <label class="row" style="font-weight:500;grid-column:1/-1"><input type="checkbox" id="rg_partage" style="width:auto;min-height:0"${r.partage?' checked':''}> Registre partagé : chaque service coché voit toutes les entrées</label></div>
+   ${r.portee!=='central'?`<fieldset style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px"><legend>Services qui utilisent ce registre (aucun coché : tous)</legend><div class="row">${sortDivs().map(d=>`<label class="row" style="font-weight:500;margin:0 12px 6px 0"><input type="checkbox" class="rg_svc" value="${esc(d.id)}" style="width:auto;min-height:0"${(r.services||[]).includes(d.id)?' checked':''}> ${esc(d.sigle||d.nom)}</label>`).join('')}</div></fieldset>`:''}
+   <fieldset style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px"><legend>Peuvent aussi saisir et mettre à jour ce registre (en plus du Secrétaire permanent)</legend><div class="row">${[...sortDivs().map(d=>[d.id,d.sigle||d.nom]),...S.burs.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom))).map(b=>[b.id,b.nom])].map(([id,l])=>`<label class="row" style="font-weight:500;margin:0 12px 6px 0"><input type="checkbox" class="rg_sai" value="${esc(id)}" style="width:auto;min-height:0"${(r.saisiePar||[]).includes(id)?' checked':''}> ${esc(l)}</label>`).join('')}</div></fieldset>
+   <h2>Champs</h2><p class="muted">Pour une liste de choix, séparez les valeurs par un point-virgule. Supprimer un champ le masque sans effacer les données déjà saisies.</p>
+   <div class="scroll"><table style="min-width:820px"><thead><tr><th>Libellé</th><th>Type</th><th>Valeurs de la liste</th><th>Afficher seulement si</th><th>Obligatoire</th><th>Dans le tableau</th><th></th></tr></thead><tbody>
+   ${F.map((f,i)=>`<tr><td><input class="fl" data-i="${i}" value="${esc(f.l)}"></td><td><select class="ft" data-i="${i}" data-struct>${sel(TYPESCH,f.t)}</select></td><td>${f.t==='liste'?`<input class="fo" data-i="${i}" value="${esc((f.o||[]).join(' ; '))}">`:''}</td><td><select class="fsk" data-i="${i}" style="min-width:120px">${sel(F.filter((g,j)=>j!==i&&g.t==='liste').map(g=>[g.k,g.l]),f.si?.k||'','Toujours')}</select>${f.si?.k?`<input class="fsv" data-i="${i}" value="${esc(f.si.v||'')}" placeholder="Valeur" style="margin-top:4px">`:''}</td><td><input type="checkbox" class="fr" data-i="${i}" style="width:auto;min-height:0"${f.req?' checked':''}></td><td><input type="checkbox" class="fb" data-i="${i}" style="width:auto;min-height:0"${f.tab?' checked':''}></td><td><span class="row"><button type="button" class="sm" data-a="upfield" data-id="${i}" aria-label="Monter">↑</button><button type="button" class="sm" data-a="downfield" data-id="${i}" aria-label="Descendre">↓</button><button type="button" class="sm del" data-a="delfield" data-id="${i}">Retirer</button></span></td></tr>`).join('')}</tbody></table></div>
+   <button type="button" data-a="addfield" style="margin-top:10px">Ajouter un champ</button>
+   <h2 style="margin-top:28px">Statut, échéance et alertes</h2>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">
+    <label><span>Champ de statut</span><select id="rg_statut" data-struct>${sel(lists.map(f=>[kf(f,F.indexOf(f)),f.l]),r.statut,'Aucun')}</select></label>
+    <label><span>Champ d'échéance</span><select id="rg_ech">${sel(dates.map(f=>[kf(f,F.indexOf(f)),f.l]),r.echeance,'Aucun')}</select></label>
+    <label><span>Alerte « échéance proche » (jours avant)</span><input id="rg_seuil" type="number" min="0" value="${esc(r.seuil??3)}"></label>
+    <label><span>Champ de l'agent responsable</span><select id="rg_agent">${sel(agents.map(f=>[kf(f,F.indexOf(f)),f.l]),r.agent,'Aucun')}</select></label></div>
+   ${stF?`<fieldset style="border:1px solid var(--line);border-radius:10px;padding:12px"><legend>Valeurs qui clôturent un dossier (plus d'alerte)</legend><div class="row">${(stF.o||[]).map(o=>`<label class="row" style="font-weight:500;margin:0 12px 6px 0"><input type="checkbox" class="rg_clos" value="${esc(o)}" style="width:auto;min-height:0"${(r.clos||[]).includes(o)?' checked':''}> ${esc(o)}</label>`).join('')}</div></fieldset>`:''}
+   <p class="muted" id="rgerr" style="color:var(--red)"></p>
+   <div class="row" style="margin-top:16px"><button class="pri" data-a="savereg">Enregistrer le registre</button><button data-a="cancelreg">Annuler</button></div></div></section>`;
+}
+function readEditor(){
+  const r=S.regEdit;if(!r||!$('#regedit'))return;const q=x=>$(x);
+  r.nom=q('#rg_nom').value.trim();r.prefixe=q('#rg_pre').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');r.ordre=+q('#rg_ordre').value||0;r.portee=q('#rg_portee').value;r.actif=q('#rg_actif').checked;r.description=q('#rg_desc').value.trim();r.partage=!!q('#rg_partage')?.checked;r.imputation=!!q('#rg_imput')?.checked;
+  r.services=[...document.querySelectorAll('.rg_svc:checked')].map(x=>x.value);r.saisiePar=[...document.querySelectorAll('.rg_sai:checked')].map(x=>x.value);
+  document.querySelectorAll('#regedit .fl').forEach(x=>{const f=r.champs[+x.dataset.i];f.l=x.value.trim()});
+  document.querySelectorAll('#regedit .ft').forEach(x=>{r.champs[+x.dataset.i].t=x.value});
+  document.querySelectorAll('#regedit .fo').forEach(x=>{r.champs[+x.dataset.i].o=x.value.split(';').map(v=>v.trim()).filter(Boolean)});
+  document.querySelectorAll('#regedit .fsk').forEach(x=>{const f=r.champs[+x.dataset.i],v=document.querySelector(`#regedit .fsv[data-i="${x.dataset.i}"]`);if(x.value)f.si={k:x.value,v:v?v.value.trim():(f.si?.v||'')};else delete f.si});
+  document.querySelectorAll('#regedit .fr').forEach(x=>{r.champs[+x.dataset.i].req=x.checked});
+  document.querySelectorAll('#regedit .fb').forEach(x=>{r.champs[+x.dataset.i].tab=x.checked});
+  r.statut=q('#rg_statut').value;r.echeance=q('#rg_ech').value;r.seuil=+q('#rg_seuil').value||0;r.agent=q('#rg_agent').value;
+  r.clos=document.querySelector('.rg_clos')?[...document.querySelectorAll('.rg_clos:checked')].map(x=>x.value):(r.clos||[]);
+}
+function moveField(i,d){readEditor();const F=S.regEdit.champs,j=i+d;if(j<0||j>=F.length)return;[F[i],F[j]]=[F[j],F[i]];render()}
+const slug=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'champ';
+async function saveReg(b){
+  readEditor();const r=S.regEdit;
+  if(!r.nom){$('#rgerr').textContent='Donnez un nom au registre.';return}
+  if(!r.champs.length){$('#rgerr').textContent='Ajoutez au moins un champ.';return}
+  if(r.champs.some(f=>!f.l)){$('#rgerr').textContent='Chaque champ doit avoir un libellé.';return}
+  if(r.portee==='central'&&!r.champs.some(f=>f.t==='service')){$('#rgerr').textContent='Un registre central doit comporter un champ de type Service (service imputé).';return}
+  const isTmp=k=>!k||/^tmp/.test(k),used=new Set(r.champs.map(f=>f.k).filter(k=>!isTmp(k))),map={};
+  r.champs.forEach(f=>{if(isTmp(f.k)){let k=slug(f.l),n=2;while(used.has(k))k=slug(f.l)+'_'+n++;used.add(k);map[f.k]=k;f.k=k}if(f.t!=='liste')delete f.o});
+  for(const key of['statut','echeance','agent'])if(map[r[key]])r[key]=map[r[key]];
+  if(r.statut&&!r.champs.some(f=>f.k===r.statut&&f.t==='liste'))r.statut='';
+  if(r.echeance&&!r.champs.some(f=>f.k===r.echeance&&f.t==='date'))r.echeance='';
+  if(r.agent&&!r.champs.some(f=>f.k===r.agent&&f.t==='agent'))r.agent='';
+  let id=r.id;if(!id){id=slug(r.nom).replace(/_/g,'-');let n=2;while(reg(id))id=slug(r.nom).replace(/_/g,'-')+'-'+n++}
+  const o={nom:r.nom,prefixe:r.prefixe||'REG',description:r.description||'',portee:r.portee,services:r.portee==='central'?[]:r.services,ordre:r.ordre,actif:r.actif,champs:r.champs.map(f=>({k:f.k,l:f.l,t:f.t,...(f.o?{o:f.o}:{}),req:!!f.req,tab:!!f.tab})),statut:r.statut||'',echeance:r.echeance||'',seuil:r.seuil??3,agent:r.agent||'',clos:r.clos||[],majLe:new Date().toISOString()};
+  b.disabled=true;
+  try{await S.db.doc('registres/'+id).set(o);await log(r.id?'Modification':'Création','Registre',o.nom);S.regEdit=null;toast('Registre enregistré');render()}
+  catch(e){$('#rgerr').textContent=errMsg(e);b.disabled=false}
+}
+
+/* ---------- formulaires ---------- */
+const dlg=$('#dlg'),df=$('#dform');
+function field(f,v){
+  if(f.t==='h')return`<h3 style="grid-column:1/-1;margin:14px 0 0">${f.l}</h3>`;
+  const val=v[f.k];
+  const inner=f.t==='select'?`<select name="${f.k}"${f.req?' required':''}>${sel(f.o,val,f.e)}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(val)}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(val)}"${f.req?' required':''}>`;
+  return`<label${f.w?' style="grid-column:1/-1"':''}${f.si?` data-sik="${esc(f.si.k)}" data-siv="${esc(f.si.v)}"`:''}><span>${f.l}${f.req?' *':''}</span>${inner}</label>`;
+}
+let onSave=null;
+function openForm(title,fields,vals,save,extra=''){
+  onSave=save;
+  df.innerHTML=`<h2>${title}</h2><div class="two">${fields.map(f=>field(f,vals)).join('')}</div>${extra}<p class="muted" id="ferr" style="color:var(--red)"></p><div class="row" style="justify-content:flex-end"><button type="button" value="cancel" data-a="close">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
+  applySi();if(!dlg.open)dlg.showModal();
+}
+function applySi(){df.querySelectorAll('[data-sik]').forEach(l=>{const c=df.elements[l.dataset.sik],on=!!c&&c.value===l.dataset.siv;l.hidden=!on;l.querySelectorAll('input,select,textarea').forEach(x=>{if(x.dataset.req==null)x.dataset.req=x.required?'1':'';x.required=on&&x.dataset.req==='1';x.disabled=!on})})}
+df.addEventListener('change',applySi);
+function ask(msg,fn){
+  onSave=async()=>{await fn();return true};
+  df.innerHTML=`<h2>Confirmer</h2><p>${msg}</p><p class="muted" id="ferr" style="color:var(--red)"></p><div class="row" style="justify-content:flex-end"><button type="button" data-a="close">Annuler</button><button class="pri del" type="submit" style="background:var(--red);border-color:var(--red);color:#fff">Supprimer</button></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+df.addEventListener('submit',async e=>{
+  e.preventDefault();if(!onSave)return;
+  const data=Object.fromEntries(new FormData(df));for(const k in data)if(typeof data[k]==='string')data[k]=data[k].trim();
+  const btn=df.querySelector('[type=submit]');btn.disabled=true;
+  try{const r=await onSave(data);if(r===true){dlg.close();}else if(typeof r==='string'){$('#ferr').textContent=r}}
+  catch(err){$('#ferr').textContent=err?.code==='invalid_argument'?'Enregistrement refusé : votre compte n\'a pas les droits d\'administration.':err?.code==='quota_exceeded'?'La base est pleine : supprimez des éléments anciens.':'Enregistrement impossible, réessayez.'}
+  btn.disabled=false;
+});
+async function log(action,objet,libelle){
+  try{await S.db.collection('journal').add({date:new Date().toISOString(),auteurId:S.meId,auteur:fullName(realProfile()),action,objet,libelle})}catch(e){}
+}
+const TYPES=['Division','Secrétariat','Cabinet','Organe consultatif','Service rattaché','Cellule'];
+function formDiv(id){
+  const d=id?div(id):{type:'Division',rattachement:'SM'};
+  openForm(id?'Modifier la division ou le service':'Nouvelle division ou nouveau service',[{k:'nom',l:'Intitulé officiel',req:1,w:1},{k:'type',l:'Type',t:'select',o:TYPES.map(x=>[x,x]),req:1},{k:'rattachement',l:'Rattachement',t:'select',o:[['MAIRE','Maire'],['SM','Secrétaire municipal']],req:1},{k:'sigle',l:'Sigle'},{k:'ordre',l:'Ordre d\'affichage',t:'number'},{k:'chefLibelle',l:'Intitulé du responsable',w:1},{k:'missions',l:'Missions et attributions',t:'area',w:1},{k:'note',l:'Observation',w:1}],d||{},async v=>{
+    const o={nom:v.nom,type:v.type,rattachement:v.rattachement,sigle:v.sigle,code:v.sigle,ordre:v.ordre===''?99:+v.ordre,chefLibelle:v.chefLibelle,missions:v.missions,note:v.note,provisoire:false,majLe:new Date().toISOString()};
+    if(id)await S.db.doc('divisions/'+id).update(o);else{o.creeLe=o.majLe;await S.db.collection('divisions').add(o)}
+    await log(id?'Modification':'Création','Organigramme',o.nom);toast('Enregistré');return true;
+  });
+}
+function formBur(id,dv){
+  const b=id?bur(id):{divisionId:dv||''};
+  openForm(id?'Modifier le bureau':'Nouveau bureau',[{k:'nom',l:'Nom du bureau',req:1,w:1},{k:'divisionId',l:'Division ou service de rattachement',t:'select',o:divOpts(),e:'Choisir',req:1,w:1},{k:'parentId',l:'Placé sous le bureau (facultatif)',t:'select',o:S.burs.filter(x=>x.id!==id&&!x.parentId).map(x=>[x.id,`${x.nom} (${div(x.divisionId)?.sigle||div(x.divisionId)?.nom||''})`]),e:'Aucun : bureau de la division',w:1},{k:'code',l:'Code'},{k:'ordre',l:'Ordre',t:'number'},{k:'attributions',l:'Attributions',t:'area',w:1},{k:'sectionsTxt',l:'Sections ou équipes (une par ligne)',t:'area',w:1}],{...b,sectionsTxt:(b.sections||[]).join('\n')},async v=>{
+    const pb=v.parentId&&bur(v.parentId);const o={nom:v.nom,divisionId:pb?pb.divisionId:v.divisionId,parentId:v.parentId||'',sections:String(v.sectionsTxt||'').split('\n').map(x=>x.trim()).filter(Boolean),code:v.code,ordre:v.ordre===''?99:+v.ordre,attributions:v.attributions,provisoire:false,majLe:new Date().toISOString()};
+    if(id){await S.db.doc('bureaux/'+id).update(o);
+      for(const u of S.users.filter(u=>u.bureauId===id&&u.divisionId!==o.divisionId))await S.db.doc('utilisateurs/'+u.id).update({divisionId:o.divisionId});
+    }else{o.creeLe=o.majLe;await S.db.collection('bureaux').add(o)}
+    await log(id?'Modification':'Création','Bureau',o.nom);toast('Bureau enregistré');return true;
+  });
+}
+function formUser(id){
+  const u=id?S.users.find(x=>x.id===id):{statut:'actif',roleCode:'AGENT'};
+  const F=[{k:'prenom',l:'Prénom',req:1},{k:'nom',l:'Nom',req:1},{k:'matricule',l:'Matricule'},{k:'fonction',l:'Fonction'},
+   {k:'roleCode',l:'Rôle et niveau',t:'select',o:Object.entries(ROLES).map(([k,r])=>[k,`${r.l} (niveau ${r.n})`]),req:1,w:1},
+   {k:'divisionId',l:'Division ou service',t:'select',o:divOpts(),e:'Aucun'},{k:'bureauId',l:'Bureau',t:'select',o:burOpts(u.divisionId),e:'Aucun'},
+   {k:'telephone',l:'Téléphone',t:'tel'},{k:'email',l:'Courriel',t:'email'},
+   {k:'statut',l:'Statut',t:'select',o:[['actif','Actif'],['suspendu','Suspendu']]},
+   {k:'_h',l:'Dossier administratif',t:'h'},...RHF.map(f=>({k:'rh_'+f[0],l:f[1],t:f[2]==='area'?'area':f[2]||'text',o:f[2]==='select'?f[3].map(x=>Array.isArray(x)?x:[x,x]):undefined,e:f[2]==='select'?'Non renseigné':undefined,w:f[2]==='area'}))];
+  const U={...u};for(const f of RHF)U['rh_'+f[0]]=u.rh?.[f[0]]??'';
+  const extra=`<p class="muted" style="font-size:14px">L'identifiant et le mot de passe de connexion se gèrent dans <a href="#comptes">Comptes et mots de passe</a>.</p><h3 style="margin:16px 0 0">Fiche de poste signée</h3>${pdfField(u.rh?.fichePdf)}`;
+  openForm(id?'Modifier l\'utilisateur':'Nouvel utilisateur',F,U,async v=>{
+    const r=v.roleCode;
+    if(['MAIRE','SM','SP_COS'].includes(r)){v.divisionId='';v.bureauId=''}
+    if(r==='CHEF_DIV')v.bureauId='';
+    if(v.bureauId)v.divisionId=bur(v.bureauId)?.divisionId||v.divisionId;
+    if(r==='CHEF_DIV'&&!v.divisionId)return'Un chef de division ou de service doit être rattaché à sa division ou à son service.';
+    if(r==='CHEF_BUR'&&!v.bureauId)return'Un chef de bureau doit être rattaché à un bureau.';
+    if(r==='CHEF_DIV'&&S.users.some(x=>x.id!==id&&x.roleCode==='CHEF_DIV'&&x.divisionId===v.divisionId))return'Cette division ou ce service a déjà un responsable. Modifiez d\'abord sa fiche.';
+    if(r==='CHEF_BUR'&&S.users.some(x=>x.id!==id&&x.roleCode==='CHEF_BUR'&&x.bureauId===v.bureauId))return'Ce bureau a déjà un chef. Modifiez d\'abord sa fiche.';
+    if(v.matricule&&S.users.some(x=>x.id!==id&&x.matricule===v.matricule))return'Ce matricule est déjà attribué.';
+    const rh={...(u.rh||{})};for(const f of RHF){const x=v['rh_'+f[0]];if(x!==undefined)rh[f[0]]=x}
+    const o={rh,prenom:v.prenom,nom:v.nom,matricule:v.matricule,fonction:v.fonction,roleCode:r,niveau:ROLES[r].n,divisionId:v.divisionId,bureauId:v.bureauId,telephone:v.telephone,email:v.email,statut:v.statut||'actif',provisoire:false,majLe:new Date().toISOString()};
+    {const er=await takePdf(rh,'fichePdf');if(er)return er}
+    if(id)await S.db.doc('utilisateurs/'+id).update(o);else{o.creeLe=o.majLe;await S.db.collection('utilisateurs').add(o)}
+    await log(id?'Modification':'Création','Utilisateur',`${fullName(o)} · ${ROLES[r].l}`);toast('Utilisateur enregistré');return true;
+  },extra);
+  const ds=df.querySelector('[name=divisionId]'),bs=df.querySelector('[name=bureauId]');
+  ds.addEventListener('change',()=>{bs.innerHTML=sel(burOpts(ds.value),'','Aucun')});
+}
+function delDiv(id){const d=div(id);if(S.burs.some(b=>b.divisionId===id)){toast('Supprimez ou déplacez d\'abord les bureaux de ce service.');return}
+  ask(`Supprimer « ${esc(d?.nom)} » ?`,async()=>{await S.db.doc('divisions/'+id).delete();await log('Suppression','Organigramme',d?.nom||'');toast('Supprimé')})}
+function delBur(id){const b=bur(id);if(S.users.some(u=>u.bureauId===id)){toast('Des agents sont affectés à ce bureau : réaffectez-les d\'abord.');return}
+  ask(`Supprimer le bureau « ${esc(b?.nom)} » ?`,async()=>{await S.db.doc('bureaux/'+id).delete();await log('Suppression','Bureau',b?.nom||'');toast('Bureau supprimé')})}
+function delUser(id){const u=S.users.find(x=>x.id===id);
+  ask(`Supprimer la fiche de ${esc(fullName(u))} ? Pour garder l'historique, vous pouvez plutôt la suspendre.`,async()=>{await S.db.doc('utilisateurs/'+id).delete();await log('Suppression','Utilisateur',fullName(u));toast('Utilisateur supprimé')})}
+
+/* ---------- événements ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(e.target.id==='unview'){S.view=null;render();return}
+  if(e.target.id==='expgo'){exportTout();return}
+  if(e.target.id==='expcopy'){const t=$('#exptxt');navigator.clipboard?.writeText(t.value).then(()=>toast('Données copiées : collez-les dans l\'application autonome'),()=>{t.style.display='';t.select();toast('Copie refusée : sélectionnez tout le texte et copiez-le')});return}
+  if(!b)return;const a=b.dataset.a,id=b.dataset.id,k=b.dataset.k;
+  if(a==='close'){dlg.close();return}
+  if(!S.db)return;
+  ({newdiv:()=>formDiv(),editdiv:()=>formDiv(id),deldiv:()=>delDiv(id),newbur:()=>formBur(null,id),editbur:()=>formBur(id),delbur:()=>delBur(id),newuser:()=>formUser(),newcarte:()=>formCarte(null,id),editcarte:()=>formCarte(id),delcarte:()=>ask('Retirer cette fiche de la présentation ?',async()=>{await S.db.doc('presentation/'+id).delete();toast('Fiche retirée')}),importrh:()=>formImportRH(),voiragent:()=>voirAgent(id),edituser:()=>formUser(id),deluser:()=>delUser(id),
+   newtexte:()=>formTexte(),edittexte:()=>formTexte(id),deltexte:()=>delTexte(id),
+   lire:()=>{S.texte=id;render();scrollTo(0,0)},backtextes:()=>{S.texte=null;render()},
+   chap:()=>{S.chap[k]=id;S.editing=null;render();$('#dview')?.scrollIntoView({block:'start'})},
+   editchap:()=>{S.editing={k,id};render()},cancelchap:()=>{S.editing=null;render()},
+   savechap:async()=>{const c=S[k].find(x=>x.id===id),html=clean($('#ced').innerHTML),t=$('#ctitle').value.trim()||c.titre;
+     if(c&&(html!==clean(c.html)||t!==c.titre)){b.disabled=true;try{await saveChap(k,id,t,html,'Modification');toast('Nouvelle version enregistrée')}catch(er){toast(errMsg(er));b.disabled=false;return}}
+     S.editing=null;render()},
+   histchap:()=>histChap(k,id),
+   restore:async()=>{const h=(S.hist||[]).find(x=>x.id===b.dataset.h);if(!h)return;b.disabled=true;try{await saveChap(k,id,h.titre,h.html,'Restauration de version');dlg.close();toast('Version '+h.version+' restaurée')}catch(er){toast(errMsg(er));b.disabled=false}},
+   delchap:()=>{const c=S[k].find(x=>x.id===id);ask(`Supprimer la section « ${esc(c?.titre)} » ?`,async()=>{await S.db.doc(k+'/'+id).delete();await log('Suppression',DOCS[k].t,c?.titre||'');toast('Section supprimée')})},
+   newchap:()=>newChap(k),docstatut:()=>formDocStatut(k),importdoc:()=>importDoc(k,b),importtexte:()=>importTexte(id,b),
+   installregs:()=>installRegs(b),installfin:()=>installFin(b),suivi:()=>formSuivi(id),fintab:()=>{e.preventDefault();S.fin.tab=id;S.fin.q='';render()},finsaisie:()=>formSaisie(id),cbsvc:()=>{S.cb.svc=id;S.cb.reg='';render();scrollTo(0,0)},
+   newentree:()=>formEntree(id),editentree:()=>formEntree(b.dataset.r,id),voirentree:()=>voirEntree(id),delentree:()=>delEntree(id),
+   newreg:()=>{S.regEdit={id:'',nom:'Nouveau registre',prefixe:'',description:'',portee:'services',services:[],ordre:50,actif:true,seuil:3,clos:[],champs:[{k:'tmp1',l:'Date',t:'date',req:true,tab:true},{k:'tmp2',l:'Objet',t:'texte_long',req:true,tab:true}]};render()},
+   editreg:()=>{S.regEdit=JSON.parse(JSON.stringify(reg(id)));render()},
+   cancelreg:()=>{S.regEdit=null;render()},savereg:()=>saveReg(b),
+   addfield:()=>{readEditor();S.regEdit.champs.push({k:'tmp'+Date.now(),l:'Nouveau champ',t:'texte',tab:false});render()},
+   upfield:()=>moveField(+id,-1),downfield:()=>moveField(+id,1),delfield:()=>{readEditor();S.regEdit.champs.splice(+id,1);render()}})[a]?.();
+});
+document.addEventListener('mousedown',e=>{const c=e.target.closest('[data-cmd]');if(!c)return;e.preventDefault();try{document.execCommand(c.dataset.cmd,false,c.dataset.v||null)}catch(er){}});
+document.addEventListener('input',e=>{
+  if(['tks','tkr','tkc'].includes(e.target.id)){S.tk[{tks:'s',tkr:'r',tkc:'c'}[e.target.id]]=e.target.value;tkbody();return}
+  if(e.target.id==='tkm'){S.tk.mine=e.target.checked;tkbody();return}
+  if(['simL','simM','simO'].includes(e.target.id)){S.fin[e.target.id]=e.target.value;$('#simR').innerHTML=simRes();return}
+  if(e.target.id==='fnq'){S.fin.q=e.target.value;const pos=e.target.selectionStart;$('#fbody').innerHTML=S.fin.tab==='recettes'?finRec(profile()):S.fin.tab==='depenses'?finDep(profile()):finComptes();const n=$('#fnq');if(n){n.focus();n.setSelectionRange(pos,pos)}return}
+  if(e.target.id==='fndoc'){S.fin.doc=e.target.value;$('#fbody').innerHTML=finComptes();return}
+  const ck={cbq:'q',cbst:'st',cbal:'al'}[e.target.id];if(ck){S.cb[ck]=e.target.value;cbtable();return}
+  if(e.target.id==='cbreg'){S.cb.reg=e.target.value;S.cb.st='';S.cb.al='';cbody();return}
+  if(e.target.id==='cbsvc'){S.cb.svc=e.target.value;S.cb.reg='';S.cb.st='';S.cb.al='';render();return}
+  if(e.target.closest('#regedit')&&(e.target.dataset.struct!==undefined||e.target.classList.contains('fsk'))){readEditor();render();return}
+  if(e.target.id==='tq'||e.target.id==='tc'){S.tf[e.target.id==='tq'?'q':'c']=e.target.value;tlist();return}
+  if(e.target.id==='dq'){S.dq=e.target.value;$('#toc').innerHTML=toc(S.v);return}
+  const k={fq:'q',fn:'n',fd:'d',fs:'s'}[e.target.id];if(k){S.f[k]=e.target.value;rows()}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='asuser'&&e.target.value){S.view=e.target.value;location.hash='espace';render();window.scrollTo(0,0)}
+  if(e.target.id==='logof'){
+    const f=e.target.files[0];if(!f)return;
+    const img=new Image();img.onload=()=>{const s=256,c=document.createElement('canvas'),r=Math.min(s/img.width,s/img.height,1);c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      S.pendingLogo=c.toDataURL('image/png');if(S.pendingLogo.length>200000)S.pendingLogo=c.toDataURL('image/jpeg',.85);
+      $('#lprev').innerHTML=`<img class="logo-prev" src="${S.pendingLogo}" alt="Aperçu du logo">`;URL.revokeObjectURL(img.src)};
+    img.src=URL.createObjectURL(f);
+  }
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='pform')return;e.preventDefault();
+  const fd=new FormData(e.target),o={nom:fd.get('nom').trim(),presentation:fd.get('presentation').trim(),vision:fd.get('vision').trim(),devise:fd.get('devise').trim(),provisoire:fd.get('provisoire')==='on',seuilAlerte:+fd.get('seuilAlerte')||50,seuilPerf:+fd.get('seuilPerf')||80,majLe:new Date().toISOString()};
+  if(S.pendingLogo)o.logo=S.pendingLogo;
+  try{await S.db.doc('parametres/commune').set({...S.params,...o});S.pendingLogo=null;await log('Modification','Paramètres','Identité de la Commune');toast('Identité enregistrée')}
+  catch(er){toast(er?.code==='invalid_argument'?'Refusé : droits d\'administration requis.':'Enregistrement impossible, réessayez.')}
+});
+addEventListener('hashchange',()=>{S.texte=null;S.editing=null;S.regEdit=null;render();window.scrollTo(0,0)});
+
+/* ---------- démarrage ---------- */
+const modele=async k=>{const d=await S.db.doc('modeles/'+k).get();if(!d.exists)throw new Error('Modèle absent : importez d\'abord les données de l\'ancienne plateforme (Paramètres).');return d.data()};
+S.lies=new Set();S.comptes=null;
+let demarre=false;
+async function chargeComptes(){try{S.comptes=await CM.auth.comptes();S.lies=new Set(S.comptes.filter(c=>c.agent_id&&c.actif).map(c=>c.agent_id));if(S.v==='comptes'||S.v==='espace')render()}catch(e){S.comptes=[]}}
+async function ouvrir(session){
+  S.session=session;S.meId=session.user.id;S.db=CM.db;S.assets=CM.assets;S.edit=true;S.owner=false;S.nodb=false;
+  try{S.compte=await CM.auth.monCompte()}catch(e){S.compte=null}
+  if(S.compte&&!S.compte.actif){await CM.auth.deconnexion();S.session=null;S.loginErr='Ce compte est suspendu. Adressez-vous au Secrétariat permanent du COS.';render();return}
+  S.agentId=S.compte?.agent_id||null;if(S.agentId)S.lies.add(S.agentId);
+  if(S.compte?.admin)chargeComptes();
+  if(demarre){render();return}demarre=true;
+  const db=S.db;
+  const timer=setTimeout(()=>{S.slow=true;refresh()},12000);
+  const sub=(q,k)=>q.onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){S.loaded[k]=true;if(ready())clearTimeout(timer)}if(k==='users'&&!S.comptes&&isAdmin(realProfile()))chargeComptes();refresh()},e=>{S.loaded[k]=true;S.slow=true;refresh()});
+  sub(db.collection('divisions'),'divs');sub(db.collection('bureaux'),'burs');sub(db.collection('utilisateurs'),'users');
+  sub(db.collection('textes'),'textes');sub(db.collection('registres'),'registres');sub(db.collection('finances'),'finances');sub(db.collection('presentation'),'presentation');sub(db.collection('execution'),'execution');sub(db.collection('entrees'),'entrees');sub(db.collection('manuel'),'manuel');sub(db.collection('reglement'),'reglement');
+  sub(db.collection('journal').orderBy('date','desc').limit(150),'journal');
+  db.doc('parametres/commune').onSnapshot(s=>{S.params=s.exists?{...s.data()}:{};refresh()},()=>{});
+  render();
+}
+render();
+(async()=>{
+  let s=null;
+  try{s=await CM.auth.session()}catch(e){S.nodb=true}
+  CM.auth.surChangement((ev)=>{if(ev==='SIGNED_OUT'&&S.session){S.session=null;location.reload()}});
+  if(s)await ouvrir(s);else{S.session=null;render()}
+})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.installer=e;if(S.v==='moncompte')render()});
+}
+</script>
+</body>
+</html>
