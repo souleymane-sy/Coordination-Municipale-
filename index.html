@@ -201,6 +201,7 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 .tk .meta{font-size:12px;color:var(--mut)}
 .dots{display:flex;gap:3px;margin:6px 0}.dots i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--k) 25%,transparent)}.dots i.on{background:var(--k)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button[aria-pressed=true]{background:#2370cd;color:#fff}
+.montage{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -319,7 +320,7 @@ function vAccueil(){
    ${P.vision?`<p><b>Vision.</b> ${esc(P.vision)}</p>`:''}
    ${P.provisoire!==false?'<p><span class="tag prov">Textes provisoires</span></p>':''}
    <div class="row" style="margin-top:20px">${!S.session?'':`<a class="btn pri" href="#espace">${p?'Accéder à mon espace':'Se connecter'}</a>`}<a class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" href="#habilitations">Niveaux d'accès</a></div>
-   </div><div>${scene}</div></div></section>
+   </div><div><a href="icons/realisations.jpg" target="_blank" rel="noopener" title="Agrandir"><img class="montage" src="icons/realisations.jpg" alt="De l'engagement à la transformation : réalisations de la Commune de Thiaroye sur Mer" loading="lazy"></a></div></div></section>
   <section class="band"><div class="wrap"><h2>Cinq niveaux d'habilitation, un seul système</h2>
    <p class="muted">Chacun travaille dans son espace de responsabilité, le Maire pilote à partir d'une vue d'ensemble.</p>
    <div class="steps">${NIV.map(n=>`<div class="step"><b>${n.n}</b><h3>${n.t}</h3><p>${n.d}</p></div>`).join('')}</div></div></section>
@@ -852,7 +853,7 @@ function vLogin(){
     <p class="muted" id="cm-lerr" style="color:var(--red)">${esc(S.loginErr||'')}</p>
     <button class="pri" type="submit">Se connecter</button>
     <p class="muted" style="font-size:14px">Identifiant ou mot de passe oublié : adressez-vous au Secrétariat permanent du COS.</p>
-   </form></div><div>${scene}</div></div></section>`;
+   </form></div><div><a href="icons/realisations.jpg" target="_blank" rel="noopener" title="Agrandir"><img class="montage" src="icons/realisations.jpg" alt="De l'engagement à la transformation : réalisations de la Commune de Thiaroye sur Mer" loading="lazy"></a></div></div></section>`;
 }
 const loginDe=u=>String(`${u?.prenom||''}.${u?.nom||''}`).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,30)||'agent';
 const mdpAuHasard=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint8Array(10));return[...r].map(x=>a[x%a.length]).join('')};
