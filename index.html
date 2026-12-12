@@ -124,15 +124,96 @@ code{overflow-wrap:anywhere;font-size:14px;background:var(--panel);padding:2px 6
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:520px){.steps,.filters,dialog .two{grid-template-columns:minmax(0,1fr)}.ph{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+
+/* ---------- présentation 2026-12 : menu latéral, cartes ---------- */
+:root{--bg:light-dark(#f4f6fb,#0b1220);--card:light-dark(#ffffff,#111a2b);--ink:light-dark(#0f172a,#e6ebf5);--mut:light-dark(#5b6478,#9aa6bd);--line:light-dark(#e4e8f0,#22304a);--side:#0f1b2d}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;letter-spacing:-.01em}
+h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-size:17px}
+.card,.pcard,.div,.texte{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.05)}
+.stat{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:28px;color:var(--ink);letter-spacing:-.02em}
+.band{padding-block:28px}
+.welcome{background:linear-gradient(120deg,#0b4f6c,#0f1b2d);padding-block:26px}
+.welcome h1{font-size:clamp(24px,3vw,30px)}
+#menu-btn{display:none}
+.visionbar{position:sticky;top:0;z-index:4;background:linear-gradient(90deg,#0b4f6c,#00853f);color:#fff;overflow:hidden;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.visionbar .vt{font-weight:800;letter-spacing:.06em;font-size:clamp(14px,1.6vw,19px);padding:10px 20px;text-align:center}
+@media(max-width:999px){.visionbar{position:static}.visionbar.defile .vt{display:inline-block;padding-left:100%;animation:defile 16s linear infinite}}
+@keyframes defile{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.visionbar.defile .vt{animation:none;padding-left:20px;white-space:normal}}
+.navh{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f0a24b;padding:14px 12px 4px}
+.devise{display:none}
+.sidecal{width:100%;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;color:#e6ebf5}
+.sidecal:empty{display:none}
+.sidecal .sch{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}.sidecal .sch a{color:#f0a24b;font-weight:600;text-decoration:none}
+.sidecal .cal{font-size:12px}.sidecal .cal b{color:#93a3bd}.sidecal .cal span{padding:3px 0}.sidecal .cal span.o{color:#93a3bd}
+.sidecal .sev{font-size:12px;margin-top:6px;color:#c9d3e3}.sidecal .sev b{color:#f0a24b}
+@media(max-width:999px){.sidecal{display:none}header.open .sidecal{display:block}}
+@media(min-width:1000px){
+ header{position:fixed;inset:0 auto 0 0;width:250px;background:var(--side);overflow-y:auto;z-index:6}
+ header>.wrap{flex-direction:column;align-items:stretch;padding:18px 12px;max-width:none;min-height:100%;gap:10px}
+ header .brand{margin:0 0 8px}
+ header nav{flex-direction:column;gap:2px}
+ header nav a{font-size:14px;min-height:40px;padding:8px 12px;color:#c9d3e3}
+ header nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+ header nav a[aria-current]{background:rgba(255,255,255,.12);box-shadow:inset 3px 0 0 var(--gold);color:#fff}
+ header .me{margin-top:auto;flex-direction:column;align-items:flex-start;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;color:#fff}
+ #banner,main,footer,.visionbar{margin-left:250px}
+ main .wrap,#banner .wrap,footer .wrap{max-width:1560px}
+ .devise{display:block;margin:6px 4px 0;font-size:12px;color:#93a3bd;font-style:italic}
+ header nav a[aria-current]{box-shadow:inset 3px 0 0 #f0a24b}
+}
+@media(max-width:999px){
+ #menu-btn{display:inline-flex}
+ header nav{display:none;width:100%;flex-direction:column}
+ header.open nav{display:flex}
+ .navh{color:#f2c200}
+}
+/* tableau de bord d'accueil */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kpi{border-inline-start:4px solid var(--k,#2370cd);padding:16px 18px}
+.kpi .kh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);font-weight:600}
+.kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--k,#2370cd) 14%,transparent);color:var(--k,#2370cd);font-weight:700}
+.kpi .kv{font-size:26px;font-weight:700;margin:8px 0 2px;letter-spacing:-.02em}
+.kpi .ks{font-size:13px;color:var(--mut)}
+.dash{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.dash>div{display:grid;gap:16px;align-content:start}
+@media(max-width:900px){.dash{grid-template-columns:minmax(0,1fr)}}
+.dcard h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.dcard h3 a{font-size:13px;font-weight:600;color:#2370cd;text-decoration:none}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lst li:first-child{border-top:0}
+.lst .dot{width:9px;height:9px;border-radius:50%;background:var(--k,#2370cd);margin-top:6px;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:13px}
+.cal b{font-size:11px;color:var(--mut);font-weight:600;padding:4px 0}
+.cal span{padding:6px 0;border-radius:8px;position:relative}
+.cal span.o{color:var(--mut);opacity:.45}
+.cal span.t{background:#2370cd;color:#fff;font-weight:700}
+.cal span.e::after{content:"";position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e08a00}
+.cal span.t.e::after{background:#fff}
+/* tâches en tableau */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;margin-top:16px}
+.col{background:light-dark(#eef1f7,#0f1828);border-radius:14px;padding:10px;display:grid;gap:10px;align-content:start}
+.col>h3{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:4px 4px 2px}
+.tk{border-radius:12px;padding:12px;background:color-mix(in srgb,var(--k) 13%,var(--card));border:1px solid color-mix(in srgb,var(--k) 30%,transparent);font-size:14px}
+.tk .ref{font-size:12px;font-weight:700;color:var(--k)}
+.tk p{margin:6px 0}
+.tk .meta{font-size:12px;color:var(--mut)}
+.dots{display:flex;gap:3px;margin:6px 0}.dots i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--k) 25%,transparent)}.dots i.on{background:var(--k)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button[aria-pressed=true]{background:#2370cd;color:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="#accueil"><span id="logo"></span><span>COORDINATION MUNICIPALE<small>Commune de Thiaroye sur Mer</small></span></a>
+  <button type="button" id="menu-btn" class="ghost sm" aria-expanded="false">Menu</button>
   <nav id="nav"></nav>
+  <div class="sidecal" id="sidecal"></div>
   <div class="me" id="me"></div>
+  <p class="devise" id="devise"></p>
 </div></header>
+<div id="visionbar" class="visionbar"><div class="vt" id="visiontxt">BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF</div></div>
 <div id="banner"></div>
 <main id="main"><div class="wrap band"><p>Chargement de la plateforme…</p></div></main>
 <footer><div class="wrap row between"><span>COORDINATION MUNICIPALE, Commune de Thiaroye sur Mer · Système intégré de coordination, de gestion administrative et de pilotage municipal</span><span>Phase 2 · En construction</span></div></footer>
@@ -215,11 +296,14 @@ const burOpts=dv=>S.burs.filter(b=>!dv||b.divisionId===dv).map(b=>[b.id,b.nom||b
 const prov=x=>x&&x.provisoire?' <span class="tag prov">Provisoire</span>':'';
 
 const DOCV=[];
-const NAV=[['espace','Mon espace',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
+const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
 function header(){
   $('#logo').innerHTML=logoHtml(42);
   const p=profile(),h=S.v;
-  $('#nav').innerHTML=p?NAV.filter(n=>n[2](p)&&!n[3]).map(n=>`<a href="#${n[0]}"${h===n[0]||(n[0]==='cadre-juridique'&&h==='texte')||(n[0]==='cahiers'&&h==='registres')?' aria-current="page"':''}>${n[1]}${n[0]==='taches'&&mesRappels(p).length?` <span class="badge" title="Tâches en retard ou à échéance proche">${mesRappels(p).length}</span>`:''}</a>`).join(''):`<a href="#accueil"${h==='accueil'?' aria-current="page"':''}>Accueil</a>`;
+  $('#nav').innerHTML=p?navTrie(NAV.filter(n=>n[2](p)&&!n[3])).map((n,i,A)=>(SECN[n[0]]&&SECN[n[0]]!==SECN[A[i-1]?.[0]]?`<span class="navh">${SECN[n[0]]}</span>`:'')+`<a href="#${n[0]}"${h===n[0]||(n[0]==='cadre-juridique'&&h==='texte')||(n[0]==='cahiers'&&h==='registres')?' aria-current="page"':''}>${n[1]}${n[0]==='taches'&&mesRappels(p).length?` <span class="badge" title="Tâches en retard ou à échéance proche">${mesRappels(p).length}</span>`:''}</a>`).join(''):`<a href="#accueil"${h==='accueil'?' aria-current="page"':''}>Accueil</a>`;
+  {const vt=$('#visiontxt'),vb=$('#visionbar');if(vt){const v=S.params?.visionBandeau??VISION0;vt.textContent=v;vb.hidden=!v;vb.classList.toggle('defile',v.length>38)}}
+  {const dv=$('#devise');if(dv)dv.textContent=S.params?.devise||''}
+  sideCal(p);
   $('#me').innerHTML=p?`<span><b>${esc(fullName(p))}</b>${esc(ROLES[p.roleCode]?.l||'')}</span><button type="button" class="sm" id="cm-out">Déconnexion</button>`:S.session?'<button type="button" class="sm" id="cm-out">Déconnexion</button>':'';
   $('#banner').innerHTML=S.view&&p?`<div class="wrap"><span>Aperçu : vous voyez la plateforme comme ${esc(fullName(p))}, ${esc(ROLES[p.roleCode]?.l||'')} (niveau ${lvl(p)}).</span><button id="unview">Revenir à mon profil</button></div>`:'';
 }
@@ -256,6 +340,7 @@ function vEspace(p){
    <p class="row"><span class="tag">Niveau ${n} · ${esc(N.t)}</span><span>${esc(ROLES[p.roleCode]?.l||'')}${p.fonction?' · '+esc(p.fonction):''}</span></p>
    <p>Périmètre : <b>${esc(per)}</b></p></div></section>
   <section class="band"><div class="wrap">
+   ${dashHtml(p)}<div style="height:24px"></div>
    ${p.virtual?`<p class="note">Vous êtes connecté avec le compte administrateur. ${S.users.length?'Reliez ce compte à votre fiche dans <a href="#comptes">Comptes et mots de passe</a>.':'Commencez par importer les données de l\'ancienne plateforme dans <a href="#parametres">Paramètres</a>.'}</p>`:''}
    <div class="grid">
     <div class="card"><div class="stat">${nd}</div><p class="muted">Division${nd>1?'s':''} ou service${nd>1?'s':''} dans votre périmètre</p></div>
@@ -337,6 +422,7 @@ function vParams(){
     <label><span>Présentation institutionnelle</span><textarea name="presentation">${esc(P.presentation||'')}</textarea></label>
     <label><span>Vision municipale</span><textarea name="vision">${esc(P.vision||'')}</textarea></label>
     <label><span>Devise ou slogan</span><input name="devise" value="${esc(P.devise||'')}"></label>
+    <label><span>Vision affichée en bandeau, en haut de toutes les pages</span><input name="visionBandeau" value="${esc(P.visionBandeau??VISION0)}"></label>
     <label class="row" style="font-weight:500"><input type="checkbox" name="provisoire" style="width:auto;min-height:0"${P.provisoire!==false?' checked':''}> Afficher la mention « Logo et textes provisoires »</label>
     <h2>Seuils du tableau de bord</h2><div class="row"><label style="flex:1"><span>Ligne rouge d'alerte (%)</span><input name="seuilAlerte" type="number" min="0" max="100" value="${esc(P.seuilAlerte??50)}"></label><label style="flex:1"><span>Ligne verte de performance (%)</span><input name="seuilPerf" type="number" min="0" max="100" value="${esc(P.seuilPerf??80)}"></label></div>
     <button class="pri" type="submit">Enregistrer</button>
@@ -379,6 +465,7 @@ function render(){
   if(S.v==='personnel'&&$('#ptb'))rows();
   if(S.v==='cadre-juridique'&&$('#tlist'))tlist();
   if(S.v==='cahiers'&&$('#cbody'))cbody();
+  if(S.v==='taches'&&$('#tkbody'))tkbody();
 }
 function refresh(){
   if(S.v==='registres'&&S.regEdit){header();return}
@@ -940,6 +1027,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='cm-install'&&S.installer){S.installer.prompt();S.installer=null;return}
   if(t.id==='cm-copie'){navigator.clipboard?.writeText(S.copie||'').then(()=>toast('Copié'),()=>toast('Copie refusée : notez les informations.'));return}
   if(t.id==='cm-imp-go'){importer();return}
+  if(t.id==='menu-btn'){const h=document.querySelector('header');h.classList.toggle('open');t.setAttribute('aria-expanded',h.classList.contains('open'));return}
+  const tv=t.closest('[data-tkv]');if(tv){S.tk.vue=tv.dataset.tkv;try{localStorage.setItem('cm-tkvue',S.tk.vue)}catch(x){}render();return}
   if(t.id==='cm-diag'){diagFichiers();return}
   const b=t.closest('[data-cm]');if(!b||!isAdmin(realProfile()))return;const id=b.dataset.id,a=b.dataset.cm;
   if(a==='mjsc'){const base=S.presentation.filter(c=>c.groupe==='mjsc').length;let i=0;for(const poste of POSTES_MJSC){await S.db.collection('presentation').add({poste,groupe:'mjsc',ordre:++i*10,userId:'',civilite:'',prenom:'',nom:'',matricule:'',domaines:'',majLe:new Date().toISOString()})}await log('Création','Présentation','Postes de la MJSC');toast('Postes de la MJSC créés : complétez les noms');return}
@@ -1011,6 +1100,67 @@ function vPilotage(p){
   h+=card('Saisies des services sur les 4 dernières semaines','Nombre de lignes enregistrées par chaque service dans ses cahiers et registres. Un service à zéro ne renseigne pas son travail.',`<div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>Saisies</th><th>Situation</th></tr></thead><tbody>${hebdo.map(o=>`<tr><td>${esc(o.d.nom)}</td><td class="num">${o.n}</td><td>${o.n?'<span class="tag c-vert">Renseigné</span>':'<span class="tag c-rouge">Aucune saisie</span>'}</td></tr>`).join('')}</tbody></table></div>`);
   return`<section class="band"><div class="wrap"><h1>Tableau de bord du Maire, du SM et du SP</h1><p class="muted">Indicateurs mis à jour en direct à partir des saisies des services. Survolez une barre pour le détail ; chaque graphique a son tableau.</p>${h}</div></section>`;
 }
+
+const VISION0='BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF';
+function sideCal(p){const sc=$('#sidecal');if(!sc)return;try{if(!p||!ready()){sc.innerHTML='';return}const E=evenements(p),t=todayStr(),[y,m]=t.split('-').map(Number),nx=E.filter(e=>e.d>=t).slice(0,3);
+ sc.innerHTML=`<div class="sch"><span>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</span><a href="#cahiers">Agenda</a></div>${calHtmlMini(E)}${nx.map(e=>`<div class="sev"><b>${esc(fmtD(e.d).slice(0,5))}${e.h?' '+esc(e.h):''}</b> ${esc(String(e.t).slice(0,48))}</div>`).join('')}`}catch(x){sc.innerHTML=''}}
+const SECN={espace:'Pilotage',pilotage:'Pilotage',taches:'Pilotage',cahiers:'Pilotage',finances:'Suivi',personnel:'Suivi',administration:'Suivi',organigramme:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Documentation',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
+const SECO=['Pilotage','Suivi','Documentation','Administration'];
+const navTrie=L=>L.map((n,i)=>[n,n[0]==='parametres'?999:i]).sort((a,b)=>(SECO.indexOf(SECN[a[0][0]])-SECO.indexOf(SECN[b[0][0]]))||a[1]-b[1]).map(x=>x[0]);
+
+/* ---------- tableau de bord d'accueil ---------- */
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function evenements(p){
+  const E=[];
+  for(const r of regsActifs())if(r.cal?.date)for(const e of scopeEntrees(p).filter(x=>x.registreId===r.id)){const d=String(e.v?.[r.cal.date]||'');if(/^\d{4}-\d{2}-\d{2}/.test(d))E.push({d:d.slice(0,10),h:e.v?.[r.cal.heure]||'',t:e.v?.[r.cal.titre]||r.nom,r:r.nom,id:e.id,k:'#2370cd'})}
+  for(const t of tachesScope(p))if(t.k!=='fait'&&/^\d{4}-\d{2}-\d{2}/.test(String(t.ech||'')))E.push({d:String(t.ech).slice(0,10),h:'',t:'Échéance : '+tacheTxt(t.r,t.e).slice(0,70),r:t.e.ref,id:t.e.id,k:t.k==='retard'?'#c62828':'#e08a00'});
+  return E.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
+}
+function calHtmlMini(E){
+  const t=todayStr(),[y,m]=t.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)),start=(first.getUTCDay()+6)%7,nb=new Date(Date.UTC(y,m,0)).getUTCDate(),has=new Set(E.map(e=>e.d));
+  let c='';const N=Math.ceil((start+nb)/7)*7;for(let i=0;i<N;i++){const d=new Date(Date.UTC(y,m-1,1+i-start)),iso=d.toISOString().slice(0,10),o=d.getUTCMonth()!==m-1;c+=`<span class="${o?'o':''}${iso===t?' t':''}${has.has(iso)?' e':''}" title="${has.has(iso)?esc(E.filter(e=>e.d===iso).map(e=>e.t).join(' · ')):''}">${d.getUTCDate()}</span>`}
+  return`<div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${c}</div>`;
+}
+const quand=d=>{const t=todayStr();if(d<t)return'En retard';if(d===t)return"Aujourd'hui";if(d===addDays(t,1))return'Demain';return fmtD(d)};
+const ilya=iso=>{const m=Math.round((Date.now()-new Date(iso))/60000);return m<60?`il y a ${Math.max(m,1)} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
+function kpiCard(l,v,s,k,ic){return`<div class="card kpi" style="--k:${k}"><div class="kh"><span>${l}</span><span class="ic" aria-hidden="true">${ic}</span></div><div class="kv">${v}</div><div class="ks">${s}</div></div>`}
+function grouped(Y){
+  if(!Y.length)return'';const W=640,H=230,B=34,T=12,L=8,max=Math.max(...Y.flatMap(y=>[y.rr,y.dr]))||1,g=(W-2*L)/Y.length,bw=Math.min(28,g/3),y=v=>T+(1-v/max)*(H-T-B);
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Recettes et dépenses réalisées par exercice" style="font-family:inherit">${[.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${W-L}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#e7e7e7"/>`).join('')}<line x1="${L}" x2="${W-L}" y1="${H-B}" y2="${H-B}" stroke="#999"/>
+   ${Y.map((o,i)=>{const x=L+i*g+g/2;return`<g><title>${esc(o.lib)} : recettes ${nf(o.rr)} F, dépenses ${nf(o.dr)} F</title><rect x="${x-g/2}" y="${T}" width="${g}" height="${H-T-B}" fill="transparent"/><rect x="${x-bw-2}" y="${y(o.rr)}" width="${bw}" height="${H-B-y(o.rr)}" rx="4" fill="#2e9d63"/><rect x="${x+2}" y="${y(o.dr)}" width="${bw}" height="${H-B-y(o.dr)}" rx="4" fill="#d9534f"/><text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="#555">${o.y}</text></g>`}).join('')}
+   <text x="${W-L}" y="${T+4}" text-anchor="end" font-size="11" fill="#666">max ${nf(max)} F</text></svg>
+   <p class="row" style="gap:14px;font-size:13px;margin:4px 0 0"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#2e9d63"></i> Recettes réalisées</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#d9534f"></i> Dépenses exécutées</span></p>`;
+}
+function dashHtml(p){
+  const n=lvl(p),T=tachesScope(p),mine=n<=2?T:T.filter(t=>agentOf(t.e,p)||t.e.serviceId===p.divisionId),c=k=>mine.filter(t=>t.k===k).length;
+  let K='';
+  if(canFin(p)&&fdoc('bp-2027')){const R=finRecRows(),rp=R.reduce((a,o)=>a+o.l.p,0),rr=R.reduce((a,o)=>a+o.r,0),D=(fdoc('bp-2027').lignes||[]).filter(l=>l.s[0]==='D'),dp=D.reduce((a,l)=>a+l.p,0),dm=D.reduce((a,l)=>a+(+exOf(l)?.mand||0),0),pa=D.reduce((a,l)=>a+(+exOf(l)?.paye||0),0);
+    K=kpiCard('Recettes recouvrées 2027',nf(rr)+' F',`${ftx(tx(rr,rp))||'0 %'} de la prévision (${nf(rp)} F)`,'#2e9d63','↗')+kpiCard('Dépenses mandatées 2027',nf(dm)+' F',`${ftx(tx(dm,dp))||'0 %'} des crédits (${nf(dp)} F)`,'#d9534f','↘')+kpiCard('Fonds disponibles estimés',nf(rr-pa)+' F','Recouvrements moins paiements','#2370cd','≈')+kpiCard('Tâches en retard',String(c('retard')),`${c('proche')} à échéance proche`,c('retard')?'#c62828':'#2e9d63','!');}
+  else K=kpiCard('Tâches en cours',String(c('cours')+c('afaire')),'À démarrer ou en cours','#2370cd','▸')+kpiCard('Échéance proche',String(c('proche')),'Dans les prochains jours','#e08a00','⏱')+kpiCard('En retard',String(c('retard')),'Échéance dépassée',c('retard')?'#c62828':'#2e9d63','!')+kpiCard('Réalisées',String(c('fait')),`${ftx(tx(c('fait'),mine.length))||'0 %'} de vos tâches`,'#2e9d63','✓');
+  const E=evenements(p),t=todayStr(),venir=E.filter(e=>e.d>=t).slice(0,5);
+  const mes=mine.filter(t=>t.k!=='fait').sort((a,b)=>String(a.ech||'9').localeCompare(String(b.ech||'9'))).slice(0,6);
+  const Y=canFin(p)?finYears():[];
+  const al=[['retard','tâche(s) en retard'],['proche','tâche(s) à échéance proche'],['difficulte','difficulté(s) signalée(s)']].map(([k,l])=>[k,c(k),l]).filter(x=>x[1]);
+  const [y,m]=t.split('-').map(Number);
+  return`<div class="kpis">${K}</div>
+  <div class="dash"><div>
+   ${Y.length?`<div class="card dcard"><h3>Recettes et dépenses par exercice <a href="#finances">Détails</a></h3>${grouped(Y)}</div>`:''}
+   <div class="card dcard"><h3>${n<=2?'Tâches à suivre':'Mes tâches'} <a href="#taches">Tout voir</a></h3>${mes.length?`<ul class="lst">${mes.map(x=>`<li style="--k:${({retard:'#c62828',proche:'#e08a00',difficulte:'#7b4bb7',cours:'#1f6fb5',afaire:'#7a7a7a'})[x.k]||'#2370cd'}"><span class="dot"></span><span style="flex:1"><b>${esc(tacheTxt(x.r,x.e).slice(0,90)||x.e.ref)}</b><br><span class="muted" style="font-size:12px">${esc(x.e.ref)} · ${esc(div(x.e.serviceId)?.nom||'')}</span></span><span class="tag ${COUL[x.k][1]}">${x.ech?esc(quand(String(x.ech).slice(0,10))):esc(COUL[x.k][0])}</span></li>`).join('')}</ul>`:'<p class="muted">Aucune tâche en attente.</p>'}</div>
+   ${n<=2&&S.journal.length?`<div class="card dcard"><h3>Activité récente <a href="#journal">Journal</a></h3><ul class="lst">${S.journal.slice(0,6).map(j=>`<li><span class="dot"></span><span style="flex:1"><b>${esc(j.action||'')}</b> · ${esc(j.objet||'')}${j.libelle?' · '+esc(String(j.libelle).slice(0,70)):''}<br><span class="muted" style="font-size:12px">${esc(j.auteur||'')}</span></span><span class="muted" style="font-size:12px;white-space:nowrap">${esc(ilya(j.date))}</span></li>`).join('')}</ul></div>`:''}
+  </div><div>
+   <div class="card dcard"><h3>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y} <a href="#cahiers">Agenda</a></h3>${calHtmlMini(E)}
+    ${venir.length?`<ul class="lst" style="margin-top:10px">${venir.map(e=>`<li style="--k:${e.k}"><span class="dot"></span><span style="flex:1">${esc(String(e.t).slice(0,80))}<br><span class="muted" style="font-size:12px">${esc(fmtD(e.d))}${e.h?' à '+esc(e.h):''} · ${esc(e.r)}</span></span></li>`).join('')}</ul>`:'<p class="muted" style="font-size:14px;margin-top:10px">Aucun rendez-vous à venir.</p>'}</div>
+   <div class="card dcard"><h3>Alertes <a href="#taches">Suivi</a></h3>${al.length?`<ul class="lst">${al.map(([k,v,l])=>`<li style="--k:${({retard:'#c62828',proche:'#e08a00',difficulte:'#7b4bb7'})[k]}"><span class="dot"></span><span><b>${v}</b> ${l}</span></li>`).join('')}</ul>`:'<p class="muted">Aucune alerte.</p>'}</div>
+  </div></div>`;
+}
+/* ---------- tâches en tableau ---------- */
+const COLS=[['afaire','À démarrer'],['cours','En cours'],['difficulte','Difficulté signalée'],['proche','Échéance proche'],['retard','En retard'],['fait','Réalisé']];
+const KC={retard:'#c62828',proche:'#e08a00',difficulte:'#7b4bb7',cours:'#1f6fb5',afaire:'#6b7280',fait:'#2e7d32'};
+function boardHtml(p,T){
+  return`<div class="board">${COLS.map(([k,l])=>{let L=T.filter(t=>t.k===k).sort((a,b)=>String(a.ech||'9').localeCompare(String(b.ech||'9')));const tot=L.length;if(k==='fait')L=L.slice(-12).reverse();
+   return`<div class="col"><h3><span>${l}</span><span class="tag ${COUL[k][1]}">${tot}</span></h3>${L.map(t=>{const u=S.users.find(x=>x.id===t.resp),av=+t.e.avancement||0;return`<div class="tk" style="--k:${KC[k]}"><div class="row between"><span class="ref">${esc(t.e.ref)}</span><span class="meta">${esc(div(t.e.serviceId)?.sigle||div(t.e.serviceId)?.nom||'')}</span></div><p><b>${esc(tacheTxt(t.r,t.e).slice(0,120)||t.r.nom)}</b></p><div class="dots" title="Avancement ${av} %">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(av/10)?'on':''}"></i>`).join('')}</div><div class="meta">${u?esc(fullName(u)):'Responsable à désigner'}${t.ech?' · '+esc(quand(String(t.ech).slice(0,10))):''}</div><div class="row" style="gap:4px;margin-top:8px">${canSuivi(p,t.e)?`<button class="sm pri" data-a="suivi" data-id="${esc(t.e.id)}">Renseigner</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(t.e.id)}">Voir</button></div></div>`}).join('')||'<p class="muted" style="font-size:13px;margin:4px">Aucune tâche.</p>'}</div>`}).join('')}</div>`;
+}
+
 /* ---------- suivi des tâches ---------- */
 const COUL={retard:['En retard','c-rouge'],proche:['Échéance proche','c-orange'],difficulte:['Difficulté signalée','c-violet'],cours:['En cours','c-bleu'],afaire:['À démarrer','c-gris'],fait:['Réalisé','c-vert']};
 const COUL_ORD=['retard','proche','difficulte','cours','afaire','fait'];
@@ -1032,7 +1182,7 @@ function vTaches(p){
   if(S.tk.mine==null)S.tk.mine=n>2;
   return`<section class="band"><div class="wrap">
    <div class="row between"><div><h1>${n<=2?'Suivi des tâches imputées':'Mes tâches et celles de mon périmètre'}</h1><p class="muted">Instructions, décisions des réunions de coordination, demandes du Cabinet et courriers imputés. Chaque responsable renseigne l'avancement, ses observations, son rapport ou ses difficultés avant l'échéance.</p></div></div>
-   <p class="row" style="gap:6px">${COUL_ORD.map(coulTag).join('')}</p>
+   <p class="row between"><span class="row" style="gap:6px">${COUL_ORD.map(coulTag).join('')}</span><span class="seg" role="group" aria-label="Affichage"><button type="button" data-tkv="tableau" aria-pressed="${S.tk.vue!=='liste'}">Tableau</button><button type="button" data-tkv="liste" aria-pressed="${S.tk.vue==='liste'}">Liste</button></span></p>
    <div class="filters" style="grid-template-columns:repeat(4,minmax(0,1fr))">
     ${n<=3?`<label><span>Service</span><select id="tks">${sel(svcScope(p).map(d=>[d.id,d.nom]),S.tk.s,n<=2?'Tous':'')}</select></label>`:'<span></span>'}
     <label><span>Responsable</span><select id="tkr">${sel(S.users.filter(u=>u.statut!=='suspendu').map(u=>[u.id,fullName(u)]),S.tk.r,'Tous')}</select></label>
@@ -1052,8 +1202,8 @@ function tkbody(){
   const parSvc=n<=2&&!S.tk.s&&!S.tk.mine?sortDivs().map(d=>({d,T:T.filter(t=>t.e.serviceId===d.id)})).filter(x=>x.T.length):[];
   el.innerHTML=`<div class="grid">${COUL_ORD.map(k=>`<div class="card kc ${COUL[k][1]}"><div class="stat">${cnt(k)}</div><p class="muted" style="margin:6px 0 0">${COUL[k][0]}</p></div>`).join('')}</div>
    ${parSvc.length?`<h2 style="margin-top:24px">Par service</h2><div class="scroll"><table class="stack"><thead><tr><th>Service</th>${COUL_ORD.map(k=>`<th>${COUL[k][0]}</th>`).join('')}<th>Taux de réalisation</th></tr></thead><tbody>${parSvc.map(x=>{const c=k=>x.T.filter(t=>t.k===k).length;const t=tx(c('fait'),x.T.length);return`<tr><td><b>${esc(x.d.nom)}</b></td>${COUL_ORD.map(k=>`<td>${c(k)?`<span class="tag ${COUL[k][1]}">${c(k)}</span>`:'0'}</td>`).join('')}<td>${ftx(t)}${bar(t)}</td></tr>`}).join('')}</tbody></table></div>`:''}
-   <h2 style="margin-top:24px">${S.tk.c?COUL[S.tk.c][0]:'Tâches en cours de traitement'} (${L.length})</h2>
-   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th><th>Tâche</th><th>Origine</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Situation</th><th></th></tr></thead><tbody>
+   ${S.tk.vue!=='liste'?boardHtml(p,S.tk.c?T.filter(t=>t.k===S.tk.c):T):`<h2 style="margin-top:24px">${S.tk.c?COUL[S.tk.c][0]:'Tâches en cours de traitement'} (${L.length})</h2>`}
+   ${S.tk.vue!=='liste'?'':L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th><th>Tâche</th><th>Origine</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Situation</th><th></th></tr></thead><tbody>
    ${L.map(t=>{const u=S.users.find(x=>x.id===t.resp),last=(t.e.notes||[]).slice(-1)[0],org=t.e.v?.origine||'';
      return`<tr><td><b>${esc(t.e.ref)}</b><br><span class="muted" style="font-size:12px">${esc(div(t.e.serviceId)?.nom||'')}</span></td><td>${esc(tacheTxt(t.r,t.e).slice(0,160))}${last?`<br><span class="muted" style="font-size:13px">${esc(last.type)} : ${esc(String(last.txt).slice(0,120))}</span>`:''}</td><td>${esc(t.r.nom)}${org?`<br><span class="muted" style="font-size:12px">${esc(org)}</span>`:''}</td><td>${u?esc(fullName(u)):'<span class="muted">À désigner</span>'}</td><td>${esc(fmtD(t.ech))}</td><td>${t.e.avancement!=null&&t.e.avancement!==''?`${+t.e.avancement} %${bar(+t.e.avancement)}`:''}</td><td>${coulTag(t.k)}<br><span class="muted" style="font-size:12px">${esc(t.e.v?.[t.r.statut]||'')}</span></td>
      <td><div class="row" style="gap:4px">${canSuivi(p,t.e)?`<button class="sm pri" data-a="suivi" data-id="${esc(t.e.id)}">Renseigner</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(t.e.id)}">Voir</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Aucune tâche dans cette sélection.</p>'}`;
@@ -1386,7 +1536,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='pform')return;e.preventDefault();
-  const fd=new FormData(e.target),o={nom:fd.get('nom').trim(),presentation:fd.get('presentation').trim(),vision:fd.get('vision').trim(),devise:fd.get('devise').trim(),provisoire:fd.get('provisoire')==='on',seuilAlerte:+fd.get('seuilAlerte')||50,seuilPerf:+fd.get('seuilPerf')||80,majLe:new Date().toISOString()};
+  const fd=new FormData(e.target),o={nom:fd.get('nom').trim(),presentation:fd.get('presentation').trim(),vision:fd.get('vision').trim(),devise:fd.get('devise').trim(),visionBandeau:String(fd.get('visionBandeau')||'').trim(),provisoire:fd.get('provisoire')==='on',seuilAlerte:+fd.get('seuilAlerte')||50,seuilPerf:+fd.get('seuilPerf')||80,majLe:new Date().toISOString()};
   if(S.pendingLogo)o.logo=S.pendingLogo;
   try{await S.db.doc('parametres/commune').set({...S.params,...o});S.pendingLogo=null;await log('Modification','Paramètres','Identité de la Commune');toast('Identité enregistrée')}
   catch(er){toast(er?.code==='invalid_argument'?'Refusé : droits d\'administration requis.':'Enregistrement impossible, réessayez.')}
@@ -1414,6 +1564,8 @@ async function ouvrir(session){
   db.doc('parametres/commune').onSnapshot(s=>{S.params=s.exists?{...s.data()}:{};S.paramsOk=true;migrations();refresh()},()=>{});
   render();
 }
+try{S.tk.vue=localStorage.getItem('cm-tkvue')||'tableau'}catch(e){S.tk.vue='tableau'}
+addEventListener('hashchange',()=>{document.querySelector('header')?.classList.remove('open')});
 render();
 (async()=>{
   let s=null;
