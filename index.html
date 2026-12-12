@@ -869,6 +869,21 @@ async function importer(){
   msg(err?`${n} éléments importés, ${err} refusés. ${errF.join(' · ')}`:`Import terminé : ${n} éléments.`);b.disabled=false;
   if(!err)setTimeout(()=>{location.hash='#espace';render()},1200);
 }
+function formRubriques(){
+  const G=grps(),P=S.params;
+  const F=[{k:'admTitre',l:'Titre de la page',w:1},{k:'admIntro',l:'Texte d\'introduction',t:'area',w:1},{k:'_h',l:'Rubriques, dans l\'ordre d\'affichage',t:'h'}];
+  const V={admTitre:P.admTitre||'Administration communale',admIntro:P.admIntro||'Les élus du Bureau municipal et les principaux responsables de l\'administration de la Commune de Thiaroye sur Mer.'};
+  G.forEach((g,i)=>{F.push({k:'t_'+i,l:'Titre de la rubrique '+(i+1)},{k:'s_'+i,l:'Sous-titre (facultatif)'},{k:'o_'+i,l:'Position',t:'number'});V['t_'+i]=g[1];V['s_'+i]=g[2]||'';V['o_'+i]=i+1});
+  F.push({k:'_h2',l:'Ajouter une rubrique',t:'h'},{k:'nt',l:'Titre de la nouvelle rubrique'},{k:'ns',l:'Sous-titre'});
+  openForm('Titres et rubriques de l\'Administration communale',F,V,async v=>{
+    let L=G.map((g,i)=>({g:[g[0],String(v['t_'+i]||'').trim(),String(v['s_'+i]||'').trim()],o:+v['o_'+i]||i+1}));
+    for(const x of L)if(!x.g[1]){if(S.presentation.some(c=>c.groupe===x.g[0]))return'Une rubrique qui contient des fiches ne peut pas être vidée de son titre : déplacez d\'abord ses fiches.';}
+    L=L.filter(x=>x.g[1]).sort((a,b)=>a.o-b.o).map(x=>x.g);
+    if(String(v.nt||'').trim()){const id='r'+Date.now().toString(36);L.push([id,v.nt.trim(),String(v.ns||'').trim()])}
+    await S.db.doc('parametres/commune').update({admTitre:String(v.admTitre||'').trim(),admIntro:String(v.admIntro||'').trim(),groupesAdm:L});
+    await log('Modification','Présentation','Titres et rubriques');toast('Titres et rubriques enregistrés');return true;
+  });
+}
 async function diagFichiers(){
   const box=$('#cm-diag-res');box.innerHTML='<p class="muted">Vérification…</p>';const U=[];
   for(const t of S.textes)if(t.fichierId)U.push([t.fichierId,'Texte : '+t.intitule]);
@@ -895,6 +910,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='cm-imp-go'){importer();return}
   if(t.id==='cm-diag'){diagFichiers();return}
   const b=t.closest('[data-cm]');if(!b||!isAdmin(realProfile()))return;const id=b.dataset.id,a=b.dataset.cm;
+  if(a==='mjsc'){const base=S.presentation.filter(c=>c.groupe==='mjsc').length;let i=0;for(const poste of POSTES_MJSC){await S.db.collection('presentation').add({poste,groupe:'mjsc',ordre:++i*10,userId:'',civilite:'',prenom:'',nom:'',matricule:'',domaines:'',majLe:new Date().toISOString()})}await log('Création','Présentation','Postes de la MJSC');toast('Postes de la MJSC créés : complétez les noms');return}
+  if(a==='rubriques'){formRubriques();return}
   if(a==='new')formCompte(id||'');
   else if(a==='mdp')formMdp(id);
   else if(a==='cpte')formCpte(id);
@@ -1089,19 +1106,21 @@ function formImportRH(){
   },`<p class="muted">Ouvrez le classeur « COM TSM RH Gestion du personnel », onglet Personnel, sélectionnez les lignes des agents (de la colonne Matricule à Observations), copiez, puis collez ici. Une fiche existante (même matricule) est mise à jour, sinon elle est créée avec le niveau Agent. Les rôles et les comptes de connexion se règlent ensuite fiche par fiche.</p>`);
 }
 /* ---------- présentation de l'administration ---------- */
-const GRP=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et finances',''],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['autres','Autres services','']];
+const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et finances',''],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['mjsc','MJSC (Maison de la jeunesse)',''],['autres','Autres services','']];
+const grps=()=>{const G=Array.isArray(S.params.groupesAdm)&&S.params.groupesAdm.length?S.params.groupesAdm.filter(g=>Array.isArray(g)&&g[0]):GRP0;return G.some(g=>g[0]==='autres')?G:[...G,['autres','Autres services','']]};
+const POSTES_MJSC=['Directeur de la MJSC','Secrétaire administratif','Comptable','Chef de service Jeunesse, Culture et Sport','Chargé de communication et des relations extérieures','Régisseur logistique'];
 function carte(c,adm){
   const u=c.userId?S.users.find(x=>x.id===c.userId):null,pr=u?u.prenom:c.prenom,no=u?u.nom:c.nom,mat=u?u.matricule:c.matricule,ph=c.photoId||u?.photoId;
   const nm=[c.civilite,pr,no].filter(Boolean).join(' ');
-  return`<div class="pcard">${ph?`<img src="${blobUrl(ph)}" alt="Photo de ${esc(nm||c.poste)}">`:`<div class="pph" aria-hidden="true">${esc(((pr||'?')[0]||'')+((no||'')[0]||''))}</div>`}
+  const phu=ph?blobUrl(ph):'';return`<div class="pcard">${phu?`<img src="${phu}" alt="Photo de ${esc(nm||c.poste)}">`:`<div class="pph" aria-hidden="true">${esc(((pr||'?')[0]||'')+((no||'')[0]||''))}</div>`}
    <div><b>${esc(nm||'Nom à renseigner')}</b><div class="muted">${esc(c.poste||'')}</div>${mat?`<div style="font-size:13px">Matricule ${esc(mat)}</div>`:''}${c.domaines?`<div style="font-size:13px;margin-top:4px">${esc(c.domaines)}</div>`:''}
    ${adm?`<div class="row" style="margin-top:8px;gap:4px"><button class="sm" data-a="editcarte" data-id="${esc(c.id)}">Modifier</button><button class="sm del" data-a="delcarte" data-id="${esc(c.id)}">Retirer</button></div>`:''}</div></div>`}
 function vAdministration(p){
   const adm=isAdmin(p);const C=S.presentation.slice().sort((a,b)=>(a.ordre??99)-(b.ordre??99));
   return`<section class="band"><div class="wrap">
-   <div><h1>Administration communale</h1><p class="muted">Les élus du Bureau municipal et les principaux responsables de l'administration de la Commune de Thiaroye sur Mer.</p></div>
+   <div class="row between"><div><h1>${esc(S.params.admTitre||'Administration communale')}</h1><p class="muted">${esc(S.params.admIntro||'Les élus du Bureau municipal et les principaux responsables de l\'administration de la Commune de Thiaroye sur Mer.')}</p></div>${adm?'<button type="button" data-cm="rubriques">Modifier les titres et les rubriques</button>':''}</div>
    ${!C.length&&adm?'<p class="note">Aucune fiche de présentation.</p>':''}
-   ${GRP.map(([g,t,sub])=>{const L=C.filter(c=>(c.groupe||'autres')===g);if(!L.length&&!adm)return'';return`<h2 style="margin-top:30px">${esc(t)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:''}<div class="pgrid">${L.map(c=>carte(c,adm)).join('')}</div>${adm?`<button class="sm" style="margin-top:10px" data-a="newcarte" data-id="${g}">Ajouter une personne</button>`:''}`}).join('')}
+   ${grps().map(([g,t,sub])=>{const L=C.filter(c=>(grps().some(x=>x[0]===c.groupe)?c.groupe:'autres')===g);if(!L.length&&!adm)return'';return`<h2 style="margin-top:30px">${esc(t)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:''}<div class="pgrid">${L.map(c=>carte(c,adm)).join('')}</div>${adm?`<div class="row" style="margin-top:10px;gap:6px"><button class="sm" data-a="newcarte" data-id="${esc(g)}">Ajouter une personne</button>${g==='mjsc'&&!L.length?`<button class="sm" type="button" data-cm="mjsc">Créer les ${POSTES_MJSC.length} postes de la MJSC</button>`:''}</div>`:''}`}).join('')}
   </div></section>`;
 }
 async function takePhoto(o){
@@ -1111,12 +1130,12 @@ async function takePhoto(o){
   const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));const a=await S.assets.upload(new File([blob],'photo.jpg',{type:'image/jpeg'}));o.photoId=a.id;return''}
 function formCarte(id,g){
   const c=id?S.presentation.find(x=>x.id===id):{groupe:g||'autres',ordre:50};
-  openForm(id?'Modifier la fiche de présentation':'Nouvelle fiche de présentation',[{k:'poste',l:'Poste ou fonction',req:1,w:1},{k:'groupe',l:'Rubrique',t:'select',o:GRP.map(x=>[x[0],x[1]])},{k:'ordre',l:'Ordre',t:'number'},
+  openForm(id?'Modifier la fiche de présentation':'Nouvelle fiche de présentation',[{k:'poste',l:'Poste ou fonction',req:1,w:1},{k:'groupe',l:'Rubrique',t:'select',o:grps().map(x=>[x[0],x[1]])},{k:'ordre',l:'Ordre',t:'number'},
     {k:'userId',l:'Lier à une fiche agent (nom et matricule repris de la fiche)',t:'select',o:S.users.map(u=>[u.id,`${fullName(u)}${u.matricule?' · '+u.matricule:''}`]),e:'Aucune',w:1},
     {k:'civilite',l:'Civilité (M., Mme, Me…)'},{k:'prenom',l:'Prénom'},{k:'nom',l:'Nom'},{k:'matricule',l:'Matricule'},{k:'domaines',l:'Domaines ou attributions',t:'area',w:1}],c,async v=>{
     const o={poste:v.poste,groupe:v.groupe,ordre:v.ordre===''?50:+v.ordre,userId:v.userId||'',civilite:v.civilite||'',prenom:v.prenom||'',nom:v.nom||'',matricule:v.matricule||'',domaines:v.domaines||'',majLe:new Date().toISOString()};
-    if(v.suppPhoto)o.photoId='';const er=await takePhoto(o);if(er)return er;
-    if(id)await S.db.doc('presentation/'+id).update(o);else await S.db.collection('presentation').add(o);toast('Fiche enregistrée');return true;
+    if(v.suppPhoto)o.photoId='';let er='',pe='';try{er=await takePhoto(o)}catch(x){pe=x?.message||'refusée'}if(er)return er;
+    if(id)await S.db.doc('presentation/'+id).update(o);else await S.db.collection('presentation').add(o);toast(pe?'Fiche enregistrée, mais la photo a été refusée par le serveur : '+pe:'Fiche enregistrée');return true;
   },S.assets?`<label><span>Photo${c.photoId?' (laisser vide pour garder la photo actuelle)':''}</span><input type="file" id="fphoto" accept="image/*"></label>${c.photoId?'<label class="row" style="font-weight:500"><input type="checkbox" name="suppPhoto" value="1" style="width:auto;min-height:0"> Retirer la photo</label>':''}`:'');
 }
 /* ---------- paramétrage des registres ---------- */
@@ -1218,7 +1237,7 @@ df.addEventListener('submit',async e=>{
   const data=Object.fromEntries(new FormData(df));for(const k in data)if(typeof data[k]==='string')data[k]=data[k].trim();
   const btn=df.querySelector('[type=submit]');btn.disabled=true;
   try{const r=await onSave(data);if(r===true){dlg.close();}else if(typeof r==='string'){$('#ferr').textContent=r}}
-  catch(err){$('#ferr').textContent=err?.code==='invalid_argument'?'Enregistrement refusé : votre compte n\'a pas les droits d\'administration.':err?.code==='quota_exceeded'?'La base est pleine : supprimez des éléments anciens.':'Enregistrement impossible, réessayez.'}
+  catch(err){$('#ferr').textContent=err?.code==='invalid_argument'?'Enregistrement refusé : votre compte n\'a pas les droits d\'administration.':err?.code==='quota_exceeded'?'La base est pleine : supprimez des éléments anciens.':'Enregistrement impossible : '+(err?.message||'réessayez.')}
   btn.disabled=false;
 });
 async function log(action,objet,libelle){
