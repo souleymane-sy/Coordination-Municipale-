@@ -133,8 +133,8 @@
       return { id };
     },
     async uploadAs(id, f) {
-      const { error } = await sb.storage.from('fichiers').upload(id, f, { contentType: f.type || 'application/octet-stream', upsert: true });
-      if (error) throw erreur(error);
+      const { error } = await sb.storage.from('fichiers').upload(id, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+      if (error && !/exist|duplicate|409/i.test(String(error.message || '') + ' ' + String(error.statusCode || ''))) throw erreur(error);
       return { id };
     },
     url(id, onReady) {

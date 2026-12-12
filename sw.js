@@ -1,7 +1,7 @@
 /* COORDINATION MUNICIPALE : service worker.
    L'application s'ouvre même avec une connexion faible ; les données viennent toujours du serveur.
    Changer VERSION à chaque mise à jour pour que les appareils prennent la nouvelle version. */
-const VERSION = 'cm-2026-12-12-1';
+const VERSION = 'cm-2026-12-12-2';
 const FICHIERS = ['./', 'index.html', 'js/supabase.js', 'js/purify.min.js', 'js/cm-db.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())) });
