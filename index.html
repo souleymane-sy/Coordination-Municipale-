@@ -869,6 +869,30 @@ async function importer(){
   msg(err?`${n} éléments importés, ${err} refusés. ${errF.join(' · ')}`:`Import terminé : ${n} éléments.`);b.disabled=false;
   if(!err)setTimeout(()=>{location.hash='#espace';render()},1200);
 }
+/* Mises à jour automatiques des données, faites une seule fois par l'administrateur. */
+async function migrations(){
+  if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
+  if(!S.presentation.length)return;
+  if(S.params.migrSmDagf&&S.params.migrSaisieRec)return;S.migr=true;
+  const add=async(poste,groupe,ordre)=>S.db.collection('presentation').add({poste,groupe,ordre,userId:'',civilite:'',prenom:'',nom:'',matricule:'',domaines:'',majLe:new Date().toISOString()});
+  if(!S.params.migrSaisieRec){try{if(!S.presentation.some(c=>/saisie.*suivi.*recettes/i.test(c.poste||'')))for(let i=1;i<=3;i++)await add('Agent de saisie et de suivi des recettes','dagf',20+i);await S.db.doc('parametres/commune').update({migrSaisieRec:new Date().toISOString()})}catch(e){console.warn('migration',e)}}
+  if(S.params.migrSmDagf)return;
+  try{
+    const fin=/\bDAF\b|DAGF|financ|recette|recouvr|comptab|mati[eè]res|budget|\bOVP\b|\bODP\b|\bPUB\b|stationnement|droit de place|hall|march[ée]/i;
+    for(const c of S.presentation)if((c.groupe||'')==='sm'&&fin.test(c.poste||''))await S.db.doc('presentation/'+c.id).update({groupe:'dagf'});
+    const has=re=>S.presentation.some(c=>re.test(c.poste||''));
+    if(!has(/courrier/i))await add('Chef du Bureau du courrier','sm',10);
+    if(!has(/informatique/i)||!S.presentation.some(c=>c.groupe==='sm'&&/informatique/i.test(c.poste||'')))await add('Chef du Bureau informatique','sm',11);
+    if(!has(/archives/i))await add('Chef du Bureau des archives et de la documentation','sm',12);
+    if(!has(/stationnement/i))await add('Agent de recouvrement Stationnement','dagf',9);
+    if(!has(/droit de place/i))await add('Agent de recouvrement Droit de place','dagf',10);
+    if(!has(/hall|march/i))await add('Agent de recouvrement Hall et marché','dagf',11);
+    const o={migrSmDagf:new Date().toISOString()};
+    if(Array.isArray(S.params.groupesAdm))o.groupesAdm=S.params.groupesAdm.map(g=>g[0]==='sm'&&/finances/i.test(g[1]||'')?['sm','Secrétariat municipal',g[2]||'']:g);
+    await S.db.doc('parametres/commune').update(o);
+    await log('Modification','Présentation','Séparation du Secrétariat municipal et de la DAGF');
+  }catch(e){console.warn('migration',e)}
+}
 function formRubriques(){
   const G=grps(),P=S.params;
   const F=[{k:'admTitre',l:'Titre de la page',w:1},{k:'admIntro',l:'Texte d\'introduction',t:'area',w:1},{k:'_h',l:'Rubriques, dans l\'ordre d\'affichage',t:'h'}];
@@ -1106,8 +1130,8 @@ function formImportRH(){
   },`<p class="muted">Ouvrez le classeur « COM TSM RH Gestion du personnel », onglet Personnel, sélectionnez les lignes des agents (de la colonne Matricule à Observations), copiez, puis collez ici. Une fiche existante (même matricule) est mise à jour, sinon elle est créée avec le niveau Agent. Les rôles et les comptes de connexion se règlent ensuite fiche par fiche.</p>`);
 }
 /* ---------- présentation de l'administration ---------- */
-const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et finances',''],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['mjsc','MJSC (Maison de la jeunesse)',''],['autres','Autres services','']];
-const grps=()=>{const G=Array.isArray(S.params.groupesAdm)&&S.params.groupesAdm.length?S.params.groupesAdm.filter(g=>Array.isArray(g)&&g[0]):GRP0;return G.some(g=>g[0]==='autres')?G:[...G,['autres','Autres services','']]};
+const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal','Secrétaire municipal, Bureau du courrier, Bureau informatique, Bureau des archives'],['dagf','Division administrative et financière (DAGF)','Finances, comptabilité des matières, recettes et recouvrement'],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['mjsc','MJSC (Maison de la jeunesse)',''],['autres','Autres services','']];
+const grps=()=>{const G=Array.isArray(S.params.groupesAdm)&&S.params.groupesAdm.length?S.params.groupesAdm.filter(g=>Array.isArray(g)&&g[0]):GRP0;let H=G.some(g=>g[0]==='dagf')?G:(()=>{const i=G.findIndex(g=>g[0]==='sm');const d=GRP0.find(g=>g[0]==='dagf');return i<0?[...G,d]:[...G.slice(0,i+1),d,...G.slice(i+1)]})();return H.some(g=>g[0]==='autres')?H:[...H,['autres','Autres services','']]};
 const POSTES_MJSC=['Directeur de la MJSC','Secrétaire administratif','Comptable','Chef de service Jeunesse, Culture et Sport','Chargé de communication et des relations extérieures','Régisseur logistique'];
 function carte(c,adm){
   const u=c.userId?S.users.find(x=>x.id===c.userId):null,pr=u?u.prenom:c.prenom,no=u?u.nom:c.nom,mat=u?u.matricule:c.matricule,ph=c.photoId||u?.photoId;
@@ -1375,11 +1399,11 @@ async function ouvrir(session){
   if(demarre){render();return}demarre=true;
   const db=S.db;
   const timer=setTimeout(()=>{S.slow=true;refresh()},12000);
-  const sub=(q,k)=>q.onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){S.loaded[k]=true;if(ready())clearTimeout(timer)}if(k==='users'&&!S.comptes&&isAdmin(realProfile()))chargeComptes();refresh()},e=>{S.loaded[k]=true;S.slow=true;refresh()});
+  const sub=(q,k)=>q.onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){S.loaded[k]=true;if(ready())clearTimeout(timer)}if(k==='users'&&!S.comptes&&isAdmin(realProfile()))chargeComptes();migrations();refresh()},e=>{S.loaded[k]=true;S.slow=true;refresh()});
   sub(db.collection('divisions'),'divs');sub(db.collection('bureaux'),'burs');sub(db.collection('utilisateurs'),'users');
   sub(db.collection('textes'),'textes');sub(db.collection('registres'),'registres');sub(db.collection('finances'),'finances');sub(db.collection('presentation'),'presentation');sub(db.collection('execution'),'execution');sub(db.collection('entrees'),'entrees');sub(db.collection('manuel'),'manuel');sub(db.collection('reglement'),'reglement');
   sub(db.collection('journal').orderBy('date','desc').limit(150),'journal');
-  db.doc('parametres/commune').onSnapshot(s=>{S.params=s.exists?{...s.data()}:{};refresh()},()=>{});
+  db.doc('parametres/commune').onSnapshot(s=>{S.params=s.exists?{...s.data()}:{};S.paramsOk=true;migrations();refresh()},()=>{});
   render();
 }
 render();
