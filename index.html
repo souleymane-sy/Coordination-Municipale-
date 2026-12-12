@@ -873,22 +873,30 @@ async function importer(){
 async function migrations(){
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
-  if(S.params.migrSmDagf&&S.params.migrSaisieRec)return;S.migr=true;
+  if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
   const add=async(poste,groupe,ordre)=>S.db.collection('presentation').add({poste,groupe,ordre,userId:'',civilite:'',prenom:'',nom:'',matricule:'',domaines:'',majLe:new Date().toISOString()});
   if(!S.params.migrSaisieRec){try{if(!S.presentation.some(c=>/saisie.*suivi.*recettes/i.test(c.poste||'')))for(let i=1;i<=3;i++)await add('Agent de saisie et de suivi des recettes','dagf',20+i);await S.db.doc('parametres/commune').update({migrSaisieRec:new Date().toISOString()})}catch(e){console.warn('migration',e)}}
+  if(!S.params.migrOrdre2&&S.params.migrSmDagf){try{
+    for(const c of S.presentation)if(c.groupe==='sm'&&/courrier|informatique|archives/i.test(c.poste||''))await S.db.doc('presentation/'+c.id).update({groupe:'rattaches'});
+    const o={migrOrdre2:new Date().toISOString()};
+    for(const c of S.presentation)if(c.groupe==='sm'&&/^\s*SE\s*$/.test(c.poste||''))await S.db.doc('presentation/'+c.id).update({poste:'Secrétaire permanent du COS'});
+    if(Array.isArray(S.params.groupesAdm)){const sv=new Map(S.params.groupesAdm.map(g=>[g[0],g]));const L=GRP0.map(g=>g[0]==='sm'?g:(sv.get(g[0])||g));for(const g of S.params.groupesAdm)if(!L.some(x=>x[0]===g[0]))L.splice(L.length-1,0,g);o.groupesAdm=L}
+    await S.db.doc('parametres/commune').update(o);await log('Modification','Présentation','Nouvel ordre des rubriques')}catch(e){console.warn('migration',e)}}
   if(S.params.migrSmDagf)return;
   try{
     const fin=/\bDAF\b|DAGF|financ|recette|recouvr|comptab|mati[eè]res|budget|\bOVP\b|\bODP\b|\bPUB\b|stationnement|droit de place|hall|march[ée]/i;
     for(const c of S.presentation)if((c.groupe||'')==='sm'&&fin.test(c.poste||''))await S.db.doc('presentation/'+c.id).update({groupe:'dagf'});
     const has=re=>S.presentation.some(c=>re.test(c.poste||''));
-    if(!has(/courrier/i))await add('Chef du Bureau du courrier','sm',10);
-    if(!has(/informatique/i)||!S.presentation.some(c=>c.groupe==='sm'&&/informatique/i.test(c.poste||'')))await add('Chef du Bureau informatique','sm',11);
-    if(!has(/archives/i))await add('Chef du Bureau des archives et de la documentation','sm',12);
+    if(!has(/courrier/i))await add('Chef du Bureau du courrier','rattaches',1);
+    if(!has(/informatique/i)||!S.presentation.some(c=>c.groupe==='sm'&&/informatique/i.test(c.poste||'')))await add('Chef du Bureau informatique','rattaches',2);
+    if(!has(/archives/i))await add('Chef du Bureau des archives et de la documentation','rattaches',3);
     if(!has(/stationnement/i))await add('Agent de recouvrement Stationnement','dagf',9);
     if(!has(/droit de place/i))await add('Agent de recouvrement Droit de place','dagf',10);
     if(!has(/hall|march/i))await add('Agent de recouvrement Hall et marché','dagf',11);
-    const o={migrSmDagf:new Date().toISOString()};
-    if(Array.isArray(S.params.groupesAdm))o.groupesAdm=S.params.groupesAdm.map(g=>g[0]==='sm'&&/finances/i.test(g[1]||'')?['sm','Secrétariat municipal',g[2]||'']:g);
+    for(const c of S.presentation)if(c.groupe==='sm'&&/^\s*SE\s*$/.test(c.poste||''))await S.db.doc('presentation/'+c.id).update({poste:'Secrétaire permanent du COS'});
+    for(const c of S.presentation)if(c.groupe==='sm'&&/courrier|informatique|archives/i.test(c.poste||''))await S.db.doc('presentation/'+c.id).update({groupe:'rattaches'});
+    const o={migrSmDagf:new Date().toISOString(),migrOrdre2:new Date().toISOString()};
+    if(Array.isArray(S.params.groupesAdm)){const sv=new Map(S.params.groupesAdm.map(g=>[g[0],g]));const L=GRP0.map(g=>g[0]==='sm'?g:(sv.get(g[0])||g));for(const g of S.params.groupesAdm)if(!L.some(x=>x[0]===g[0]))L.splice(L.length-1,0,g);o.groupesAdm=L}
     await S.db.doc('parametres/commune').update(o);
     await log('Modification','Présentation','Séparation du Secrétariat municipal et de la DAGF');
   }catch(e){console.warn('migration',e)}
@@ -1130,8 +1138,8 @@ function formImportRH(){
   },`<p class="muted">Ouvrez le classeur « COM TSM RH Gestion du personnel », onglet Personnel, sélectionnez les lignes des agents (de la colonne Matricule à Observations), copiez, puis collez ici. Une fiche existante (même matricule) est mise à jour, sinon elle est créée avec le niveau Agent. Les rôles et les comptes de connexion se règlent ensuite fiche par fiche.</p>`);
 }
 /* ---------- présentation de l'administration ---------- */
-const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal','Secrétaire municipal, Bureau du courrier, Bureau informatique, Bureau des archives'],['dagf','Division administrative et financière (DAGF)','Finances, comptabilité des matières, recettes et recouvrement'],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['mjsc','MJSC (Maison de la jeunesse)',''],['autres','Autres services','']];
-const grps=()=>{const G=Array.isArray(S.params.groupesAdm)&&S.params.groupesAdm.length?S.params.groupesAdm.filter(g=>Array.isArray(g)&&g[0]):GRP0;let H=G.some(g=>g[0]==='dagf')?G:(()=>{const i=G.findIndex(g=>g[0]==='sm');const d=GRP0.find(g=>g[0]==='dagf');return i<0?[...G,d]:[...G.slice(0,i+1),d,...G.slice(i+1)]})();return H.some(g=>g[0]==='autres')?H:[...H,['autres','Autres services','']]};
+const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et COS','Secrétaire municipal et Secrétaire permanent du COS'],['dagf','Division administrative et financière (DAGF)','Finances, comptabilité des matières, recettes et recouvrement'],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['rattaches','Services rattachés','Bureau du courrier, Bureau informatique, Bureau des archives et de la documentation'],['mjsc','MJSC (Maison de la jeunesse)',''],['autres','Autres services','']];
+const grps=()=>{const G=Array.isArray(S.params.groupesAdm)&&S.params.groupesAdm.length?S.params.groupesAdm.filter(g=>Array.isArray(g)&&g[0]):GRP0;let H=G.slice();for(const id of['dagf','rattaches','mjsc'])if(!H.some(g=>g[0]===id)){const k=GRP0.findIndex(g=>g[0]===id),prev=GRP0.slice(0,k).reverse().find(g=>H.some(h=>h[0]===g[0]));const i=prev?H.findIndex(h=>h[0]===prev[0])+1:H.length;H.splice(i,0,GRP0[k])}return H.some(g=>g[0]==='autres')?H:[...H,['autres','Autres services','']]};
 const POSTES_MJSC=['Directeur de la MJSC','Secrétaire administratif','Comptable','Chef de service Jeunesse, Culture et Sport','Chargé de communication et des relations extérieures','Régisseur logistique'];
 function carte(c,adm){
   const u=c.userId?S.users.find(x=>x.id===c.userId):null,pr=u?u.prenom:c.prenom,no=u?u.nom:c.nom,mat=u?u.matricule:c.matricule,ph=c.photoId||u?.photoId;
