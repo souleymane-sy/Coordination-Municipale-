@@ -142,6 +142,7 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 @media(prefers-reduced-motion:reduce){.visionbar.defile .vt{animation:none;padding-left:20px;white-space:normal}}
 .navh{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f0a24b;padding:14px 12px 4px}
 .devise{display:none}
+.brand #logo{flex:none;display:flex}
 .sidecal{width:100%;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;color:#e6ebf5}
 .sidecal:empty{display:none}
 .sidecal .sch{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}.sidecal .sch a{color:#f0a24b;font-weight:600;text-decoration:none}
@@ -151,7 +152,10 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 @media(min-width:1000px){
  header{position:fixed;inset:0 auto 0 0;width:250px;background:var(--side);overflow-y:auto;z-index:6}
  header>.wrap{flex-direction:column;align-items:stretch;padding:18px 12px;max-width:none;min-height:100%;gap:10px}
- header .brand{margin:0 0 8px}
+ header .brand{margin:0 0 10px;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 4px 16px;border-bottom:1px solid rgba(255,255,255,.14);color:#fff}
+ header .brand img,header .brand svg{width:96px;height:96px;box-shadow:0 0 0 3px #f0a24b,0 6px 18px rgba(0,0,0,.35)}
+ header .brand>span:last-child{font-size:19px;line-height:1.2;letter-spacing:.03em}
+ header .brand small{font-size:13px;white-space:nowrap;margin-top:4px;color:#f0a24b;opacity:1;font-weight:600}
  header nav{flex-direction:column;gap:2px}
  header nav a{font-size:14px;min-height:40px;padding:8px 12px;color:#c9d3e3}
  header nav a:hover{background:rgba(255,255,255,.07);color:#fff}
@@ -201,6 +205,7 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 .tk .meta{font-size:12px;color:var(--mut)}
 .dots{display:flex;gap:3px;margin:6px 0}.dots i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--k) 25%,transparent)}.dots i.on{background:var(--k)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button[aria-pressed=true]{background:#2370cd;color:#fff}
+#cm-apercu{position:fixed;inset:0;z-index:9999;background:rgba(15,27,45,.96);display:flex;flex-direction:column}#cm-apercu .apbar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#0f1b2d;color:#fff;flex-wrap:wrap}#cm-apercu .aptitre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cm-apercu .appages{color:#cbd5e1}#cm-apercu .apcorps{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}#cm-apercu .appage{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:100%;height:auto}#cm-apercu .apimg{max-width:100%;height:auto}
 .montage{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1012,7 +1017,7 @@ async function diagFichiers(){
   for(const c of S.presentation)if(c.photoId)U.push([c.photoId,'Photo : '+[c.prenom,c.nom].join(' ')]);
   for(const u of S.users)if(u.rh?.fichePdf)U.push([u.rh.fichePdf,'Fiche de poste : '+fullName(u)]);
   try{const d=await CM.assets.diagnostic([...new Set(U.map(x=>x[0]))]);
-    box.innerHTML=`<p>${d.liste?`${d.liste.length} fichier(s) sur le serveur.`:'Liste des fichiers refusée : '+esc(d.erreurListe)}</p><div class="scroll"><table class="stack"><thead><tr><th>Utilisé par</th><th>Identifiant</th><th>Sur le serveur</th><th>Lien</th></tr></thead><tbody>${U.map(([id,l])=>`<tr><td>${esc(l)}</td><td style="font-size:12px">${esc(id)}</td><td>${d.liste?(d.liste.includes(id)?'<span class="tag c-vert">Oui</span>':'<span class="tag c-rouge">Absent</span>'):'?'}</td><td>${d.liens[id]==='ok'?'<span class="tag c-vert">OK</span>':esc(d.liens[id]||'')}</td></tr>`).join('')}</tbody></table></div>${d.liste&&d.liste.length?`<p class="muted" style="font-size:13px">Sur le serveur : ${esc(d.liste.join(', '))}</p>`:''}`}
+    box.innerHTML=`<p>${d.liste?`${d.liste.length} fichier(s) sur le serveur.`:'Liste des fichiers refusée : '+esc(d.erreurListe)}</p><div class="scroll"><table class="stack"><thead><tr><th>Utilisé par</th><th>Identifiant</th><th>Sur le serveur</th><th>Lien</th></tr></thead><tbody>${U.map(([id,l])=>`<tr><td>${esc(l)}</td><td style="font-size:12px">${esc(id)}</td><td>${d.liste?(d.liste.includes(id)?'<span class="tag c-vert">Oui</span>':`<span class="tag c-rouge">Absent</span><label style="display:block;margin-top:6px"><span style="font-size:13px">Choisir le fichier à rattacher</span><input type="file" data-cm-put="${esc(id)}" accept="application/pdf,image/*"></label><span class="cm-put-msg muted" style="font-size:13px"></span>`):'?'}</td><td>${d.liens[id]==='ok'?'<span class="tag c-vert">OK</span>':esc(d.liens[id]||'')}</td></tr>`).join('')}</tbody></table></div>${d.liste&&d.liste.length?`<p class="muted" style="font-size:13px">Sur le serveur : ${esc(d.liste.join(', '))}</p>`:''}`}
   catch(e){box.innerHTML='<p>Vérification impossible : '+esc(e?.message||'erreur')+'</p>'}
 }
 document.addEventListener('submit',async e=>{
@@ -1039,6 +1044,52 @@ document.addEventListener('click',async e=>{
   else if(a==='cpte')formCpte(id);
   else if(a==='actif'){const c=S.comptes.find(x=>x.uid===id);if(!c)return;try{await CM.auth.majCompte(id,c.agent_id,!c.actif,c.admin);await log('Modification','Compte',(c.actif?'Suspension de ':'Réactivation de ')+c.login);await chargeComptes();toast(c.actif?'Compte suspendu':'Compte réactivé')}catch(er){toast(errCompte(er))}}
   else if(a==='supp'){const c=S.comptes.find(x=>x.uid===id);if(!c)return;ask(`Supprimer définitivement le compte ${c.login} ? La fiche de l'agent et ses saisies sont conservées.`,async()=>{try{await CM.auth.supprimer(id);await log('Suppression','Compte',c.login);await chargeComptes();toast('Compte supprimé')}catch(er){toast(errCompte(er))}})}
+});
+/* ---------- aperçu des PDF et images dans la plateforme ---------- */
+let pdfjsP=null;
+function chargePdfjs(){if(!pdfjsP)pdfjsP=import(new URL('js/pdfjs/pdf.min.mjs',location.href).href).then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('js/pdfjs/pdf.worker.min.mjs',location.href).href;return m});return pdfjsP}
+function fermeApercu(){const v=document.getElementById('cm-apercu');if(v){if(v._url)URL.revokeObjectURL(v._url);v._doc?.destroy?.();v.remove()}document.body.style.overflow=''}
+async function apercu(href,titre){
+  fermeApercu();
+  const v=document.createElement('div');v.id='cm-apercu';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');
+  v.innerHTML=`<div class="apbar"><strong class="aptitre"></strong><span class="appages muted"></span><a class="btn sm" id="cm-ap-dl" href="#" download>Télécharger</a><button class="sm" type="button" id="cm-ap-x">Fermer</button></div><div class="apcorps"><p class="muted" style="color:#fff">Chargement du document…</p></div>`;
+  v.querySelector('.aptitre').textContent=titre||'Document';
+  document.body.appendChild(v);document.body.style.overflow='hidden';
+  const corps=v.querySelector('.apcorps');
+  try{
+    const r=await fetch(href);if(!r.ok)throw new Error('Fichier introuvable sur le serveur ('+r.status+')');
+    const buf=await r.arrayBuffer();const t=new Uint8Array(buf.slice(0,5));
+    const estPdf=String.fromCharCode(...t).startsWith('%PDF');
+    const blob=new Blob([buf],{type:estPdf?'application/pdf':(r.headers.get('content-type')||'application/octet-stream')});
+    v._url=URL.createObjectURL(blob);const dl=v.querySelector('#cm-ap-dl');dl.href=v._url;dl.download=(titre||'document').replace(/[\\/:*?"<>|]+/g,' ').slice(0,80)+(estPdf?'.pdf':'');
+    if(!estPdf){if(/^image\//.test(blob.type)){corps.innerHTML='';const im=new Image();im.src=v._url;im.alt=titre||'';im.className='apimg';corps.appendChild(im)}else corps.innerHTML='<p style="color:#fff">Aperçu impossible pour ce type de fichier : utilisez « Télécharger ».</p>';return}
+    const pdfjs=await chargePdfjs();
+    const doc=await pdfjs.getDocument({data:new Uint8Array(buf)}).promise;v._doc=doc;
+    v.querySelector('.appages').textContent=doc.numPages+' page'+(doc.numPages>1?'s':'');corps.innerHTML='';
+    const larg=Math.min(corps.clientWidth-24,1000);
+    for(let i=1;i<=doc.numPages;i++){
+      if(!document.body.contains(v))return;
+      const pg=await doc.getPage(i),vp0=pg.getViewport({scale:1}),sc=larg/vp0.width,dpr=Math.min(window.devicePixelRatio||1,2),vp=pg.getViewport({scale:sc*dpr});
+      const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp0.width*sc)+'px';c.className='appage';c.setAttribute('aria-label','Page '+i);
+      corps.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    }
+  }catch(e){corps.innerHTML=`<p style="color:#fff">Aperçu impossible : ${esc(e?.message||'erreur')}.</p><p><a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a></p>`}
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#cm-ap-x')){fermeApercu();return}
+  const a=e.target.closest('a[href]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||a.closest('#cm-apercu'))return;
+  if(!/\/storage\/v1\/object\/sign\//.test(a.getAttribute('href')||''))return;
+  e.preventDefault();e.stopPropagation();
+  const carte=a.closest('.texte,section,.card');const h=carte?.querySelector('h3,h1,h2');
+  apercu(a.href,(h?.textContent||a.textContent||'Document').trim());
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('cm-apercu'))fermeApercu()});
+/* Remplacement d'un fichier absent depuis « Vérifier les fichiers » */
+document.addEventListener('change',async e=>{
+  const i=e.target.closest('input[data-cm-put]');if(!i||!i.files?.[0])return;
+  const st=i.parentElement.querySelector('.cm-put-msg');st.textContent='Envoi…';i.disabled=true;
+  try{await CM.assets.uploadAs(i.dataset.cmPut,i.files[0]);st.textContent='Rattaché';toast('Fichier rattaché');setTimeout(diagFichiers,800)}
+  catch(er){st.textContent='Refusé : '+(er?.message||'erreur');i.disabled=false}
 });
 
 /* ---------- tableau de bord ---------- */
