@@ -1,0 +1,176 @@
+/* COORDINATION MUNICIPALE : accès à la base Supabase.
+   Offre à l'application la même interface que la base précédente :
+   db.collection(c).add / onSnapshot / orderBy / limit / get, db.doc(c/id).set / update / delete / onSnapshot.
+   La rubrique « rh » (dossier administratif) est rangée à part pour que seuls les habilités la lisent. */
+(function () {
+  const SB_URL = 'https://fhumtblpaqfcmvolfqmo.supabase.co';
+  const SB_KEY = 'sb_publishable_3WSJxy7oMCvwdCmE2FB_Zw_YkDEbwRG';
+  const DOMAINE = '@agents.coordination-municipale.local';
+  const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'cm-session' } });
+
+  const cache = new Map();        // col -> Map(id -> data)
+  const ecoute = new Map();       // col -> Set(fn)
+  const charge = new Set();       // collections déjà chargées
+  let canal = null;
+  const split = p => { const s = String(p).split('/'); return { col: s.slice(0, -1).join('/'), id: s[s.length - 1] } };
+  const coll = c => { if (!cache.has(c)) cache.set(c, new Map()); return cache.get(c) };
+  const nouvelId = () => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(20)); for (const x of r) s += a[x % 62]; return s };
+  const erreur = e => { const x = new Error(e?.message || 'Erreur'); const m = String(e?.message || '') + ' ' + String(e?.code || ''); x.code = /row-level security|42501|Non autoris|permission/i.test(m) ? 'invalid_argument' : /quota|exceeded|too large|413/i.test(m) ? 'quota_exceeded' : 'unknown'; x.message = e?.message || ''; return x };
+
+  // Fusion utilisateurs + rh
+  const vue = (col, id, data) => {
+    if (col === 'utilisateurs') { const rh = cache.get('rh')?.get(id); return rh ? { ...data, rh } : { ...data } }
+    return data;
+  };
+  const instantane = col => {
+    const m = coll(col);
+    return { docs: [...m].map(([id, d]) => ({ id, data: () => vue(col, id, d), exists: true })), metadata: { fromCache: !charge.has(col) }, size: m.size, empty: !m.size };
+  };
+  let attente = new Set(), minuterie = 0;
+  const signale = col => {
+    attente.add(col); if (col === 'rh') attente.add('utilisateurs');
+    clearTimeout(minuterie);
+    minuterie = setTimeout(() => { const L = attente; attente = new Set(); for (const c of L) for (const f of ecoute.get(c) || []) try { f() } catch (e) { console.error(e) } }, 40);
+  };
+
+  async function chargeCol(col) {
+    const m = new Map(); let de = 0;
+    for (;;) {
+      const { data, error } = await sb.from('docs').select('id,data').eq('col', col).range(de, de + 999);
+      if (error) throw erreur(error);
+      for (const r of data) m.set(r.id, r.data);
+      if (data.length < 1000) break; de += 1000;
+    }
+    cache.set(col, m); charge.add(col); signale(col);
+  }
+  function demarreDirect() {
+    if (canal) return;
+    canal = sb.channel('docs-direct').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, p => {
+      const r = p.new && p.new.col ? p.new : p.old; if (!r?.col) return;
+      if (p.eventType === 'DELETE') coll(r.col).delete(r.id); else coll(r.col).set(r.id, p.new.data);
+      signale(r.col);
+    }).subscribe(st => { if (st === 'SUBSCRIBED') for (const c of charge) chargeCol(c).catch(() => {}) });
+  }
+  // Recharge tout au retour en ligne ou quand l'application revient au premier plan.
+  const rafraichit = () => { for (const c of [...charge]) chargeCol(c).catch(() => {}) };
+  addEventListener('online', rafraichit);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (rafraichit.t || 0) > 60000) { rafraichit.t = Date.now(); rafraichit() } });
+
+  function abonne(col, fn, err) {
+    if (!ecoute.has(col)) ecoute.set(col, new Set());
+    ecoute.get(col).add(fn);
+    if (!charge.has(col) && !chargeCol.en?.[col]) { (chargeCol.en ||= {})[col] = 1; chargeCol(col).catch(e => { delete chargeCol.en[col]; err && err(e) }) }
+    else if (charge.has(col)) setTimeout(fn, 0);
+    demarreDirect();
+    return () => ecoute.get(col).delete(fn);
+  }
+
+  async function ecrit(col, id, data) {
+    if (col === 'utilisateurs' && data && 'rh' in data) {
+      const { rh, ...reste } = data; data = reste;
+      if (rh && typeof rh === 'object') await ecrit('rh', id, rh); else await supprime('rh', id);
+    }
+    const { error } = await sb.from('docs').upsert({ col, id, data }, { onConflict: 'col,id' });
+    if (error) throw erreur(error);
+    coll(col).set(id, data); signale(col);
+  }
+  async function fusionne(col, id, patch) {
+    if (col === 'utilisateurs' && patch && 'rh' in patch) {
+      const { rh, ...reste } = patch; patch = reste;
+      if (rh && typeof rh === 'object') await ecrit('rh', id, rh); else await supprime('rh', id);
+      if (!Object.keys(patch).length) return;
+    }
+    const { data, error } = await sb.rpc('cm_fusion', { p_col: col, p_id: id, p_patch: patch });
+    if (error) throw erreur(error);
+    if (data == null) throw erreur({ message: 'Fiche introuvable ou non autorisée', code: '42501' });
+    coll(col).set(id, data); signale(col);
+  }
+  async function supprime(col, id) {
+    const { error } = await sb.from('docs').delete().eq('col', col).eq('id', id);
+    if (error) throw erreur(error);
+    coll(col).delete(id); signale(col);
+    if (col === 'utilisateurs' && cache.get('rh')?.has(id)) await supprime('rh', id).catch(() => {});
+  }
+
+  function requete(col, tri, lim) {
+    const lignes = () => {
+      let L = instantane(col).docs;
+      if (tri) L = L.slice().sort((a, b) => { const x = a.data()[tri.f], y = b.data()[tri.f]; const c = x < y ? -1 : x > y ? 1 : 0; return tri.d === 'desc' ? -c : c });
+      if (lim) L = L.slice(0, lim);
+      return { docs: L, metadata: { fromCache: !charge.has(col) }, size: L.length, empty: !L.length };
+    };
+    return {
+      orderBy: (f, d) => requete(col, { f, d }, lim),
+      limit: n => requete(col, tri, n),
+      onSnapshot: (fn, err) => { const extra = col === 'utilisateurs' ? abonne('rh', () => {}, () => {}) : null; const off = abonne(col, () => fn(lignes()), err); return () => { off(); extra && extra() } },
+      get: async () => { await chargeCol(col); return lignes() },
+      add: async data => { const id = nouvelId(); await ecrit(col, id, data); return { id } },
+      doc: id => document_(col + '/' + id)
+    };
+  }
+  function document_(path) {
+    const { col, id } = split(path);
+    const snap = () => { const d = coll(col).get(id); return { id, exists: d !== undefined, data: () => d === undefined ? undefined : vue(col, id, d) } };
+    return {
+      id,
+      set: data => ecrit(col, id, data),
+      update: patch => fusionne(col, id, patch),
+      delete: () => supprime(col, id),
+      get: async () => { await chargeCol(col); return snap() },
+      onSnapshot: (fn, err) => abonne(col, () => fn(snap()), err)
+    };
+  }
+  const db = { collection: c => requete(c), doc: p => document_(p) };
+
+  // Fichiers : espace privé « fichiers », liens signés valables 12 heures.
+  const liens = new Map(), demandes = new Set(); let lot = 0;
+  const assets = {
+    async upload(f) {
+      const ext = (String(f.name || '').match(/\.[a-z0-9]{2,5}$/i)?.[0] || '').toLowerCase();
+      const id = nouvelId() + ext;
+      const { error } = await sb.storage.from('fichiers').upload(id, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+      if (error) throw erreur(error);
+      return { id };
+    },
+    async uploadAs(id, f) {
+      const { error } = await sb.storage.from('fichiers').upload(id, f, { contentType: f.type || 'application/octet-stream', upsert: true });
+      if (error) throw erreur(error);
+      return { id };
+    },
+    url(id, onReady) {
+      const l = liens.get(id);
+      if (l && l.t > Date.now()) return l.u;
+      if (!demandes.has(id)) {
+        demandes.add(id); clearTimeout(lot);
+        lot = setTimeout(async () => {
+          const ids = [...demandes]; demandes.clear();
+          const { data } = await sb.storage.from('fichiers').createSignedUrls(ids, 43200);
+          for (const r of data || []) if (r.signedUrl) liens.set(r.path, { u: r.signedUrl, t: Date.now() + 42000000 });
+          onReady && onReady();
+        }, 30);
+      }
+      return '';
+    }
+  };
+
+  // Comptes
+  const auth = {
+    sb,
+    domaine: DOMAINE,
+    async session() { const { data } = await sb.auth.getSession(); return data.session },
+    async connexion(login, mdp) {
+      const { data, error } = await sb.auth.signInWithPassword({ email: String(login).trim().toLowerCase() + DOMAINE, password: mdp });
+      if (error) throw error; return data.session;
+    },
+    async deconnexion() { try { await sb.removeAllChannels() } catch (e) {} await sb.auth.signOut(); cache.clear(); charge.clear(); canal = null },
+    async monCompte() { const { data } = await sb.from('comptes').select('*').maybeSingle(); return data },
+    async comptes() { const { data, error } = await sb.from('comptes').select('*').order('login'); if (error) throw erreur(error); return data || [] },
+    async creer(login, mdp, agent, admin) { const { data, error } = await sb.rpc('cm_creer_compte', { p_login: login, p_mdp: mdp, p_agent: agent || null, p_admin: !!admin }); if (error) throw error; return data },
+    async motDePasse(uid, mdp) { const { error } = await sb.rpc('cm_mot_de_passe', { p_uid: uid, p_mdp: mdp }); if (error) throw error },
+    async majCompte(uid, agent, actif, admin) { const { error } = await sb.rpc('cm_compte_maj', { p_uid: uid, p_agent: agent || null, p_actif: !!actif, p_admin: !!admin }); if (error) throw error },
+    async supprimer(uid) { const { error } = await sb.rpc('cm_compte_supprimer', { p_uid: uid }); if (error) throw error },
+    surChangement(fn) { sb.auth.onAuthStateChange((ev, s) => fn(ev, s)) }
+  };
+
+  window.CM = { db, assets, auth, ecrit };
+})();
