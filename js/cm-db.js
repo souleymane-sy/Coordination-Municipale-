@@ -130,12 +130,25 @@
       const id = nouvelId() + ext;
       const { error } = await sb.storage.from('fichiers').upload(id, f, { contentType: f.type || 'application/octet-stream', upsert: false });
       if (error) throw erreur(error);
+      liens.delete(id);
       return { id };
     },
     async uploadAs(id, f) {
       const { error } = await sb.storage.from('fichiers').upload(id, f, { contentType: f.type || 'application/octet-stream', upsert: false });
       if (error && !/exist|duplicate|409/i.test(String(error.message || '') + ' ' + String(error.statusCode || ''))) throw erreur(error);
+      liens.delete(id);
       return { id };
+    },
+    async diagnostic(ids) {
+      const out = { liste: null, erreurListe: '', liens: {} };
+      const l = await sb.storage.from('fichiers').list('', { limit: 1000 });
+      if (l.error) out.erreurListe = l.error.message || String(l.error); else out.liste = (l.data || []).map(x => x.name);
+      if (ids.length) {
+        const r = await sb.storage.from('fichiers').createSignedUrls(ids, 600);
+        if (r.error) for (const id of ids) out.liens[id] = 'Erreur : ' + (r.error.message || r.error);
+        else for (const id of ids) { const x = (r.data || []).find(y => y.path === id); out.liens[id] = x?.signedUrl ? 'ok' : 'Erreur : ' + (x?.error || 'introuvable') }
+      }
+      return out;
     },
     url(id, onReady) {
       const l = liens.get(id);
@@ -145,7 +158,8 @@
         lot = setTimeout(async () => {
           const ids = [...demandes]; demandes.clear();
           const { data } = await sb.storage.from('fichiers').createSignedUrls(ids, 43200);
-          for (const r of data || []) if (r.signedUrl) liens.set(r.path, { u: r.signedUrl, t: Date.now() + 42000000 });
+          // Un fichier absent n'est redemandé qu'après 5 minutes (évite les demandes en boucle).
+          for (const id of ids) { const r = (data || []).find(x => x.path === id); liens.set(id, r?.signedUrl ? { u: r.signedUrl, t: Date.now() + 42000000 } : { u: '', t: Date.now() + 300000 }) }
           onReady && onReady();
         }, 30);
       }

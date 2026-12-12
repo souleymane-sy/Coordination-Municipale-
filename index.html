@@ -846,7 +846,9 @@ function vImport(){
    <div class="card"><label><span>Texte copié</span><textarea id="cm-imp-txt" rows="4" placeholder="Collez ici"></textarea></label>
    <label><span>Ou fichier de sauvegarde (.json)</span><input type="file" id="cm-imp-file" accept="application/json,.json"></label>
    <label><span>Fichiers joints (facultatif, plusieurs à la fois)</span><input type="file" id="cm-imp-assets" multiple accept="application/pdf,image/*"></label>
-   <p id="cm-imp-msg" class="muted"></p><button class="pri" type="button" id="cm-imp-go">Importer</button></div>`;
+   <p id="cm-imp-msg" class="muted"></p><button class="pri" type="button" id="cm-imp-go">Importer</button></div>
+   <h2 style="margin-top:40px">Vérifier les fichiers</h2><p>Contrôle la présence sur le serveur des PDF, du logo et des photos utilisés par la plateforme.</p>
+   <button type="button" id="cm-diag">Vérifier</button><div id="cm-diag-res"></div>`;
 }
 async function importer(){
   const msg=t=>{const m=$('#cm-imp-msg');if(m)m.textContent=t},b=$('#cm-imp-go');
@@ -860,12 +862,23 @@ async function importer(){
     for(const[k,v]of Object.entries(j.seeds||{}))if(/^[a-z0-9-]+$/.test(k))L.push(['modeles',k,v])}
   const tot=L.length+fichiers.length;
   for(let i=0;i<L.length;i+=6){await Promise.all(L.slice(i,i+6).map(([c,id,d])=>CM.ecrit(c,id,d).then(()=>n++,()=>err++)));msg(`Import en cours : ${n} sur ${tot}…`)}
-  for(const fi of fichiers){const id=fi.name.replace(/\.[A-Za-z0-9]+$/,'');try{await CM.assets.uploadAs(id,fi);n++}catch(e){err++}msg(`Import en cours : ${n} sur ${tot}…`)}
+  const errF=[];for(const fi of fichiers){const id=fi.name.replace(/\.[A-Za-z0-9]+$/,'');try{await CM.assets.uploadAs(id,fi);n++}catch(e){err++;errF.push(fi.name+' : '+(e?.message||'refusé'))}msg(`Import en cours : ${n} sur ${tot}…`)}
   if(S.compte?.admin&&!S.compte.agent_id){const sp=Object.entries(j?.docs?.utilisateurs||{}).find(([id,u])=>u.roleCode==='SP_COS'&&u.statut!=='suspendu');
     if(sp){try{await CM.auth.majCompte(S.meId,sp[0],true,true);S.agentId=sp[0];S.compte={...S.compte,agent_id:sp[0]};S.lies.add(sp[0])}catch(e){}}}
   await log('Création','Import',`${n} éléments importés depuis l'ancienne plateforme`);
-  msg(err?`${n} éléments importés, ${err} refusés. Relancez l'import pour réessayer.`:`Import terminé : ${n} éléments.`);b.disabled=false;
+  msg(err?`${n} éléments importés, ${err} refusés. ${errF.join(' · ')}`:`Import terminé : ${n} éléments.`);b.disabled=false;
   if(!err)setTimeout(()=>{location.hash='#espace';render()},1200);
+}
+async function diagFichiers(){
+  const box=$('#cm-diag-res');box.innerHTML='<p class="muted">Vérification…</p>';const U=[];
+  for(const t of S.textes)if(t.fichierId)U.push([t.fichierId,'Texte : '+t.intitule]);
+  if(S.params.logoId)U.push([S.params.logoId,'Logo de la Commune']);
+  for(const k of['manuel','reglement'])if(S.params[k+'Pdf'])U.push([S.params[k+'Pdf'],'PDF '+k]);
+  for(const c of S.presentation)if(c.photoId)U.push([c.photoId,'Photo : '+[c.prenom,c.nom].join(' ')]);
+  for(const u of S.users)if(u.rh?.fichePdf)U.push([u.rh.fichePdf,'Fiche de poste : '+fullName(u)]);
+  try{const d=await CM.assets.diagnostic([...new Set(U.map(x=>x[0]))]);
+    box.innerHTML=`<p>${d.liste?`${d.liste.length} fichier(s) sur le serveur.`:'Liste des fichiers refusée : '+esc(d.erreurListe)}</p><div class="scroll"><table class="stack"><thead><tr><th>Utilisé par</th><th>Identifiant</th><th>Sur le serveur</th><th>Lien</th></tr></thead><tbody>${U.map(([id,l])=>`<tr><td>${esc(l)}</td><td style="font-size:12px">${esc(id)}</td><td>${d.liste?(d.liste.includes(id)?'<span class="tag c-vert">Oui</span>':'<span class="tag c-rouge">Absent</span>'):'?'}</td><td>${d.liens[id]==='ok'?'<span class="tag c-vert">OK</span>':esc(d.liens[id]||'')}</td></tr>`).join('')}</tbody></table></div>${d.liste&&d.liste.length?`<p class="muted" style="font-size:13px">Sur le serveur : ${esc(d.liste.join(', '))}</p>`:''}`}
+  catch(e){box.innerHTML='<p>Vérification impossible : '+esc(e?.message||'erreur')+'</p>'}
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id==='cm-login'){e.preventDefault();const fd=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;$('#cm-lerr').textContent='';
@@ -880,6 +893,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='cm-install'&&S.installer){S.installer.prompt();S.installer=null;return}
   if(t.id==='cm-copie'){navigator.clipboard?.writeText(S.copie||'').then(()=>toast('Copié'),()=>toast('Copie refusée : notez les informations.'));return}
   if(t.id==='cm-imp-go'){importer();return}
+  if(t.id==='cm-diag'){diagFichiers();return}
   const b=t.closest('[data-cm]');if(!b||!isAdmin(realProfile()))return;const id=b.dataset.id,a=b.dataset.cm;
   if(a==='new')formCompte(id||'');
   else if(a==='mdp')formMdp(id);
