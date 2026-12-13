@@ -563,7 +563,7 @@ function refresh(){
   if(S.v==='personnel'&&$('#ptb')&&profile()){header();rows();return}
   if(S.v==='parametres'&&$('#pform')){header();return}
   if(S.v==='taches'&&$('#tkbody')&&!dlg.open){header();tkbody();return}
-  if(S.v==='finances'&&$('#fbody')&&profile()&&S.finances.length){header();if(!$('#fbody').contains(document.activeElement))$('#fbody').innerHTML=S.fin.tab==='recettes'?finRec(profile()):S.fin.tab==='depenses'?finDep(profile()):S.fin.tab==='comptes'?finComptes():finSynth();return}
+  if(S.v==='finances'&&$('#fbody')&&profile()&&S.finances.length){header();if(!$('#fbody').contains(document.activeElement))$('#fbody').innerHTML=S.fin.tab==='pdc'?finPdc(profile()):S.fin.tab==='recettes'?finRec(profile()):S.fin.tab==='depenses'?finDep(profile()):S.fin.tab==='comptes'?finComptes():finSynth();return}
   render();
 }
 
@@ -829,11 +829,11 @@ function vFinances(p){
   if(!canFin(p))return'';
   const adm=isAdmin(p),t=S.fin.tab;
   if(!S.finances.length)return`<section class="band"><div class="wrap"><h1>Finances</h1><p class="note">Aucune donnée financière n'est encore chargée.${adm&&S.loaded.finances?'':' Le Secrétaire permanent doit charger les comptes.'}</p>${adm&&S.loaded.finances?'<button class="pri" data-a="installfin">Charger les comptes 2022 à 2025, la situation 2026 et le budget 2027</button>':''}</div></section>`;
-  const tabs=[['synthese','Synthèse 2022 à 2027'],['recettes','Mobilisation des recettes 2027'],['depenses','Exécution des dépenses 2027'],['comptes','Comptes par exercice']];
+  const tabs=[['synthese','Synthèse 2022 à 2027'],['recettes','Mobilisation des recettes 2027'],['depenses','Exécution des dépenses 2027'],['comptes','Comptes par exercice'],['pdc','Bilan du PDC']];
   return`<section class="band"><div class="wrap">
-   <div class="row between"><div><h1>Finances de la Commune</h1><p class="muted">Comptes de gestion 2022 à 2025, situation 2026 au 18 novembre et budget primitif 2027. Accès réservé au Maire, au Secrétaire municipal, au Secrétaire permanent et au Chef de la DAGF.</p></div></div>
+   <div class="row between"><div><h1>Finances de la Commune</h1><p class="muted">Comptes de gestion 2022 à 2025, situation 2026 au 18 novembre, budget primitif 2027 et bilan du PDC (réalisations physiques et financières). Accès réservé au Maire, au Secrétaire municipal, au Secrétaire permanent et au Chef de la DAGF.</p></div></div>
    <nav class="subnav" aria-label="Finances">${tabs.map(([k,l])=>`<a href="#finances" data-a="fintab" data-id="${k}"${t===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>
-   <div id="fbody">${t==='recettes'?finRec(p):t==='depenses'?finDep(p):t==='comptes'?finComptes():finSynth()}</div>
+   <div id="fbody">${t==='pdc'?finPdc(p):t==='recettes'?finRec(p):t==='depenses'?finDep(p):t==='comptes'?finComptes():finSynth()}</div>
   </div></section>`;
 }
 function finSynth(){
@@ -1285,7 +1285,7 @@ const SVC_SUIVI=[
  {t:'État civil · Centre principal',d:/[ée]tat civil|\bDEC\b/i,regs:['etat_civil'],note:'Données à renseigner chaque vendredi et suivi des imputations.'},
  {t:'État civil · Centres secondaires',d:/[ée]tat civil|\bDEC\b/i,b:/secondaire/i,regs:['etat_civil'],note:'Renseignements hebdomadaires et suivi des tâches imputées.'},
  {t:'Cellule de passation des marchés',d:/passation|\bCPM\b/i,regs:[],note:'Suivi des tâches imputées.'},
- {t:'Suivi et Évaluation du PDC',d:/\bBDL\b|d[ée]veloppement local/i,b:/suivi.*[ée]valuation/i,regs:['pdc'],note:'Suivi des projets du PDC et des tâches imputées.'},
+ {t:'Suivi et Évaluation du PDC',d:/\bBDL\b|d[ée]veloppement local/i,b:/suivi.*[ée]valuation/i,regs:['pdc'],fin:'pdc',note:'Suivi des projets du PDC, bilan des réalisations physiques et financières et suivi des tâches imputées.'},
  {t:'Économie locale et Coopération',d:/\bBDL\b|d[ée]veloppement local/i,b:/[ée]conomie locale|coop[ée]ration/i,regs:['cooperation'],note:'Suivi de la coopération, des partenariats et des tâches imputées.'}];
 function svcDiv(c){return S.divs.find(d=>c.d.test(d.id))||S.divs.find(d=>c.d.test(d.sigle||''))||S.divs.find(d=>c.d.test(d.nom||''))}
 function svcCtx(c,p){const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;
@@ -1329,7 +1329,7 @@ function vServices(p){
      <p class="muted" style="font-size:14px;margin:0">${esc(c.note)}</p>
      <div class="svc-k">${['retard','proche','difficulte','cours','fait'].map(k=>`<span class="tag ${COUL[k][1]}">${COUL[k][0]} : <b>${cnt(k)}</b></span>`).join('')}</div>
      ${R.length?`<ul class="svc-r">${R.map(r=>{const ne=S.entrees.filter(e=>e.registreId===r.id).length;return`<li><span>${esc(r.nom)}<br><span class="muted" style="font-size:12px">${ne} ligne${ne>1?'s':''} enregistrée${ne>1?'s':''}</span></span><button class="sm" type="button" data-sv="reg" data-d="${esc(d.id)}" data-id="${esc(r.id)}">Ouvrir</button></li>`}).join('')}</ul>`:''}
-     <div class="row" style="gap:6px;margin-top:auto"><button class="sm pri" type="button" data-sv="tdb" data-id="${i}">Tableau de bord</button><button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Tâches imputées (${tk.length})</button>${c.fin&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="depenses">Dépenses par ligne</button><button class="sm" type="button" data-sv="fin" data-id="recettes">Recettes par ligne</button>`:''}</div></article>`}).join('');
+     <div class="row" style="gap:6px;margin-top:auto"><button class="sm pri" type="button" data-sv="tdb" data-id="${i}">Tableau de bord</button><button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Tâches imputées (${tk.length})</button>${c.fin===1&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="depenses">Dépenses par ligne</button><button class="sm" type="button" data-sv="fin" data-id="recettes">Recettes par ligne</button>`:''}${c.fin&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="pdc">Bilan du PDC</button>`:''}</div></article>`}).join('');
   return`<section class="band"><div class="wrap"><h1>Suivi des services</h1>
    <p class="muted">Pour chaque service : les tâches qui lui sont imputées, par couleur d'état, et ses activités suivies. Un registre créé dans « Registres » pour un service apparaît ici automatiquement.</p>
    <div class="svcs">${cartes||'<p class="note">Aucun service dans votre périmètre.</p>'}</div></div></section>`;
@@ -1435,6 +1435,72 @@ async function migrTel(){
 function fmtTel(v){const d=String(v||'').replace(/\D/g,'');const f=x=>x.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');if(d.length===9)return f(d);if(d.length===12&&d.startsWith('221'))return'+221 '+f(d.slice(3));return String(v||'').trim()}
 function valHtml(f,v){if(f.t==='fichier'&&v){const u=blobUrl(v);return u?`<a class="btn sm" href="${u}" target="_blank" rel="noopener">📎 Voir le fichier</a>`:'<span class="muted">📎 Fichier joint</span>'}
   if(f.t==='telephone'&&v)return`<a href="tel:${esc(String(v).replace(/\s/g,''))}">${esc(fmtTel(v))}</a>`;return esc(fmtVal(f,v))}
+/* ---------- bilan du PDC (réalisations physiques et financières) ---------- */
+const pdcAxe=s=>String(s||'').replace(/\s*[—–]\s*/g,' : ');
+function pdcBars(items){
+  const W=820,LW=300,PW=W-LW-110,RH=44,top=34,H=top+items.length*RH+6,x=v=>LW+Math.max(0,Math.min(v||0,100))/100*PW;
+  const grid=[0,25,50,75,100].map(g=>`<line x1="${x(g)}" x2="${x(g)}" y1="${top-6}" y2="${H-4}" stroke="#e7e7e7"/><text x="${x(g)}" y="${H+12}" text-anchor="middle" font-size="11" fill="#777">${g} %</text>`).join('');
+  const leg=`<rect x="${LW}" y="4" width="12" height="12" rx="3" fill="#2370cd"/><text x="${LW+18}" y="14" font-size="12" fill="#333">Réalisation physique (actions échues réalisées)</text><rect x="${LW+330}" y="4" width="12" height="12" rx="3" fill="#e08a1e"/><text x="${LW+348}" y="14" font-size="12" fill="#333">Exécution financière</text>`;
+  const rows=items.map((it,i)=>{const y=top+i*RH;
+    return`<g><title>${esc(it.l)} : physique ${ftx(it.ph)}, financier ${ftx(it.fi)}</title><rect x="0" y="${y}" width="${W}" height="${RH}" fill="transparent"/><text x="${LW-8}" y="${y+25}" text-anchor="end" font-size="13" fill="#333">${esc(short(it.l,40))}</text>
+     <rect x="${LW}" y="${y+5}" width="${Math.max(0,x(it.ph)-LW)}" height="15" rx="4" fill="#2370cd"/><text x="${x(it.ph)+6}" y="${y+17}" font-size="12" font-weight="700" fill="#333">${it.ph==null?'n.d.':ftx(it.ph)}</text>
+     <rect x="${LW}" y="${y+22}" width="${Math.max(0,x(it.fi)-LW)}" height="15" rx="4" fill="#e08a1e"/><text x="${x(it.fi)+6}" y="${y+34}" font-size="12" font-weight="700" fill="#333">${it.fi==null?'n.d.':ftx(it.fi)}</text></g>`}).join('');
+  return`<svg viewBox="0 0 ${W} ${H+16}" width="100%" role="img" aria-label="Taux de réalisation physique et d'exécution financière par programme" style="max-width:${W}px;font-family:inherit">${leg}${grid}${rows}</svg>`;
+}
+function pdcRegStats(){
+  const E=S.entrees.filter(e=>e.registreId==='pdc'),m=new Map();
+  for(const e of E){const k=String(e.v?.programme||'Sans programme');if(!m.has(k))m.set(k,{n:0,r:0,c:0,nd:0,rp:0,av:0,na:0,cout:0});const o=m.get(k),st=String(e.v?.statut||'');
+    o.n++;if(st==='Réalisé')o.r++;else if(st==='En cours')o.c++;else if(st==='Non démarré')o.nd++;else if(st)o.rp++;
+    const a=e.v?.avancement;if(a!==''&&a!=null&&!isNaN(+a)){o.av+=+a;o.na++}o.cout+=+e.v?.cout||0}
+  return{E,m};
+}
+function finPdc(p){
+  const d=fdoc('bilan-pdc'),adm=isAdmin(p),{E,m}=pdcRegStats();
+  const charge=adm?`<div class="card" style="margin:12px 0"><p style="margin-top:0"><b>${d?'Mettre à jour':'Charger'} les chiffres du bilan</b></p><p class="muted" style="font-size:14px">Choisissez le fichier « bilan-pdc.json » remis avec la mise à jour (tiré du classeur de fiches harmonisées). Il n'est pas publié sur le site.</p><input type="file" id="pdc-file" accept="application/json,.json"> <span id="pdc-msg" class="muted"></span></div>`:'';
+  let h='';
+  if(!d){h=`<p class="note">Les chiffres consolidés du bilan du PDC ne sont pas encore chargés.${adm?'':' Le Secrétaire permanent doit les charger.'}</p>${charge}`}
+  else{
+    const P=d.programmes||[],T=k=>P.reduce((a,x)=>a+(+x[k]||0),0),ech=T('echues'),re=T('real'),bu=T('budget'),ex=T('exec');
+    h+=`<p class="muted">${esc(d.libelle||'')}. Situation physique au ${fmtD(d.situation)}${d.execArrete?`, exécution financière 2026 arrêtée au ${fmtD(d.execArrete)}`:''}. Source : ${esc(d.source||'')}.</p>
+    <div class="grid">${kpiCard('Actions échues',String(ech),'Prévues jusqu\'en 2026','#2370cd','▤')}${kpiCard('Actions réalisées',String(re),'Taux de réalisation : '+ftx(tx(re,ech)),'#2e9d63','✓')}${kpiCard('En cours',String(T('cours')),T('nd')+' non démarrées'+(T('rep')?', '+T('rep')+' reportées':''),'#e08a1e','▸')}${kpiCard('Actions non échues',String(T('nonEchues')),'Prévues en 2027 et 2028','#7b1fa2','◷')}</div>
+    <div class="grid">${kpiCard('Budget prévu net',nf(bu),'FCFA, lignes rattachées au PDC','#2370cd','◆')}${kpiCard('Montant exécuté',nf(ex),'FCFA, 2022 à 2026','#2e9d63','✓')}${kpiCard('Exécution financière',ftx(tx(ex,bu)),'Exécuté sur budget prévu net','#e08a1e','%')}${kpiCard('Reste à exécuter',nf(bu-ex),'FCFA, budget prévu non exécuté','#c62828','!')}</div>
+    <h2>Réalisations physiques et financières par programme</h2>${pdcBars(P.map(x=>({l:x.lib,ph:tx(x.real,x.echues),fi:x.budget?tx(x.exec,x.budget):null})))}`;
+    const ligne=(x,b)=>{const tp=tx(x.real,x.echues),tf=x.budget?tx(x.exec,x.budget):null,w=s=>b?`<b>${s}</b>`:s;
+      return`<tr${b?' style="background:var(--bg2,#f3f1ec)"':''}><td style="min-width:220px">${x.code?`<span class="muted" style="font-size:12px;white-space:nowrap">${esc(x.code)}</span><br>`:''}${w(esc(x.lib))}</td><td class="num">${w(x.echues)}</td><td class="num">${w(x.real)}</td><td class="num">${w(x.cours)}</td><td class="num">${w(x.nd)}</td><td>${w(ftx(tp))}${bar(tp)}</td><td class="num">${w(nf(x.budget))}</td><td class="num">${w(nf(x.exec))}</td><td>${w(tf==null?'n.d.':ftx(tf))}${bar(tf)}</td><td class="num">${w(x.nonEchues)}</td></tr>`};
+    const som=(L,lib)=>({code:'',lib,...Object.fromEntries(['echues','real','cours','nd','budget','exec','nonEchues'].map(k=>[k,L.reduce((a,x)=>a+(+x[k]||0),0)]))});
+    const AX=(d.axes&&d.axes.length?d.axes:[...new Set(P.map(x=>x.axe))].map(a=>({axe:a,lib:a})));
+    h+=`<h2>Bilan type par axe et par programme</h2><div class="scroll"><table class="stack"><thead><tr><th>Programme</th><th>Actions échues</th><th>Réalisées</th><th>En cours</th><th>Non démarrées</th><th>Taux de réalisation</th><th>Budget prévu net (FCFA)</th><th>Exécuté (FCFA)</th><th>Exécution financière</th><th>Non échues (2027 et 2028)</th></tr></thead><tbody>
+     ${AX.map(a=>{const L=P.filter(x=>x.axe===a.axe);if(!L.length)return'';return`<tr><td colspan="10"><b>${esc(pdcAxe(a.lib))}</b>${a.intitule?`<br><span class="muted" style="font-size:13px">${esc(a.intitule)}</span>`:''}</td></tr>`+L.map(x=>ligne(x)).join('')+ligne(som(L,'Sous-total '+a.axe),1)}).join('')}
+     ${ligne(som(P,'Total PDC (11 programmes)'),1)}</tbody></table></div>
+     <p class="muted" style="font-size:14px">Taux de réalisation = actions réalisées sur actions prévues échues (2026 au plus tard). Budget prévu net des réinscriptions d'une année sur l'autre (double emploi neutralisé).</p>`;
+    const yrs=['2022 et 2023 (référence)','2024','2025','2026 (au '+fmtD(d.execArrete||'2026-03-31')+')'],cum=x=>(x.ann||[]).reduce((a,v)=>a+(+v||0),0);
+    h+=`<h2>Exécution financière du PDC par année</h2><div class="scroll"><table class="stack"><thead><tr><th>Programme</th>${yrs.map(y=>`<th>${y}</th>`).join('')}<th>Cumul</th><th>Part du cumul PDC</th></tr></thead><tbody>
+     ${P.map(x=>`<tr><td><b>${esc(x.code)}</b> ${esc(x.lib)}</td>${[0,1,2,3].map(i=>`<td class="num">${nf((x.ann||[])[i]||0)}</td>`).join('')}<td class="num"><b>${nf(cum(x))}</b></td><td>${ftx(tx(cum(x),ex))}${bar(tx(cum(x),ex))}</td></tr>`).join('')}
+     <tr style="background:var(--bg2,#f3f1ec)"><td><b>Total PDC</b></td>${[0,1,2,3].map(i=>`<td class="num"><b>${nf(P.reduce((a,x)=>a+(+(x.ann||[])[i]||0),0))}</b></td>`).join('')}<td class="num"><b>${nf(P.reduce((a,x)=>a+cum(x),0))}</b></td><td></td></tr></tbody></table></div>`;
+    const Rs=d.ressources||[];
+    if(Rs.length)h+=`<h2>Ressources mobilisées et part consacrée au PDC</h2><div class="scroll"><table class="stack"><thead><tr><th>Exercice</th><th>Recettes prévues</th><th>Recettes réalisées</th><th>Taux</th><th>Dépenses exécutées</th><th>Dont investissement</th><th>Dont rattachées au PDC</th><th>Part du PDC</th></tr></thead><tbody>
+     ${Rs.map(r=>`<tr><td style="min-width:170px"><b>${esc(r.ex)}</b><br><span class="muted" style="font-size:12px">${esc(r.statut.split(/\s*[—–]\s*/)[0])}${r.ex==='2026'?', exécution au 31/03/2026':''}</span></td><td class="num">${nf(r.rp)}</td><td class="num">${nf(r.rr)}</td><td>${ftx(tx(r.rr,r.rp))}${bar(tx(r.rr,r.rp))}</td><td class="num">${nf(r.dt)}</td><td class="num">${nf(r.di)}</td><td class="num">${nf(r.pdc)}</td><td>${ftx(tx(r.pdc,r.dt))}${bar(tx(r.pdc,r.dt))}</td></tr>`).join('')}
+     <tr style="background:var(--bg2,#f3f1ec)"><td><b>Cumul 2022 à 2026</b></td>${['rp','rr'].map(k=>`<td class="num"><b>${nf(Rs.reduce((a,r)=>a+r[k],0))}</b></td>`).join('')}<td>${(()=>{const X=Rs.filter(r=>r.ex!=='2026');return ftx(tx(X.reduce((a,r)=>a+r.rr,0),X.reduce((a,r)=>a+r.rp,0)))+'<br><span class="muted" style="font-size:12px">2022 à 2025</span>'})()}</td>${['dt','di','pdc'].map(k=>`<td class="num"><b>${nf(Rs.reduce((a,r)=>a+r[k],0))}</b></td>`).join('')}<td>${ftx(tx(Rs.reduce((a,r)=>a+r.pdc,0),Rs.reduce((a,r)=>a+r.dt,0)))}</td></tr></tbody></table></div>
+     <p class="muted" style="font-size:14px">Recettes réalisées selon les comptes administratifs ; 2026 : crédits au 21/09/2026 et exécution au 31/03/2026.</p>`;
+    if(adm)h+=charge;
+  }
+  if(E.length){const L=[...m.entries()],r=reg('pdc'),ordre=(reg('pdc')?.champs||[]).find(c=>c.k==='programme')?.o||[];L.sort((a,b)=>{const i=ordre.indexOf(a[0]),j=ordre.indexOf(b[0]);return(i<0?99:i)-(j<0?99:j)});
+    const t=k=>L.reduce((a,[,o])=>a+o[k],0);
+    h+=`<h2>Suivi actuel des projets (registre du PDC)</h2><p class="muted" style="font-size:14px">Comptage en direct des ${E.length} projets du registre, mis à jour par le Suivi et Évaluation du PDC.${r?` <button class="sm" data-sv="reg" data-d="${esc(r.serviceId||'cos')}" data-id="pdc">Ouvrir le registre</button>`:''}</p>
+     <div class="scroll"><table class="stack"><thead><tr><th>Programme</th><th>Projets</th><th>Réalisés</th><th>En cours</th><th>Non démarrés</th><th>Reportés ou abandonnés</th><th>Taux de réalisation</th><th>Avancement moyen</th><th>Coût renseigné (FCFA)</th></tr></thead><tbody>
+     ${L.map(([k,o])=>`<tr><td><b>${esc(k)}</b></td><td class="num">${o.n}</td><td class="num">${o.r}</td><td class="num">${o.c}</td><td class="num">${o.nd}</td><td class="num">${o.rp}</td><td>${ftx(tx(o.r,o.n))}${bar(tx(o.r,o.n))}</td><td>${o.na?ftx(o.av/o.na):''}</td><td class="num">${o.cout?nf(o.cout):''}</td></tr>`).join('')}
+     <tr style="background:var(--bg2,#f3f1ec)"><td><b>Total</b></td><td class="num"><b>${t('n')}</b></td><td class="num"><b>${t('r')}</b></td><td class="num"><b>${t('c')}</b></td><td class="num"><b>${t('nd')}</b></td><td class="num"><b>${t('rp')}</b></td><td><b>${ftx(tx(t('r'),t('n')))}</b></td><td></td><td class="num"><b>${nf(t('cout'))}</b></td></tr></tbody></table></div>
+     <p class="muted" style="font-size:14px">Le registre compte tous les projets inscrits (y compris ceux prévus en 2027 et 2028) ; le bilan ci-dessus ne retient que les actions échues.</p>`}
+  return h;
+}
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='pdc-file')return;const f=e.target.files?.[0],m=$('#pdc-msg');if(!f)return;
+  try{let j=JSON.parse(await f.text());if(j.format==='coordination-municipale-1')j=j.docs?.finances?.['bilan-pdc'];
+    if(!j||j.type!=='bilan-pdc'||!Array.isArray(j.programmes))throw new Error('format');
+    m.textContent='Enregistrement…';await S.db.doc('finances/bilan-pdc').set({...j,chargeLe:new Date().toISOString()});
+    await log('Modification','Finances','Bilan du PDC chargé');toast('Bilan du PDC chargé')}
+  catch(err){m.textContent=err.message==='format'?'Ce fichier n\'est pas le bilan du PDC.':errMsg(err)}
+});
 
 /* ---------- tableau de bord ---------- */
 const short=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
