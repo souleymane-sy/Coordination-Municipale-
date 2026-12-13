@@ -230,6 +230,7 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 .ot-n.big b{font-size:15px}
 .membres{margin-top:10px}.membres ul{list-style:none;margin:6px 0 0;padding:0}.membres li{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .ot-n ul.ot-mb{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 14px}.ot-mb b{display:inline}.ot-mb li{padding:3px 0;border-top:1px dashed color-mix(in srgb,var(--pc) 40%,transparent)}.ot-mb span{font-size:12px;color:var(--muted,#5b6b80)}
+.lienbtn{all:unset;cursor:pointer;color:#2370cd;text-decoration:underline;font-weight:600}.lienbtn:hover{color:#174e8f}
 .ot-r{font-size:12px;color:var(--muted,#5b6b80)}.ot-n small b,.ot-n.big small b{display:inline;font-size:inherit}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .pc{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--pc) 9%,var(--card));border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);border-top:5px solid var(--pc);box-shadow:0 4px 14px rgba(15,27,45,.05)}
@@ -410,7 +411,7 @@ const pastel=k=>{let h=0;for(const c of String(k||''))h=(h*31+c.charCodeAt(0))>>
 const parseMembres=t=>String(t||'').split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(a=>a.some(Boolean)).map(([fonction='',nom='',qualite=''])=>({fonction,nom,qualite}));
 const membresTxt=d=>(d?.membres||[]).map(m=>[m.fonction,m.nom,m.qualite].join(' ; ')).join('\n');
 const membresHtml=d=>(d.membres||[]).length?`<div class="membres"><b style="font-size:14px">Composition</b><ul>${d.membres.map(m=>`<li><span>${m.fonction?`<span class="muted">${esc(m.fonction)} : </span>`:''}<b>${esc(m.nom||'À désigner')}</b></span>${m.qualite?`<span class="tag">${esc(m.qualite)}</span>`:''}</li>`).join('')}</ul></div>`:'';
-const chefLigne=(d,c)=>{const n=c?esc(fullName(c)):d.titulaire?esc(d.titulaire):'';if((d.membres||[]).length)return'';if(!n&&!d.chefLibelle)return'';return`${esc(d.chefLibelle||'Responsable')} : <b>${n||'À désigner'}</b>`};
+const chefLigne=(d,c)=>{if((d.membres||[]).length||(!d.chefLibelle&&!c&&!d.titulaire))return'';const vide=c&&!c.prenom&&!c.nom,adm=isAdmin(realProfile());const n=vide?(d.titulaire?esc(d.titulaire):(adm?`<button class="lienbtn" type="button" data-a="edituser" data-id="${esc(c.id)}" title="Renseigner le nom">Titulaire à renseigner ✎</button>`:'')):c?esc(fullName(c)):d.titulaire?esc(d.titulaire):(adm?`<button class="lienbtn" type="button" data-a="editdiv" data-id="${esc(d.id)}" title="Indiquer le titulaire">À désigner ✎</button>`:'');if((d.membres||[]).length)return'';if(!n&&!d.chefLibelle)return'';return`${esc(d.chefLibelle||'Responsable')} : <b>${n||'À désigner'}</b>`};
 const respBur=(b,cb,sub)=>cb?esc(fullName(cb)):b.responsable?esc((b.responsableLibelle||'Responsable')+' : '+b.responsable):(sub?'Responsable à désigner':'Chef à désigner');
 function arbreOrg(){
   const all=sortDivs(),col=d=>PASTELS[Math.max(0,all.indexOf(d))%PASTELS.length];
@@ -1099,8 +1100,28 @@ async function migrOrg2(){
     await log('Modification','Organigramme','Cabinet, Secrétaire permanent, BDL et Administration communale complétés');
   }catch(e){console.warn('migration organigramme',e);S.migrO=false}
 }
+async function migrOrg3(){
+  if(S.migrO3||S.params.migrOrg3||!S.params.migrOrg2||!S.paramsOk||!S.loaded.divs||!S.loaded.users||!S.loaded.presentation||!isAdmin(realProfile())||!S.divs.length)return;S.migrO3=true;
+  const now=new Date().toISOString();
+  try{
+    const L=[[d=>d.type==='Cabinet'||/cabinet/i.test(d.nom||''),'Chef de Cabinet','Pape Moussa','BADIANE','cabinet',/chef de cabinet/i,'Chef de Cabinet'],
+      [d=>/services techniques|\bDST\b/i.test((d.nom||'')+' '+(d.sigle||'')),'Chef de Division','Baye Issa','NDIAYE','dst',/chef.*(DST|services techniques)/i,'Chef de la Division des Services techniques'],
+      [d=>/[ée]tat civil|\bDEC\b/i.test((d.nom||'')+' '+(d.sigle||'')),'Chef de Division','Ousmane','DIAW','dec',/chef.*[ée]tat civil|officier principal/i,"Chef de la Division de l'État civil"]];
+    for(const[f,lib,pr,no,g,rx,poste]of L){
+      const d=S.divs.find(f);
+      if(d){const c=chefDiv(d.id);
+        if(c&&!c.prenom&&!c.nom)await S.db.doc('utilisateurs/'+c.id).update({prenom:pr,nom:no});
+        await S.db.doc('divisions/'+d.id).update({chefLibelle:lib,titulaire:pr+' '+no,majLe:now})}
+      const k=S.presentation.find(x=>rx.test(x.poste||''));
+      if(k){if(!k.prenom&&!k.nom)await S.db.doc('presentation/'+k.id).update({prenom:pr,nom:no,majLe:now})}
+      else await S.db.collection('presentation').add({poste,groupe:g,ordre:1,userId:'',civilite:'',prenom:pr,nom:no,matricule:'',domaines:'',majLe:now});
+    }
+    await S.db.doc('parametres/commune').update({migrOrg3:now});
+    await log('Modification','Organigramme','Chefs du Cabinet, de la DST et de la Division de l\'État civil');
+  }catch(e){console.warn('migration chefs',e);S.migrO3=false}
+}
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();
+  migrBdl();migrCos();migrOrg2();migrOrg3();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
