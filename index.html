@@ -1145,7 +1145,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrCtb4();migrAuto();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrAuto();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1699,7 +1699,7 @@ async function migrPj(){
   if(S.migrP||S.params.migrPj||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length||!S.params.migrTel)return;S.migrP=true;
   try{for(const r of S.registres){let ch=champs(r).map(f=>({...f})),mod=false;
       const i=ch.findIndex(f=>f.t!=='fichier'&&/pi[eè]ces? (jointe|justificative)/i.test(f.l||''));
-      if(i>=0&&!ch.some(f=>f.t==='fichier')){ch.splice(i+1,0,{k:'piece_fichier',l:'Joindre la pièce (scan, PDF ou photo)',t:'fichier',req:0,tab:0});mod=true}
+      if(i>=0&&!ch.some(f=>f.t==='fichier')){ch.splice(i+1,0,{k:'piece_fichier',l:'Pièces jointes (scan, PDF ou photo)',t:'fichier',req:0,tab:0});mod=true}
       if(r.id==='courrier'){const t=ch.find(f=>f.t==='telephone');if(t&&t.l==='Téléphone'){t.l="Contact (téléphone) de l'expéditeur ou du destinataire";mod=true}}
       if(mod)await S.db.doc('registres/'+r.id).update({champs:ch,majLe:new Date().toISOString()})}
     await S.db.doc('parametres/commune').update({migrPj:new Date().toISOString()});
@@ -1782,6 +1782,17 @@ function agentsFiltres(r){
     s0.insertAdjacentHTML('afterend',`<span class="row" style="font-weight:500;gap:6px;font-size:13px;margin-top:4px"><input type="checkbox" id="${id}" style="width:auto;min-height:0"><span>Afficher tous les agents</span></span>`);
     document.getElementById(id).addEventListener('change',remplir);remplir();
     if(sf&&el['v_'+sf.k])el['v_'+sf.k].addEventListener('change',remplir)}
+}
+async function migrPj2(){
+  if(!S.paramsOk||!S.loaded.registres||!S.loaded.entrees&&S.loaded.entrees!==undefined||!isAdmin(realProfile())||!S.registres.length)return;
+  const cible=r=>{const ch=champs(r),i=ch.findIndex(f=>f.k==='piece_fichier');return i>=1&&ch[i-1].t!=='fichier'&&/pi[eè]ces?/i.test(ch[i-1].l||'')};
+  const sig=S.registres.filter(cible).map(r=>r.id).join(',');if(!sig||S.migrP2===sig)return;S.migrP2=sig;
+  try{for(const r of S.registres){const ch=champs(r),i=ch.findIndex(f=>f.k==='piece_fichier');if(i<1)continue;const t=ch[i-1];if(t.t==='fichier'||!/pi[eè]ces?/i.test(t.l||''))continue;
+      const n=ch.filter(f=>f!==t).map(f=>f.k==='piece_fichier'?{...f,l:'Pièces jointes (scan, PDF ou photo)'}:{...f});
+      const obs=ch.find(f=>f.t==='texte_long'&&/observ/i.test(f.k+f.l));
+      for(const e of S.entrees.filter(x=>x.registreId===r.id&&String(x.v?.[t.k]||'').trim())){const v={...e.v};const ref=String(v[t.k]).trim();delete v[t.k];if(obs)v[obs.k]=(v[obs.k]?v[obs.k]+'\n':'')+'Pièces jointes : '+ref;await S.db.doc('entrees/'+e.id).update({v})}
+      await S.db.doc('registres/'+r.id).update({champs:n,majLe:new Date().toISOString()})}
+  }catch(x){console.warn('migration pièces jointes 2',x);S.migrP2=''}
 }
 
 /* ---------- tableau de bord ---------- */
