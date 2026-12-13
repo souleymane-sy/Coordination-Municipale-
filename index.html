@@ -1571,9 +1571,9 @@ function ctBody(p){
   if(q){const ex=ctNorm(q);L.sort((a,b)=>(ctNorm(b.e.v?.code)===ex)-(ctNorm(a.e.v?.code)===ex))}else L.sort((a,b)=>String(a.e.v?.code||'').localeCompare(String(b.e.v?.code||''),'fr',{numeric:true})||(parseInt(a.e.v?.numero,10)||1e9)-(parseInt(b.e.v?.numero,10)||1e9));
   const S0=k=>all.reduce((a,x)=>a+x.c[k],0),ret=all.filter(x=>x.c.et[1]==='c-rouge').length,rel=all.filter(x=>x.c.et[1]==='c-orange'&&!/justificatif|quittance/.test(x.c.et[0])).length;
   const kp=`<div class="grid">${kpiCard('Contribuables',String(all.length),t,'#2370cd','▤')}${kpiCard(cf.mens?'Taxe due à ce jour':'Taxes dues (titres)',nf(S0('attD')),cf.mens?'FCFA, mois échus de '+an:'FCFA, année '+an,'#2370cd','◆')}${kpiCard('Encaissé',nf(S0('enc')),'Taux : '+(ftx(tx(S0('enc'),S0('attD')))||'0 %'),'#2e9d63','✓')}${kpiCard('Reste à recouvrer',nf(S0('reste')),ret+' en retard, '+rel+' à relancer','#c62828','!')}</div>`;
-  const head=`<th>Code</th><th>N°</th><th>Nature</th><th>Personne</th><th>Responsable</th><th>Adresse</th><th>Contact</th><th>${cf.mens?'Taxe due (par mois)':'Taxe due'}</th>${extra.map(f=>`<th>${esc(f.l)}</th>`).join('')}${cf.mens?`<th>Mois payés en ${an}</th>`:'<th>Payé</th><th>Reste</th>'}<th>Situation</th><th>Relances</th><th></th>`;
+  const head=`<th>Code</th><th>Contact</th><th>Nature</th><th>Personne</th><th>Responsable</th><th>Adresse</th><th>${cf.mens?'Taxe due (par mois)':'Taxe due'}</th>${extra.map(f=>`<th>${esc(f.l)}</th>`).join('')}${cf.mens?`<th>Mois payés en ${an}</th>`:'<th>Payé</th><th>Reste</th>'}<th>Situation</th><th>Relances</th><th></th>`;
   const mois=c=>`<div class="ctm">${CT_MOIS.map((m,i)=>{const n=i+1,ok=c.payes.has(n),du=n>=c.deb&&n<=c.fin;return`<span class="${ok?'ok':du?'ko':n===c.cour?'co':n<c.deb?'na':'fu'}" title="${m} : ${ok?'payé':du?'impayé':n===c.cour?'à payer avant le '+c.cf.jour:n<c.deb?'non assujetti':'à venir'}">${m.slice(0,1)}</span>`}).join('')}</div>`;
-  const rows=L.map(({e,c})=>{const v=e.v||{};return`<tr><td style="white-space:nowrap"><a href="#contribuables" data-ct="voir" data-id="${esc(e.id)}"><b>${esc(v.code||'')}</b></a></td><td>${esc(v.numero||'')}</td><td><b>${esc(v.nature||'')}</b></td><td>${esc(v.personne||'')}${v.ninea?`<br><span class="muted" style="font-size:12px">NINEA ${esc(v.ninea)}</span>`:''}</td><td>${esc(v.responsable||'')}</td><td>${esc(v.adresse||'')}</td><td style="white-space:nowrap">${v.telephone?`<a href="tel:${esc(String(v.telephone).replace(/\s/g,''))}">${esc(v.telephone)}</a>`:''}</td><td class="num">${nf(c.m)}</td>${extra.map(f=>`<td>${valHtml(f,v[f.k])}</td>`).join('')}
+  const rows=L.map(({e,c})=>{const v=e.v||{};return`<tr><td style="white-space:nowrap"><a href="#contribuables" data-ct="voir" data-id="${esc(e.id)}"><b>${esc(v.code||'')}</b></a></td><td style="white-space:nowrap">${v.telephone?`<a href="tel:${esc(String(v.telephone).replace(/\s/g,''))}">${esc(v.telephone)}</a>`:''}</td><td><b>${esc(v.nature||'')}</b></td><td>${esc(v.personne||'')}${v.ninea?`<br><span class="muted" style="font-size:12px">NINEA ${esc(v.ninea)}</span>`:''}</td><td>${esc(v.responsable||'')}</td><td>${esc(v.adresse||'')}</td><td class="num">${nf(c.m)}</td>${extra.map(f=>`<td>${valHtml(f,v[f.k])}</td>`).join('')}
     ${cf.mens?`<td>${mois(c)}<span class="muted" style="font-size:12px">${nf(c.enc)} encaissés${c.reste?', reste '+nf(c.reste):''}</span></td>`:`<td class="num">${nf(c.enc)}${c.der?`<br><span class="muted" style="font-size:12px">le ${fmtD(c.der)}</span>`:''}</td><td class="num"><b>${nf(c.reste)}</b></td>`}
     <td><span class="tag ${c.et[1]}">${esc(c.et[0])}</span></td><td class="num">${c.R.length}${c.derR?`<br><span class="muted" style="font-size:12px">${fmtD(c.derR)}</span>`:''}</td>
     <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="sm pri" type="button" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button class="sm" type="button" data-ct="rel" data-id="${esc(e.id)}">Relancer</button><button class="sm" type="button" data-ct="voir" data-id="${esc(e.id)}">Fiche</button></div></td></tr>`}).join('');
@@ -1626,8 +1626,8 @@ function ctRelancer(id){
 }
 function ctVoir(id){
   const e=S.entrees.find(x=>x.id===id),r=ctReg();if(!e||!r)return;const v=e.v||{},an=ctAn(),c=ctCalc(e,an);onSave=null;
-  df.innerHTML=`<h2>${v.code?`<span class="tag" style="font-size:16px">${esc(v.code)}</span> `:''}${esc(v.responsable||v.nature||'')}</h2><p class="muted" style="margin-top:-6px">${esc(v.taxe||'')} · n° ${esc(v.numero||'')}${v.ninea?' · NINEA '+esc(v.ninea):''}</p><p class="row"><span class="tag ${c.et[1]}">${esc(c.et[0])}</span><span class="muted">${esc(e.ref||'')}</span></p>
-   <table class="stack"><tbody>${champs(r).map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${valHtml(f,v[f.k])}</td></tr>`).join('')}<tr><th>Encaissé en ${an}</th><td>${nf(c.enc)} FCFA</td></tr><tr><th>Reste dû à ce jour</th><td><b>${nf(c.reste)} FCFA</b></td></tr></tbody></table>
+  df.innerHTML=`<h2>${v.code?`<span class="tag" style="font-size:16px">${esc(v.code)}</span> `:''}${esc(v.responsable||v.nature||'')}</h2><p class="muted" style="margin-top:-6px">${esc(v.taxe||'')}${v.ninea?' · NINEA '+esc(v.ninea):''}</p><p class="row"><span class="tag ${c.et[1]}">${esc(c.et[0])}</span><span class="muted">${esc(e.ref||'')}</span></p>
+   <table class="stack"><tbody>${champs(r).filter(f=>f.k!=='numero').map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${valHtml(f,v[f.k])}</td></tr>`).join('')}<tr><th>Encaissé en ${an}</th><td>${nf(c.enc)} FCFA</td></tr><tr><th>Reste dû à ce jour</th><td><b>${nf(c.reste)} FCFA</b></td></tr></tbody></table>
    <h3 style="margin-top:18px">Paiements</h3>${(e.pay||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Montant</th><th>Mois</th><th>Mode</th><th>Quittance</th><th>Saisi par</th></tr></thead><tbody>${(e.pay||[]).slice().sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<tr><td>${fmtD(x.d)}</td><td class="num">${nf(x.montant)}</td><td>${(x.mois||[]).map(n=>CT_MOIS[n-1]).join(', ')||'Année '+x.annee}</td><td>${esc(x.mode||'')}${x.cheque?'<br><span class="muted" style="font-size:12px">chèque n° '+esc(x.cheque)+'</span>':''}${x.depot?'<br><span class="muted" style="font-size:12px">dépôt n° '+esc(x.depot)+'</span>':''}</td><td>${x.quittance?'n° '+esc(x.quittance):x.ref&&!x.depot?esc((x.justif||'')+' n° '+x.ref):'<span class="tag c-orange">À renseigner</span>'}${x.piece?` <a href="${blobUrl(x.piece)}" target="_blank" rel="noopener">📎 Voir</a>`:''}</td><td>${esc(x.par||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement enregistré.</p>'}
    <h3 style="margin-top:18px">Relances</h3>${(e.rel||[]).length?`<ul style="padding-inline-start:18px">${(e.rel||[]).slice().reverse().map(x=>`<li>${fmtD(x.d)} · ${esc(x.moyen)} · ${esc(x.par||'')}${x.obs?' : '+esc(x.obs):''}${x.prochaine?` · prochaine relance le ${fmtD(x.prochaine)}`:''}</li>`).join('')}</ul>`:'<p class="muted">Aucune relance.</p>'}
    <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-ct="edit" data-id="${esc(e.id)}">Modifier le contribuable</button><button type="button" class="pri" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button type="button" data-a="close">Fermer</button></div>`;
@@ -1646,7 +1646,7 @@ function ctImport(){
       const adm=isAdmin(realProfile()),v={taxe:f.taxe,numero:adm&&c[0]?c[0]:'',nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',ninea:c[7]||'',observations:c[8]||''};v.code=ctCodeSuiv(f.taxe,pris);if(!v.numero)v.numero=String(ctSeq(f.taxe,pris));pris.push(v.code);
       await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(++max).padStart(4,'0'),serviceId:svc,bureauId:p?.bureauId||'',v,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Import'}]});n++}
     await log('Création','Contribuables',`${n} contribuables ${f.taxe} importés`);toast(`${n} contribuables importés`);return true;
-  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N°, Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations. Chaque contribuable reçoit automatiquement son code. Dans Excel, sélectionnez les lignes, copiez, puis collez ici.</p>`);
+  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N° (ignoré, le code est attribué automatiquement), Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations. Chaque contribuable reçoit automatiquement son code. Dans Excel, sélectionnez les lignes, copiez, puis collez ici.</p>`);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct,id=b.dataset.id;
@@ -1661,7 +1661,7 @@ async function migrCtb(){
   try{if(!reg('contribuables')){const rc=reg('recouvrements'),svc=(rc?.services||[])[0]||S.divs.find(d=>/\bDAGF\b|administration g[ée]n[ée]rale/i.test((d.sigle||'')+' '+(d.nom||'')+' '+d.id))?.id||'dagf';
     await S.db.doc('registres/contribuables').set({nom:'Contribuables recensés (OVP, ODP, PUB)',prefixe:'CTB',ordre:28,portee:'services',services:[svc],saisiePar:rc?.saisiePar||[],actif:true,
       description:'Liste des contribuables par taxe. Les paiements, relances et retards se suivent dans la rubrique Contribuables du menu SUIVI.',
-      champs:[{k:'code',l:'Code contribuable (attribué automatiquement)',t:'texte',req:0,tab:1},{k:'taxe',l:'Taxe',t:'liste',req:1,tab:1,o:CT_TAXES},{k:'numero',l:'N°',t:'texte',req:0,tab:1},{k:'nature',l:'Nature (activité, support, emplacement)',t:'texte',req:1,tab:1},{k:'personne',l:'Personne physique ou morale',t:'liste',req:0,tab:1,o:['Physique','Morale']},{k:'ninea',l:'NINEA (personnes morales)',t:'texte',req:0,tab:0,si:{k:'personne',v:'Morale'}},{k:'responsable',l:'Nom et prénom du responsable',t:'texte',req:1,tab:1},{k:'adresse',l:'Adresse',t:'texte',req:0,tab:1},{k:'telephone',l:'Contact',t:'telephone',req:0,tab:1},{k:'montant',l:CT_LIB_TD,t:'montant',req:1,tab:1},{k:'date_debut',l:'Assujetti depuis le (vide : date d\'enregistrement)',t:'date',req:0,tab:0},{k:'etat',l:'État',t:'liste',req:0,tab:0,o:['Actif','Radié']},{k:'observations',l:'Observations',t:'texte_long',req:0,tab:0}],
+      champs:[{k:'code',l:'Code contribuable',t:'texte',req:0,tab:1},{k:'taxe',l:'Taxe',t:'liste',req:1,tab:1,o:CT_TAXES},{k:'numero',l:'N°',t:'texte',req:0,tab:1},{k:'nature',l:'Nature (activité, support, emplacement)',t:'texte',req:1,tab:1},{k:'personne',l:'Personne physique ou morale',t:'liste',req:0,tab:1,o:['Physique','Morale']},{k:'ninea',l:'NINEA (personnes morales)',t:'texte',req:0,tab:0,si:{k:'personne',v:'Morale'}},{k:'responsable',l:'Nom et prénom du responsable',t:'texte',req:1,tab:1},{k:'adresse',l:'Adresse',t:'texte',req:0,tab:1},{k:'telephone',l:'Contact',t:'telephone',req:0,tab:1},{k:'montant',l:CT_LIB_TD,t:'montant',req:1,tab:1},{k:'date_debut',l:'Assujetti depuis le (vide : date d\'enregistrement)',t:'date',req:0,tab:0},{k:'etat',l:'État',t:'liste',req:0,tab:0,o:['Actif','Radié']},{k:'observations',l:'Observations',t:'texte_long',req:0,tab:0}],
       statut:'',echeance:'',seuil:3,clos:[],agent:'',majLe:new Date().toISOString()})}
     await S.db.doc('parametres/commune').update({migrCtb:new Date().toISOString()});
     await log('Création','Cahiers de bord','Registre des contribuables (OVP, ODP, PUB)');
@@ -1725,7 +1725,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='ctcode'&&e.key==='Ente
 async function migrCtb4(){
   const r=reg('contribuables');if(S.migrCt4||S.params.migrCtb4||!S.paramsOk||!isAdmin(realProfile())||!r)return;S.migrCt4=true;
   try{let ch=champs(r).map(f=>({...f}));
-    if(!ch.some(f=>f.k==='code'))ch.unshift({k:'code',l:'Code contribuable (attribué automatiquement)',t:'texte',req:0,tab:1});
+    if(!ch.some(f=>f.k==='code'))ch.unshift({k:'code',l:'Code contribuable',t:'texte',req:0,tab:1});
     if(!ch.some(f=>f.k==='ninea')){const i=ch.findIndex(f=>f.k==='personne');ch.splice(i<0?ch.length:i+1,0,{k:'ninea',l:'NINEA (personnes morales)',t:'texte',req:0,tab:0,si:{k:'personne',v:'Morale'}})}
     await S.db.doc('registres/contribuables').update({champs:ch,majLe:new Date().toISOString()});
     await S.db.doc('parametres/commune').update({migrCtb4:new Date().toISOString()});
@@ -1748,22 +1748,40 @@ function autoFix(r,e,nv){
     if(e&&!adm){nv[f.k]=e.v?.[f.k]||autoNext(r,f,nv)}else if(!e&&!adm){nv[f.k]=autoNext(r,f,nv)}else if(!nv[f.k])nv[f.k]=autoNext(r,f,nv)}
 }
 function formEntree(rid,id){
-  formEntree0(rid,id);const r=reg(rid);if(!r)return;const A=champs(r).filter(f=>f.auto);if(!A.length)return;
+  formEntree0(rid,id);const r=reg(rid);if(!r)return;agentsFiltres(r);const A=champs(r).filter(f=>f.auto);if(!A.length)return;
   const adm=isAdmin(realProfile()),el=df.elements,e=id?S.entrees.find(x=>x.id===id):null;
   const vals=()=>{const v={};for(const f of champs(r)){const i=el['v_'+f.k];if(i)v[f.k]=i.value}return v};
   const maj=()=>{if(e)return;const v=vals();for(const f of A){const i=el['v_'+f.k];if(i&&autoOk(f,v))i.value=autoNext(r,f,v)}};
   for(const f of A){const i=el['v_'+f.k];if(!i)continue;if(!adm){i.readOnly=true;i.required=false;i.style.background='var(--bg2,#f3f1ec)'}
     i.insertAdjacentHTML('afterend',`<small class="muted">Numéro automatique${adm?' (modifiable par l\'administrateur pour harmoniser)':''}</small>`)}
+  if(r.id==='contribuables'){const i=el.v_numero;if(i)i.closest('label').hidden=true}
   maj();if(df._autoH)df.removeEventListener('change',df._autoH);df._autoH=ev=>{if(!df.elements['v_'+A[0].k])return;if(!e&&ev.target.name&&ev.target.name.startsWith('v_')&&!A.some(f=>'v_'+f.k===ev.target.name))maj()};df.addEventListener('change',df._autoH);
 };
 async function migrAuto(){
   if(!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length)return;
   const plan={courrier:{numero:'type',num_imputation:''},urbanisme:{numero:''},dst_place:{numero:''},audiences:{numero:''},correspondances_maire:{numero:''},contribuables:{code:'taxe',numero:'taxe'}};
+  {const rc=reg('contribuables'),cf=champs(rc).find(f=>f.k==='code');if(cf&&/\(attribu/.test(cf.l||'')&&!S.migrLib){S.migrLib=true;S.db.doc('registres/contribuables').update({champs:champs(rc).map(f=>f.k==='code'?{...f,l:'Code contribuable'}:{...f})}).catch(()=>{S.migrLib=false})}}
   const sig=Object.keys(plan).filter(id=>reg(id)&&champs(reg(id)).some(f=>f.k in plan[id]&&!f.auto)).join(',');if(!sig||S.migrA===sig)return;S.migrA=sig;
   try{for(const[id,ks]of Object.entries(plan)){const r=reg(id);if(!r)continue;let mod=false;const ch=champs(r).map(f=>{if(f.k in ks&&!f.auto){mod=true;return{...f,auto:1,autoPar:ks[f.k],req:0}}return{...f}});
       if(mod)await S.db.doc('registres/'+id).update({champs:ch,majLe:new Date().toISOString()})}
     let n=0;
   }catch(x){console.warn('migration numéros',x);S.migrA=false}
+}
+
+/* ---------- listes d'agents limitées au service concerné ---------- */
+function agentsFiltres(r){
+  const el=df.elements,AG=champs(r).filter(f=>f.t==='agent');if(!AG.length)return;
+  const sf=champs(r).find(f=>f.t==='service'),sp=r.saisiePar||[],actifs=S.users.filter(u=>u.statut!=='suspendu');
+  const lab=u=>fullName(u)+(u.fonction?' · '+u.fonction:'');
+  const liste=tous=>{if(tous)return actifs;const sv=sf&&el['v_'+sf.k]?.value;
+    const L=actifs.filter(u=>sv?u.divisionId===sv:((r.services||[]).includes(u.divisionId)||sp.includes(u.bureauId)||sp.includes(u.divisionId)||sp.includes(u.id)||(S.cb?.svc&&u.divisionId===S.cb.svc)));
+    return L.length?L:actifs};
+  for(const f of AG){const s0=el['v_'+f.k];if(!s0)continue;const id='ag_'+f.k;
+    const remplir=()=>{const v=s0.value,tous=!!document.getElementById(id)?.checked;let L=liste(tous);if(v&&!L.some(u=>u.id===v)){const u=S.users.find(x=>x.id===v);if(u)L=[u,...L]}
+      L=L.slice().sort((a,b)=>fullName(a).localeCompare(fullName(b),'fr'));s0.innerHTML=sel(L.map(u=>[u.id,lab(u)]),v,f.req?null:'');if(f.req&&!v)s0.insertAdjacentHTML('afterbegin','<option value="" selected></option>')};
+    s0.insertAdjacentHTML('afterend',`<span class="row" style="font-weight:500;gap:6px;font-size:13px;margin-top:4px"><input type="checkbox" id="${id}" style="width:auto;min-height:0"><span>Afficher tous les agents</span></span>`);
+    document.getElementById(id).addEventListener('change',remplir);remplir();
+    if(sf&&el['v_'+sf.k])el['v_'+sf.k].addEventListener('change',remplir)}
 }
 
 /* ---------- tableau de bord ---------- */
