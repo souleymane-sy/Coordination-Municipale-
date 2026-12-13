@@ -9,8 +9,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Coordination">
-<title>COORDINATION MUNICIPALE (Commune de Thiaroye sur Mer)</title>
+<meta name="apple-mobile-web-app-title" content="Coordination &amp; Gestion">
+<title>COORDINATION &amp; GESTION MUNICIPALE (Commune de Thiaroye sur Mer)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -263,7 +263,7 @@ td .row .sm{white-space:nowrap}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#accueil"><span id="logo"></span><span>COORDINATION MUNICIPALE<small>Commune de Thiaroye sur Mer</small></span></a>
+  <a class="brand" href="#accueil"><span id="logo"></span><span>COORDINATION &amp; GESTION MUNICIPALE<small>Commune de Thiaroye sur Mer</small></span></a>
   <button type="button" id="menu-btn" class="ghost sm" aria-expanded="false">Menu</button>
   <nav id="nav"></nav>
   <div class="sidecal" id="sidecal"></div>
@@ -273,7 +273,7 @@ td .row .sm{white-space:nowrap}
 <div id="visionbar" class="visionbar"><div class="vt" id="visiontxt">BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF</div></div>
 <div id="banner"></div>
 <main id="main"><div class="wrap band"><p>Chargement de la plateforme…</p></div></main>
-<footer><div class="wrap row between"><span>COORDINATION MUNICIPALE, Commune de Thiaroye sur Mer · Système intégré de coordination, de gestion administrative et de pilotage municipal</span><span>Phase 2 · En construction</span></div></footer>
+<footer><div class="wrap row between"><span>COORDINATION &amp; GESTION MUNICIPALE, Commune de Thiaroye sur Mer · Système intégré de coordination, de gestion administrative et de pilotage municipal</span><span>Phase 2 · En construction</span></div></footer>
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 <div id="toast"></div>
 <script src="js/purify.min.js"></script>
@@ -301,10 +301,12 @@ const PERMS=[
  ['Modifier le manuel, le règlement intérieur et le cadre juridique',1,['','','o','','','']],
  ['Paramétrer la plateforme',1,['','','o','','','']],
  ['Journal des actions',1,['o','o','o','','','']],
+ ['Tableau de bord de son service (lecture seule)',1,['o','o','o','Son service','','']],
+ ['Consulter sa fiche de poste et sa présentation personnelle (lecture seule)',1,['o','o','o','o','o','o']],
  ['Paramétrer les registres et cahiers de bord',2,['','','o','','','']],
  ['Créer et imputer des missions',2,['o','o','o','Son service','','']],
  ['Pilotage opérationnel des missions',2,['Tout','Tout','Tout','Son service','Son bureau','Ses tâches']],
- ['Traiter les dossiers imputés',2,['','','','o','o','o']],
+ ['Traiter les dossiers imputés',2,['','','o','o','o','o']],
  ['Valider et clôturer les missions',2,['','o','o','Son service','','']],
  ['Consulter les finances : comptes, situation et budget',2,['o','o','o','Chef DAGF seulement','','']],
  ['Saisir l\'exécution du budget 2027',2,['o','o','o','Chef DAGF seulement','','']],
@@ -370,7 +372,7 @@ function vAccueil(){
   const P=S.params,p=profile();
   return`<section class="hero"><div class="wrap">
    <div>${logoHtml(112).replace('<img','<img class="logo-big"').replace('<svg','<svg class="logo-big"')}<div class="kicker">Commune de Thiaroye sur Mer · Département de Pikine · Région de Dakar</div>
-   <h1>COORDINATION MUNICIPALE</h1>
+   <h1>COORDINATION &amp; GESTION MUNICIPALE</h1>
    <p><b>Système intégré de coordination, de gestion administrative et de pilotage municipal.</b></p>
    <p>${esc(P.presentation||'Une administration connectée, organisée, traçable et orientée vers les résultats.')}</p>
    ${P.vision?`<p><b>Vision.</b> ${esc(P.vision)}</p>`:''}
@@ -936,7 +938,7 @@ async function exportTout(){
 function vLogin(){
   return`<section class="hero"><div class="wrap"><div>${logoHtml(112).replace('<img','<img class="logo-big"').replace('<svg','<svg class="logo-big"')}
    <div class="kicker">Commune de Thiaroye sur Mer · Département de Pikine · Région de Dakar</div>
-   <h1>COORDINATION MUNICIPALE</h1><p><b>Système intégré de coordination, de gestion administrative et de pilotage municipal.</b></p>
+   <h1>COORDINATION &amp; GESTION MUNICIPALE</h1><p><b>Système intégré de coordination, de gestion administrative et de pilotage municipal.</b></p>
    <form id="cm-login" class="card" style="max-width:420px;margin-top:18px;color:var(--ink)" autocomplete="on">
     <h2 style="margin-top:0">Connexion</h2>
     <label><span>Identifiant</span><input name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -953,6 +955,7 @@ function vMonCompte(p){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inst=matchMedia('(display-mode: standalone)').matches;
   return`<section class="band"><div class="wrap" style="max-width:760px"><h1>Mon compte</h1>
    <p>Identifiant : <b>${esc(S.compte?.login||'')}</b>${p&&!p.virtual?` · Fiche : <b>${esc(fullName(p))}</b>, ${esc(ROLES[p.roleCode]?.l||'')}`:''}</p>
+   ${maFiche(p)}
    <form id="cm-mdp" class="card"><h2 style="margin-top:0">Changer mon mot de passe</h2>
     <label><span>Nouveau mot de passe (8 caractères au moins)</span><input name="m1" type="password" autocomplete="new-password" minlength="8" required></label>
     <label><span>Confirmer le nouveau mot de passe</span><input name="m2" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -985,7 +988,7 @@ function montreIdentifiants(login,mdp,titre){
   df.innerHTML=`<h2>${esc(titre)}</h2><p>Remettez ces informations à l'agent. Le mot de passe ne sera plus affiché.</p>
    <div class="card"><p>Adresse : <b>${esc(location.origin+location.pathname)}</b></p><p>Identifiant : <b>${esc(login)}</b></p><p>Mot de passe : <b style="font-family:monospace;font-size:18px">${esc(mdp)}</b></p></div>
    <div class="row" style="justify-content:flex-end"><button type="button" id="cm-copie">Copier</button><button class="pri" type="button" data-a="close">Terminé</button></div>`;
-  onSave=null;S.copie=`COORDINATION MUNICIPALE\nAdresse : ${location.origin+location.pathname}\nIdentifiant : ${login}\nMot de passe : ${mdp}`;
+  onSave=null;S.copie=`COORDINATION & GESTION MUNICIPALE\nAdresse : ${location.origin+location.pathname}\nIdentifiant : ${login}\nMot de passe : ${mdp}`;
   if(!dlg.open)dlg.showModal();
 }
 function formCompte(agentId){
@@ -1035,7 +1038,7 @@ async function importer(){
   const fichiers=[...($('#cm-imp-assets').files||[])];
   let j=null;if(txt){try{j=JSON.parse(txt)}catch(e){msg('Le texte collé n\'est pas une sauvegarde valide : copiez-le de nouveau.');return}}
   if(!j&&!fichiers.length){msg('Collez la sauvegarde ou choisissez un fichier.');return}
-  if(j&&j.format!=='coordination-municipale-1'){msg('Ce texte ne vient pas de la plateforme COORDINATION MUNICIPALE.');return}
+  if(j&&j.format!=='coordination-municipale-1'){msg('Ce texte ne vient pas de la plateforme COORDINATION & GESTION MUNICIPALE.');return}
   b.disabled=true;let n=0,err=0;
   const L=[];if(j){for(const[col,m]of Object.entries(j.docs||{}))if(/^[a-z]+(\/[A-Za-z0-9_-]+\/versions)?$/.test(col))for(const[id,d]of Object.entries(m||{}))if(/^[A-Za-z0-9_.-]+$/.test(id))L.push([col,id,d]);
     for(const[k,v]of Object.entries(j.seeds||{}))if(/^[a-z0-9-]+$/.test(k))L.push(['modeles',k,v])}
@@ -1773,11 +1776,11 @@ async function migrAuto(){
 /* ---------- listes d'agents limitées au service concerné ---------- */
 function agentsFiltres(r){
   const el=df.elements,AG=champs(r).filter(f=>f.t==='agent');if(!AG.length)return;
-  const sf=champs(r).find(f=>f.t==='service'),sp=r.saisiePar||[],actifs=S.users.filter(u=>u.statut!=='suspendu');
+  const sf=champs(r).find(f=>f.t==='service'),sp=r.saisiePar||[],actifs=S.users.filter(u=>u.statut!=='suspendu'),spc=r.imputation||r.portee==='central'?actifs.filter(u=>u.roleCode==='SP_COS'):[];
   const lab=u=>fullName(u)+(u.fonction?' · '+u.fonction:'');
   const liste=tous=>{if(tous)return actifs;const sv=sf&&el['v_'+sf.k]?.value;
     const L=actifs.filter(u=>sv?u.divisionId===sv:((r.services||[]).includes(u.divisionId)||sp.includes(u.bureauId)||sp.includes(u.divisionId)||sp.includes(u.id)||(S.cb?.svc&&u.divisionId===S.cb.svc)));
-    return L.length?L:actifs};
+    for(const u of spc)if(!L.includes(u))L.push(u);return L.length?L:actifs};
   for(const f of AG){const s0=el['v_'+f.k];if(!s0)continue;const id='ag_'+f.k;
     const remplir=()=>{const v=s0.value,tous=!!document.getElementById(id)?.checked;let L=liste(tous);if(v&&!L.some(u=>u.id===v)){const u=S.users.find(x=>x.id===v);if(u)L=[u,...L]}
       L=L.slice().sort((a,b)=>fullName(a).localeCompare(fullName(b),'fr'));s0.innerHTML=sel(L.map(u=>[u.id,lab(u)]),v,f.req?null:'');if(f.req&&!v)s0.insertAdjacentHTML('afterbegin','<option value="" selected></option>')};
@@ -1802,6 +1805,15 @@ const CAT_SOUS={'Référentiel national':'Sénégal 2050 : Agenda national de tr
 const CAT_COUL=['#1f6f43','#b8860b','#2370cd','#7b1fa2','#c0392b','#00838f','#5d4037','#e08a1e','#3949ab','#6d4c41','#2e7d32','#ad1457'];
 function catBande(c){const i=Math.max(0,CATS.indexOf(c)),k=CAT_COUL[i%CAT_COUL.length],s=CAT_SOUS[c];
   return`<div class="catb" style="--k:${k}"><div><h2>${esc(c)}</h2>${s?`<p>${esc(s)}</p>`:''}</div>${c==='Constitution'||c==='Référentiel national'?DRAPEAU_SN(36):''}</div>`}
+
+/* ---------- Mon compte : fiche de poste et présentation personnelle (lecture seule) ---------- */
+function maFiche(p){
+  if(!p||p.virtual)return'';const h=p.rh||{},c=(S.presentation||[]).find(x=>x.userId===p.id),ph=p.photoId||c?.photoId,u=ph?blobUrl(ph):'';
+  const L=[['Fonction',p.fonction],['Poste type du manuel de procédures',h.poste_ref],['Division ou service',div(p.divisionId)?.nom],['Bureau',bur(p.bureauId)?.nom],['Matricule',p.matricule],['Fiche de poste : missions et tâches principales',h.fiche_poste],['Prestations assurées',h.prestations]].filter(x=>x[1]);
+  return`<h2>Ma fiche de poste et ma présentation</h2><div class="card"><div style="display:flex;gap:16px;align-items:center;margin-bottom:10px">${u?`<img src="${u}" alt="Ma photo" style="width:96px;height:96px;object-fit:cover;border-radius:12px">`:''}<div><b style="font-size:18px">${esc(fullName(p))}</b><br><span class="muted">${esc(c?.poste||p.fonction||ROLES[p.roleCode]?.l||'')}</span>${c?.domaines?`<p style="margin:6px 0 0;white-space:pre-line">${esc(c.domaines)}</p>`:''}</div></div>
+   ${L.length?`<table class="stack"><tbody>${L.map(x=>`<tr><th style="width:38%">${esc(x[0])}</th><td style="white-space:pre-line">${esc(x[1])}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Votre fiche de poste n\'est pas encore renseignée.</p>'}
+   ${h.fichePdf?`<p><a class="btn sm" href="${blobUrl(h.fichePdf)}" target="_blank" rel="noopener">Fiche de poste signée (PDF)</a></p>`:''}<p class="muted" style="font-size:13px;margin-bottom:0">Consultation seulement. Pour toute correction, adressez-vous au Secrétaire permanent.</p></div>`;
+}
 
 /* ---------- tableau de bord ---------- */
 const short=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
