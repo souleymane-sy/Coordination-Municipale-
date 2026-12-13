@@ -1510,21 +1510,21 @@ const CT_MOIS=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept
 const CT_LIB_TD='Taxe due en FCFA (selon la délibération et l\'espace utilisé ; par mois pour l\'OVP et les halls et marchés)';
 const CT_STD=['code','ninea','taxe','numero','nature','personne','responsable','adresse','telephone','montant','date_debut','etat','observations'];
 function ctRegle(t){t=String(t||'');const R=S.params?.ctRegles||{};return R[t]||CT_REG0[t]||(/urbanis|construire|mise en valeur|abattage/i.test(t)?{per:'spont'}:/\bOVP\b|mensuel/i.test(t)?{per:'mois',jour:9}:{per:'an',ech:''})}
-function ctCfg(t){const r=ctRegle(t);return{mens:r.per==='mois',spont:r.per==='spont',jour:+r.jour||0,ech:r.per==='an'?(r.ech||''):'',unefois:r.per!=='mois'&&!!r.unefois}}
+function ctCfg(t){const r=ctRegle(t);return{mens:r.per==='mois',spont:r.per==='spont',jour:+r.jour||0,ech:r.per==='an'?(r.ech||''):'',unefois:true}}
 const ctReg=()=>reg('contribuables');
 function ctPeut(p){const r=ctReg();if(!r||!p)return false;if(lvl(p)<=2)return true;const sp=r.saisiePar||[];return(r.services||[]).includes(p.divisionId)&&lvl(p)<=3||sp.includes(p.id)||sp.includes(p.bureauId)||sp.includes(p.divisionId)}
 const ctAn=()=>S.ct?.an||+todayStr().slice(0,4);
 function ctCalc(e,an){
   const v=e.v||{},cf=ctCfg(v.taxe),m=+v.montant||0,t=todayStr(),y=+t.slice(0,4),P=(e.pay||[]).filter(x=>+x.annee===an),R=(e.rel||[]).filter(x=>+x.annee===an);
-  const enc=P.reduce((a,x)=>a+(+x.montant||0),0),sansJ=P.filter(x=>!x.ref).length,der=P.map(x=>x.d).sort().pop()||'',derR=R.map(x=>x.d).sort().pop()||'';
+  const enc=P.reduce((a,x)=>a+(+x.montant||0),0),sansJ=P.filter(x=>!x.quittance&&!x.ref).length,der=P.map(x=>x.d).sort().pop()||'',derR=R.map(x=>x.d).sort().pop()||'';
   const dd=String(v.date_debut||String(e.creeLe||'').slice(0,10)),deb=dd.startsWith(String(an))?+dd.slice(5,7):(dd&&dd.slice(0,4)>String(an)?13:1);
   if(cf.mens){const payes=new Set(P.flatMap(x=>x.mois||[]).map(Number)),mc=+t.slice(5,7),jr=+t.slice(8,10),passe=cf.jour?jr>cf.jour:true,fin=an<y?12:an>y?0:(passe?mc:mc-1),cour=an===y&&!passe&&mc>=deb&&!payes.has(mc)?mc:0;
     const dus=[];for(let i=deb;i<=fin;i++)dus.push(i);const imp=dus.filter(i=>!payes.has(i)),att=m*Math.max(0,12-deb+1),attD=m*dus.length;
-    const et=!dus.length&&!cour?['Pas encore dû','c-gris']:!imp.length?(sansJ?['À jour, justificatif à fournir','c-orange']:cour?[`À jour, ${CT_MOIS[cour-1].toLowerCase()} à payer avant le ${cf.jour}`,'c-vert']:['À jour','c-vert']):imp.length===1?['À relancer (1 mois)','c-orange']:[`En retard (${imp.length} mois)`,'c-rouge'];
+    const et=!dus.length&&!cour?['Pas encore dû','c-gris']:!imp.length?(sansJ?['À jour, quittance à renseigner','c-orange']:cour?[`À jour, ${CT_MOIS[cour-1].toLowerCase()} à payer avant le ${cf.jour}`,'c-vert']:['À jour','c-vert']):imp.length===1?['À relancer (1 mois)','c-orange']:[`En retard (${imp.length} mois)`,'c-rouge'];
     return{cf,m,P,R,enc,att,attD,reste:Math.max(0,attD-enc),payes,deb,fin,cour,imp,et,der,derR,sansJ}}
   const ech=cf.ech?an+'-'+cf.ech:'',depasse=an<y||(ech&&t>ech),reste=Math.max(0,m-enc);
   if(cf.unefois&&!(m&&reste<=0)&&!(ech&&depasse)){const et=enc>0?['Paiement partiel','c-orange']:an<y?['Impayé','c-rouge']:R.length?[`Non payé, ${R.length} relance${R.length>1?'s':''}`,'c-orange']:['En attente de paiement, à suivre','c-orange'];return{cf,m,P,R,enc,att:m,attD:m,reste,ech,et,der,derR,sansJ}}
-  const et=m&&reste<=0?(sansJ?['Payé, justificatif à fournir','c-orange']:['Payé','c-vert']):enc>0?['Paiement partiel','c-orange']:cf.spont?['En attente de paiement','c-gris']:ech&&depasse?['En retard, pénalité applicable','c-rouge']:an<y?['Impayé','c-rouge']:ech?[`Non payé (échéance ${fmtD(ech)})`,'c-orange']:['À relancer','c-orange'];
+  const et=m&&reste<=0?(sansJ?['Payé, quittance à renseigner','c-orange']:['Payé','c-vert']):enc>0?['Paiement partiel','c-orange']:cf.spont?['En attente de paiement','c-gris']:ech&&depasse?['En retard, pénalité applicable','c-rouge']:an<y?['Impayé','c-rouge']:ech?[`Non payé (échéance ${fmtD(ech)})`,'c-orange']:['À relancer','c-orange'];
   return{cf,m,P,R,enc,att:m,attD:m,reste,ech,et,der,derR,sansJ}
 }
 function ctListe(){const r=ctReg();if(!r)return[];return S.entrees.filter(e=>e.registreId===r.id&&e.v?.etat!=='Radié')}
@@ -1549,13 +1549,13 @@ function vContribuables(p){
    <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap"><button class="pri" type="button" data-ct="new">+ Nouveau contribuable</button>${isAdmin(p)?'<button class="pri" type="button" data-ct="newtaxe">+ Nouvelle taxe</button>':''}<button type="button" data-ct="import">Importer une liste (copier-coller)</button>${isAdmin(p)?'<button type="button" data-ct="regles">Échéances des taxes</button>':''}${isAdmin(p)?`<button type="button" data-a="editreg" data-id="${esc(r.id)}">Adapter les colonnes</button>`:''}</div>
    <div class="card" style="margin:10px 0;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label style="flex:1;min-width:220px;margin:0"><span>Retrouver un contribuable par son code</span><input id="ctcode" placeholder="Ex. OVP 0012" autocomplete="off"></label><button type="button" class="pri" data-ct="code">Afficher la fiche</button><span id="ctcodemsg" class="muted"></span></div>
    <nav class="subnav" aria-label="Taxes">${[...taxes,'Toutes'].map(t=>`<a href="#contribuables" data-ct="tx" data-id="${esc(t)}"${S.ct.taxe===t?' aria-current="page"':''}>${esc(t)} <span class="muted">(${t==='Toutes'?ctListe().length:ctListe().filter(e=>e.v?.taxe===t).length})</span></a>`).join('')}</nav>
-   <div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)"><label><span>Année</span><select id="ctan">${sel([y-1,y,y+1].map(a=>[a,a]),an)}</select></label><label><span>Rechercher</span><input id="ctq" type="search" value="${esc(S.ct.q)}" placeholder="Nom, nature, adresse, contact, numéro"></label><label><span>Situation</span><select id="ctf">${sel([['retard','En retard ou à relancer'],['ok','À jour ou payé'],['justif','Justificatif à fournir']],S.ct.f,'Toutes')}</select></label></div>
+   <div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)"><label><span>Année</span><select id="ctan">${sel([y-1,y,y+1].map(a=>[a,a]),an)}</select></label><label><span>Rechercher</span><input id="ctq" type="search" value="${esc(S.ct.q)}" placeholder="Nom, nature, adresse, contact, numéro"></label><label><span>Situation</span><select id="ctf">${sel([['retard','En retard ou à relancer'],['ok','À jour ou payé'],['justif','Quittance à renseigner']],S.ct.f,'Toutes')}</select></label></div>
    <div id="ctbody">${ctBody(p)}</div></div></section>`;
 }
 function ctBody(p){
   const r=ctReg(),an=ctAn(),t=S.ct.taxe,q=S.ct.q.toLowerCase();
   if(t==='Toutes'){const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
-    const rows=taxes.map(tx0=>{const L=ctListe().filter(e=>e.v?.taxe===tx0).map(e=>ctCalc(e,an));return{t:tx0,n:L.length,att:L.reduce((a,c)=>a+c.att,0),attD:L.reduce((a,c)=>a+c.attD,0),enc:L.reduce((a,c)=>a+c.enc,0),ret:L.filter(c=>/c-rouge|c-orange/.test(c.et[1])&&!/justificatif/.test(c.et[0])).length}});
+    const rows=taxes.map(tx0=>{const L=ctListe().filter(e=>e.v?.taxe===tx0).map(e=>ctCalc(e,an));return{t:tx0,n:L.length,att:L.reduce((a,c)=>a+c.att,0),attD:L.reduce((a,c)=>a+c.attD,0),enc:L.reduce((a,c)=>a+c.enc,0),ret:L.filter(c=>/c-rouge|c-orange/.test(c.et[1])&&!/justificatif|quittance/.test(c.et[0])).length}});
     const T=k=>rows.reduce((a,x)=>a+x[k],0);
     return`<div class="grid">${kpiCard('Contribuables',String(T('n')),'Toutes taxes','#2370cd','▤')}${kpiCard('Encaissé '+an,nf(T('enc')),'FCFA','#2e9d63','✓')}${kpiCard('Taxe due à ce jour',nf(T('attD')),'Taux de recouvrement : '+(ftx(tx(T('enc'),T('attD')))||'0 %'),'#e08a1e','%')}${kpiCard('À relancer ou en retard',String(T('ret')),'Contribuables','#c62828','!')}</div>
      <div class="scroll"><table class="stack"><thead><tr><th>Taxe</th><th>Contribuables</th><th>Taxe due sur l'année</th><th>Taxe due à ce jour</th><th>Encaissé</th><th>Taux</th><th>Reste à recouvrer</th><th>À relancer ou en retard</th></tr></thead><tbody>
@@ -1564,9 +1564,9 @@ function ctBody(p){
   let L=ctListe().filter(e=>e.v?.taxe===t).map(e=>({e,c:ctCalc(e,an)}));
   const all=L;
   if(q){const nq=ctNorm(q);L=L.filter(({e})=>[e.ref,...Object.values(e.v||{})].join(' ').toLowerCase().includes(q)||(nq&&ctNorm(e.v?.code).includes(nq)))}
-  if(S.ct.f==='retard')L=L.filter(({c})=>/c-rouge|c-orange/.test(c.et[1])&&!/justificatif/.test(c.et[0]));else if(S.ct.f==='ok')L=L.filter(({c})=>c.et[1]==='c-vert');else if(S.ct.f==='justif')L=L.filter(({c})=>c.sansJ);
+  if(S.ct.f==='retard')L=L.filter(({c})=>/c-rouge|c-orange/.test(c.et[1])&&!/justificatif|quittance/.test(c.et[0]));else if(S.ct.f==='ok')L=L.filter(({c})=>c.et[1]==='c-vert');else if(S.ct.f==='justif')L=L.filter(({c})=>c.sansJ);
   if(q){const ex=ctNorm(q);L.sort((a,b)=>(ctNorm(b.e.v?.code)===ex)-(ctNorm(a.e.v?.code)===ex))}else L.sort((a,b)=>String(a.e.v?.code||'').localeCompare(String(b.e.v?.code||''),'fr',{numeric:true})||(parseInt(a.e.v?.numero,10)||1e9)-(parseInt(b.e.v?.numero,10)||1e9));
-  const S0=k=>all.reduce((a,x)=>a+x.c[k],0),ret=all.filter(x=>x.c.et[1]==='c-rouge').length,rel=all.filter(x=>x.c.et[1]==='c-orange'&&!/justificatif/.test(x.c.et[0])).length;
+  const S0=k=>all.reduce((a,x)=>a+x.c[k],0),ret=all.filter(x=>x.c.et[1]==='c-rouge').length,rel=all.filter(x=>x.c.et[1]==='c-orange'&&!/justificatif|quittance/.test(x.c.et[0])).length;
   const kp=`<div class="grid">${kpiCard('Contribuables',String(all.length),t,'#2370cd','▤')}${kpiCard(cf.mens?'Taxe due à ce jour':'Taxes dues (titres)',nf(S0('attD')),cf.mens?'FCFA, mois échus de '+an:'FCFA, année '+an,'#2370cd','◆')}${kpiCard('Encaissé',nf(S0('enc')),'Taux : '+(ftx(tx(S0('enc'),S0('attD')))||'0 %'),'#2e9d63','✓')}${kpiCard('Reste à recouvrer',nf(S0('reste')),ret+' en retard, '+rel+' à relancer','#c62828','!')}</div>`;
   const head=`<th>Code</th><th>N°</th><th>Nature</th><th>Personne</th><th>Responsable</th><th>Adresse</th><th>Contact</th><th>${cf.mens?'Taxe due (par mois)':'Taxe due'}</th>${extra.map(f=>`<th>${esc(f.l)}</th>`).join('')}${cf.mens?`<th>Mois payés en ${an}</th>`:'<th>Payé</th><th>Reste</th>'}<th>Situation</th><th>Relances</th><th></th>`;
   const mois=c=>`<div class="ctm">${CT_MOIS.map((m,i)=>{const n=i+1,ok=c.payes.has(n),du=n>=c.deb&&n<=c.fin;return`<span class="${ok?'ok':du?'ko':n===c.cour?'co':n<c.deb?'na':'fu'}" title="${m} : ${ok?'payé':du?'impayé':n===c.cour?'à payer avant le '+c.cf.jour:n<c.deb?'non assujetti':'à venir'}">${m.slice(0,1)}</span>`}).join('')}</div>`;
@@ -1597,21 +1597,22 @@ function ctPayer(id){
   const ligne=ctLigne(v.taxe);
   openForm(`Encaisser · ${esc(v.code||v.taxe||'')} · ${esc(v.responsable||v.nature||'')}`,[
     {k:'d',l:'Date du paiement',t:'date',req:1},{k:'montant',l:'Montant payé (FCFA)',t:'number',req:1},
-    {k:'mode',l:'Mode de paiement',t:'select',o:['Espèces','Chèque','Virement','Mobile money'].map(x=>[x,x])},
-    {k:'justif',l:'Justificatif',t:'select',o:['Quittance','Dépôt de chèque','Reçu','Ordre de virement'].map(x=>[x,x])},
-    {k:'ref',l:'Numéro de quittance ou de chèque (laisser vide si pas encore remis)',w:1},{k:'piece',l:'Copie du justificatif (photo ou PDF, facultatif)',t:'file',w:1}],
-    {d:todayStr(),montant:c.cf.mens?(premier?c.m:'')||'':(c.reste||c.m||''),mode:'Espèces',justif:'Quittance'},async f=>{
+    {k:'mode',l:'Mode de paiement',t:'select',o:['Espèces','Chèque','Dépôt direct au Trésor'].map(x=>[x,x]),req:1},
+    {k:'cheque',l:'Numéro du chèque',si:{k:'mode',v:'Chèque'}},{k:'depot',l:'Numéro de dépôt ou de quittance du Trésor',si:{k:'mode',v:'Dépôt direct au Trésor'}},
+    {k:'quittance',l:'Numéro de la quittance (vide si pas encore remise)',w:1},{k:'piece',l:'Copie de la quittance ou du justificatif (photo ou PDF, facultatif)',t:'file',w:1}],
+    {d:todayStr(),montant:c.cf.mens?(premier?c.m:'')||'':(c.reste||c.m||''),mode:'Espèces'},async f=>{
     const montant=Math.round(+f.montant||0);if(!(montant>0))return'Indiquez le montant payé.';
-    if(c.cf.unefois&&c.m&&montant!==c.reste)return`Cette taxe se paie en une seule fois : le montant doit être celui du titre, ${nf(c.reste)} FCFA.`;
-    const mois=c.cf.mens?[...df.querySelectorAll('.ctmois:checked:not(:disabled)')].map(x=>+x.value):[];if(c.cf.mens&&!mois.length)return'Cochez le ou les mois payés.';
+    if(!c.cf.mens&&c.m&&montant!==c.reste)return`Cette taxe se paie en une seule fois : le montant doit être celui de la taxe due, ${nf(c.reste)} FCFA.`;
+    if(f.mode==='Chèque'&&!f.cheque)return'Indiquez le numéro du chèque.';if(f.mode==='Dépôt direct au Trésor'&&!f.depot)return'Indiquez le numéro de dépôt ou de quittance du Trésor.';
+    const mois=c.cf.mens?[...df.querySelectorAll('.ctmois:checked:not(:disabled)')].map(x=>+x.value):[];if(c.cf.mens&&!mois.length)return'Cochez le ou les mois payés.';if(c.cf.mens&&c.m&&montant!==c.m*mois.length)return`Chaque mois se paie en entier : pour ${mois.length} mois, le montant est de ${nf(c.m*mois.length)} FCFA.`;
     let piece='';const fi=df.querySelector('[name=piece]')?.files?.[0];if(fi){try{piece=(await CM.assets.upload(fi)).id}catch(x){return'Justificatif refusé par le serveur : '+(x?.message||'erreur')}}
     const now=new Date().toISOString(),qui=fullName(realProfile());
-    const pay=[...(e.pay||[]),{d:f.d,annee:an,mois,montant,mode:f.mode,justif:f.justif,ref:f.ref||'',piece,par:qui,le:now}];
+    const pay=[...(e.pay||[]),{d:f.d,annee:an,mois,montant,mode:f.mode,cheque:f.mode==='Chèque'?f.cheque||'':'',depot:f.mode==='Dépôt direct au Trésor'?f.depot||'':'',quittance:f.quittance||'',ref:f.quittance||(f.mode==='Dépôt direct au Trésor'?f.depot||'':''),piece,par:qui,le:now}];
     const h=(Array.isArray(e.hist)?e.hist:[]).slice(-29);h.push({d:now,qui,txt:`Paiement ${nf(montant)} FCFA${mois.length?' ('+mois.map(n=>CT_MOIS[n-1]).join(', ')+' '+an+')':''}`});
     await S.db.doc('entrees/'+e.id).update({pay,hist:h,majLe:now,majPar:qui});
-    if(df.querySelector('#ctrec')?.checked){try{await ctRecouv(e,f.d,montant,`${v.code||v.taxe+' n° '+(v.numero||'')} · ${v.responsable||v.nature||''}${f.ref?' · '+f.justif+' '+f.ref:''}`)}catch(x){toast('Paiement enregistré, mais l\'inscription aux recouvrements a été refusée.');return true}}
+    if(df.querySelector('#ctrec')?.checked){try{await ctRecouv(e,f.d,montant,`${v.code||v.taxe+' n° '+(v.numero||'')} · ${v.responsable||v.nature||''}${f.quittance?' · quittance '+f.quittance:''}${f.mode==='Chèque'&&f.cheque?' · chèque '+f.cheque:''}${f.mode==='Dépôt direct au Trésor'&&f.depot?' · dépôt '+f.depot:''}`)}catch(x){toast('Paiement enregistré, mais l\'inscription aux recouvrements a été refusée.');return true}}
     toast('Paiement enregistré');return true;
-  },moisH+`<label class="row" style="font-weight:500;gap:6px"><input type="checkbox" id="ctrec" style="width:auto;min-height:0"${ligne?' checked':''}> Inscrire aussi dans les recouvrements quotidiens${ligne?' (ligne '+esc(ligne)+')':' (aucune ligne du budget trouvée pour cette taxe)'}</label>`);df.dataset.ctid=id;if(c.cf.unefois&&c.m&&df.elements.montant){df.elements.montant.value=c.reste;df.elements.montant.readOnly=true;df.elements.montant.insertAdjacentHTML('afterend','<small class="muted">Paiement en une seule fois (pas de tranches) : montant du titre.</small>')}
+  },moisH+`<label class="row" style="font-weight:500;gap:6px"><input type="checkbox" id="ctrec" style="width:auto;min-height:0"${ligne?' checked':''}> Inscrire aussi dans les recouvrements quotidiens${ligne?' (ligne '+esc(ligne)+')':' (aucune ligne du budget trouvée pour cette taxe)'}</label>`);df.dataset.ctid=id;if(!c.cf.mens&&c.m&&df.elements.montant){df.elements.montant.value=c.reste;df.elements.montant.readOnly=true;df.elements.montant.insertAdjacentHTML('afterend','<small class="muted">Paiement en une seule fois : montant de la taxe due.</small>')}else if(c.cf.mens&&c.m&&df.elements.montant){df.elements.montant.readOnly=true;df.elements.montant.insertAdjacentHTML('afterend','<small class="muted">Taxe due × nombre de mois cochés.</small>')}
 }
 document.addEventListener('change',e=>{if(!e.target.classList?.contains('ctmois'))return;const id=df.dataset.ctid,x=S.entrees.find(y=>y.id===id);if(!x)return;const n=df.querySelectorAll('.ctmois:checked:not(:disabled)').length,m=+x.v?.montant||0;if(m&&df.elements.montant)df.elements.montant.value=n*m||''});
 function ctRelancer(id){
@@ -1625,7 +1626,7 @@ function ctVoir(id){
   const e=S.entrees.find(x=>x.id===id),r=ctReg();if(!e||!r)return;const v=e.v||{},an=ctAn(),c=ctCalc(e,an);onSave=null;
   df.innerHTML=`<h2>${v.code?`<span class="tag" style="font-size:16px">${esc(v.code)}</span> `:''}${esc(v.responsable||v.nature||'')}</h2><p class="muted" style="margin-top:-6px">${esc(v.taxe||'')} · n° ${esc(v.numero||'')}${v.ninea?' · NINEA '+esc(v.ninea):''}</p><p class="row"><span class="tag ${c.et[1]}">${esc(c.et[0])}</span><span class="muted">${esc(e.ref||'')}</span></p>
    <table class="stack"><tbody>${champs(r).map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${valHtml(f,v[f.k])}</td></tr>`).join('')}<tr><th>Encaissé en ${an}</th><td>${nf(c.enc)} FCFA</td></tr><tr><th>Reste dû à ce jour</th><td><b>${nf(c.reste)} FCFA</b></td></tr></tbody></table>
-   <h3 style="margin-top:18px">Paiements</h3>${(e.pay||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Montant</th><th>Mois</th><th>Mode</th><th>Justificatif</th><th>Saisi par</th></tr></thead><tbody>${(e.pay||[]).slice().sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<tr><td>${fmtD(x.d)}</td><td class="num">${nf(x.montant)}</td><td>${(x.mois||[]).map(n=>CT_MOIS[n-1]).join(', ')||'Année '+x.annee}</td><td>${esc(x.mode||'')}</td><td>${x.ref?esc(x.justif+' n° '+x.ref):'<span class="tag c-orange">À fournir</span>'}${x.piece?` <a href="${blobUrl(x.piece)}" target="_blank" rel="noopener">📎 Voir</a>`:''}</td><td>${esc(x.par||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement enregistré.</p>'}
+   <h3 style="margin-top:18px">Paiements</h3>${(e.pay||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Montant</th><th>Mois</th><th>Mode</th><th>Quittance</th><th>Saisi par</th></tr></thead><tbody>${(e.pay||[]).slice().sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<tr><td>${fmtD(x.d)}</td><td class="num">${nf(x.montant)}</td><td>${(x.mois||[]).map(n=>CT_MOIS[n-1]).join(', ')||'Année '+x.annee}</td><td>${esc(x.mode||'')}${x.cheque?'<br><span class="muted" style="font-size:12px">chèque n° '+esc(x.cheque)+'</span>':''}${x.depot?'<br><span class="muted" style="font-size:12px">dépôt n° '+esc(x.depot)+'</span>':''}</td><td>${x.quittance?'n° '+esc(x.quittance):x.ref&&!x.depot?esc((x.justif||'')+' n° '+x.ref):'<span class="tag c-orange">À renseigner</span>'}${x.piece?` <a href="${blobUrl(x.piece)}" target="_blank" rel="noopener">📎 Voir</a>`:''}</td><td>${esc(x.par||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement enregistré.</p>'}
    <h3 style="margin-top:18px">Relances</h3>${(e.rel||[]).length?`<ul style="padding-inline-start:18px">${(e.rel||[]).slice().reverse().map(x=>`<li>${fmtD(x.d)} · ${esc(x.moyen)} · ${esc(x.par||'')}${x.obs?' : '+esc(x.obs):''}${x.prochaine?` · prochaine relance le ${fmtD(x.prochaine)}`:''}</li>`).join('')}</ul>`:'<p class="muted">Aucune relance.</p>'}
    <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-ct="edit" data-id="${esc(e.id)}">Modifier le contribuable</button><button type="button" class="pri" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button type="button" data-a="close">Fermer</button></div>`;
   if(!dlg.open)dlg.showModal();
@@ -1664,16 +1665,16 @@ async function migrCtb(){
     await log('Création','Cahiers de bord','Registre des contribuables (OVP, ODP, PUB)');
   }catch(x){console.warn('migration contribuables',x);S.migrCt=false}
 }
-function ctRegleTxt(t){const c=ctCfg(t);return c.spont?`${t} : taxe spontanée, payée à la demande du contribuable, sans échéance.`:c.mens?`${t} : taxe mensuelle, chaque mois à payer${c.jour?' avant le '+c.jour+' du mois':''}.`:(c.ech?`${t} : taxe annuelle, à payer au plus tard le ${c.ech.slice(3)}/${c.ech.slice(0,2)}, sous peine de pénalité`:`${t} : taxe annuelle sans date limite, suivie avec relances jusqu'au paiement et au justificatif`)+(c.unefois?' ; le titre se paie en une seule fois, sans tranches.':'.')}
+function ctRegleTxt(t){const c=ctCfg(t);return c.spont?`${t} : taxe spontanée, payée à la demande du contribuable, sans échéance.`:c.mens?`${t} : taxe mensuelle, chaque mois à payer en entier${c.jour?' avant le '+c.jour+' du mois':''}.`:(c.ech?`${t} : taxe annuelle, à payer au plus tard le ${c.ech.slice(3)}/${c.ech.slice(0,2)}, sous peine de pénalité`:`${t} : taxe annuelle sans date limite, suivie avec relances jusqu'au paiement et au justificatif`)+' ; paiement en une seule fois.'}
 function ctRegles(){
   const r=ctReg();if(!r)return;const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES),F=[],V={};
-  taxes.forEach((t,i)=>{const g=ctRegle(t);F.push({k:'_h'+i,l:esc(t),t:'h'},{k:'per'+i,l:'Périodicité',t:'select',o:[['mois','Mensuelle'],['an','Annuelle'],['spont','Spontanée (à la demande, sans échéance)']]},{k:'jour'+i,l:'Payer avant le (jour du mois)',t:'number',si:{k:'per'+i,v:'mois'}},{k:'ech'+i,l:'Date limite annuelle (JJ/MM, vide si aucune)',si:{k:'per'+i,v:'an'}},{k:'une'+i,l:'Paiement',t:'select',o:[['1','En une seule fois (pas de tranches)'],['0','Tranches acceptées']],si:{k:'per'+i,v:'an'}});
-    V['per'+i]=g.per;V['jour'+i]=g.jour||'';V['ech'+i]=g.ech?g.ech.slice(3)+'/'+g.ech.slice(0,2):'';V['une'+i]=g.unefois?'1':'0'});
+  taxes.forEach((t,i)=>{const g=ctRegle(t);F.push({k:'_h'+i,l:esc(t),t:'h'},{k:'per'+i,l:'Périodicité',t:'select',o:[['mois','Mensuelle'],['an','Annuelle'],['spont','Spontanée (à la demande, sans échéance)']]},{k:'jour'+i,l:'Payer avant le (jour du mois)',t:'number',si:{k:'per'+i,v:'mois'}},{k:'ech'+i,l:'Date limite annuelle (JJ/MM, vide si aucune)',si:{k:'per'+i,v:'an'}});
+    V['per'+i]=g.per;V['jour'+i]=g.jour||'';V['ech'+i]=g.ech?g.ech.slice(3)+'/'+g.ech.slice(0,2):''});
   openForm('Échéances des taxes',F,V,async v=>{const o={};
     for(let i=0;i<taxes.length;i++){const per=v['per'+i]||'an',j=+v['jour'+i]||0,e=String(v['ech'+i]||'').trim();let ech='';
       if(per==='mois'&&(j<0||j>31))return`${taxes[i]} : le jour doit être compris entre 1 et 31.`;
       if(per==='an'&&e){const m=e.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})$/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return`${taxes[i]} : écrivez la date limite sous la forme JJ/MM, par exemple 31/03.`;ech=String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}
-      o[taxes[i]]=per==='mois'?{per,jour:j}:per==='an'?{per,ech,unefois:v['une'+i]==='1'?1:0}:{per}}
+      o[taxes[i]]=per==='mois'?{per,jour:j}:per==='an'?{per,ech}:{per}}
     await S.db.doc('parametres/commune').update({ctRegles:o});await log('Modification','Contribuables','Échéances des taxes');toast('Échéances enregistrées');return true},
    '<p class="muted" style="font-size:14px">Pour ajouter une taxe, utilisez le bouton « + Nouvelle taxe ».</p>');
 }
@@ -1705,12 +1706,12 @@ async function migrPj(){
 function ctNouvelleTaxe(){
   const r=ctReg();if(!r)return;
   openForm('Nouvelle taxe',[{k:'nom',l:'Nom de la taxe (tel qu\'il apparaîtra dans l\'onglet)',req:1,w:1},{k:'per',l:'Périodicité',t:'select',o:[['mois','Mensuelle'],['an','Annuelle'],['spont','Spontanée (à la demande, sans échéance)']],req:1},
-    {k:'jour',l:'Payer avant le (jour du mois)',t:'number',si:{k:'per',v:'mois'}},{k:'ech',l:'Date limite annuelle (JJ/MM, vide si aucune)',si:{k:'per',v:'an'}},{k:'une',l:'Paiement',t:'select',o:[['1','En une seule fois (pas de tranches)'],['0','Tranches acceptées']],si:{k:'per',v:'an'}}],{per:'an',une:'1'},async v=>{
+    {k:'jour',l:'Payer avant le (jour du mois)',t:'number',si:{k:'per',v:'mois'}},{k:'ech',l:'Date limite annuelle (JJ/MM, vide si aucune)',si:{k:'per',v:'an'}}],{per:'an'},async v=>{
     const nom=String(v.nom||'').replace(/\s+/g,' ').trim();if(!nom)return'Indiquez le nom de la taxe.';
     const ch=champs(r).map(f=>({...f})),tf=ch.find(f=>f.k==='taxe');if(!tf)return'Le champ Taxe du registre est introuvable.';
     if((tf.o||[]).some(x=>x.toLowerCase()===nom.toLowerCase()))return'Cette taxe existe déjà.';
     let rg;if(v.per==='mois'){const j=+v.jour||0;if(j<0||j>31)return'Le jour doit être compris entre 1 et 31.';rg={per:'mois',jour:j}}
-    else if(v.per==='an'){let ech='';const e=String(v.ech||'').trim();if(e){const m=e.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})$/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return'Écrivez la date limite sous la forme JJ/MM, par exemple 31/03.';ech=String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}rg={per:'an',ech,unefois:v.une==='1'?1:0}}
+    else if(v.per==='an'){let ech='';const e=String(v.ech||'').trim();if(e){const m=e.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})$/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return'Écrivez la date limite sous la forme JJ/MM, par exemple 31/03.';ech=String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}rg={per:'an',ech}}
     else rg={per:'spont'};
     tf.o=[...(tf.o||[]),nom];await S.db.doc('registres/'+r.id).update({champs:ch,majLe:new Date().toISOString()});
     await S.db.doc('parametres/commune').update({ctRegles:{...(S.params.ctRegles||{}),[nom]:rg}});
