@@ -682,7 +682,7 @@ function formDocStatut(k){
 }
 
 /* ---------- cahiers de bord ---------- */
-const TYPESCH=[['texte','Texte court'],['texte_long','Texte long'],['date','Date'],['heure','Heure'],['nombre','Nombre'],['montant','Montant (FCFA)'],['pourcent','Pourcentage'],['liste','Liste de choix'],['oui_non','Oui ou non'],['agent','Agent'],['service','Service']];
+const TYPESCH=[['texte','Texte court'],['texte_long','Texte long'],['date','Date'],['heure','Heure'],['nombre','Nombre'],['montant','Montant (FCFA)'],['pourcent','Pourcentage'],['liste','Liste de choix'],['oui_non','Oui ou non'],['agent','Agent'],['service','Service'],['ligne_recette','Ligne budgétaire de recette (BP)'],['ligne_depense','Ligne budgétaire de dépense (BP)']];
 const todayStr=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Dakar'});
 const addDays=(x,n)=>{const d=new Date(x+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const reg=id=>S.registres.find(r=>r.id===id);
@@ -764,8 +764,8 @@ function formEntree(rid,id){
   const users0=S.users.filter(u=>u.statut!=='suspendu'&&(u.divisionId===svc||lvl(u)<=2||!svc));
   const users=r.imputation||r.portee==='central'?S.users.filter(u=>u.statut!=='suspendu'):users0;
   const F=champs(r).map(f=>({k:'v_'+f.k,l:esc(f.l),req:!!f.req,w:f.t==='texte_long',si:f.si?.k?{k:'v_'+f.si.k,v:f.si.v}:null,
-    t:{texte_long:'area',date:'date',heure:'time',nombre:'number',montant:'number',pourcent:'number'}[f.t]||(['liste','oui_non','agent','service'].includes(f.t)?'select':'text'),
-    o:f.t==='liste'?(f.o||[]).map(x=>[x,x]):f.t==='oui_non'?[['Oui','Oui'],['Non','Non']]:f.t==='agent'?users.map(u=>[u.id,fullName(u)+(u.fonction?' · '+u.fonction:'')]):f.t==='service'?(n===3?divOpts().filter(o=>o[0]===p.divisionId):divOpts()):[],e:f.req?null:''}));
+    t:{texte_long:'area',date:'date',heure:'time',nombre:'number',montant:'number',pourcent:'number'}[f.t]||(['liste','oui_non','agent','service','ligne_recette','ligne_depense'].includes(f.t)?'select':'text'),
+    o:f.t==='ligne_recette'?ligRecOpts():f.t==='ligne_depense'?ligDepOpts():f.t==='liste'?(f.o||[]).map(x=>[x,x]):f.t==='oui_non'?[['Oui','Oui'],['Non','Non']]:f.t==='agent'?users.map(u=>[u.id,fullName(u)+(u.fonction?' · '+u.fonction:'')]):f.t==='service'?(n===3?divOpts().filter(o=>o[0]===p.divisionId):divOpts()):[],e:f.req?null:''}));
   if(r.portee!=='central'&&n<=3)F.push({k:'bureauId',l:'Bureau concerné',t:'select',o:burOpts(svc),e:'Aucun',w:1});
   openForm(`${e?'Modifier':'Nouvelle entrée'} · ${esc(r.nom)}${e?' · '+esc(e.ref):''}`,F,V,async v=>{
     const nv={};for(const f of champs(r)){let x=v['v_'+f.k]??'';if(f.si?.k&&String(v['v_'+f.si.k]??'')!==String(f.si.v))x='';if(['nombre','montant','pourcent'].includes(f.t)&&x!=='')x=+x;nv[f.k]=x}
@@ -1143,7 +1143,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1382,6 +1382,40 @@ function rythmeBloc(complet){
   const pire=Ls.filter(o=>o.cls!=='c-gris').sort((a,b)=>a.ecart-b.ecart).slice(0,complet?999:8);
   const tab=pire.length?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Compte</th><th>Ligne</th><th>Cible ${EXO}</th><th>Cumul recouvré</th><th>Attendu à date</th><th>Écart</th><th>Rythme</th></tr></thead><tbody>${pire.map(o=>`<tr><td>${esc(o.l.c)}</td><td>${esc(o.l.l)}</td><td class="num">${nf(o.l.p)}</td><td class="num">${nf(o.r)}</td><td class="num">${nf(o.att)}</td><td class="num">${nf(o.ecart)}</td><td><span class="tag ${o.cls}">${o.et}${o.i!=null?' · '+Math.round(o.i)+' %':''}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Le rythme se calcule à partir du 1er janvier '+EXO+' (les excédents reportés et prélèvements, comptes de classe 1, ne sont pas suivis au rythme). Chaque saisie du registre « Recouvrements quotidiens » (jour, semaine ou mois) s\'ajoute au cumul de sa ligne.</p>';
   return k+rythmeChart(P)+(complet?'':'<h3 style="margin:16px 0 0;font-size:16px">Lignes les plus en retard sur le rythme</h3>')+tab;
+}
+
+/* Lignes de recettes du BP 2027 (hors classe 1), les principales en tête */
+const LIG_PRINC=/OVP|ODP|publicit|PUB\b|stationnement|droits de place|hall|march[ée]|fourri[eè]re|taxis|urbanis|alignement|bornage|construire|lotir|contribution globale unique|CGU|contribution [ée]conomique locale|\bCEL\b/i;
+function ligRecOpts(){const bp=(S.finances||[]).find(d=>d.id==='bp-2027');const L=(bp?.lignes||[]).filter(l=>l.s&&l.s[0]==='R'&&!/^1/.test(String(l.c))).map(l=>`${l.c} · ${l.l}`);
+  const u=[...new Set(L)],a=u.filter(x=>LIG_PRINC.test(x)),b=u.filter(x=>!LIG_PRINC.test(x));
+  if(!u.length)return(reg('recouvrements')?.champs||[]).find(f=>f.k==='ligne')?.o?.map(x=>[x,x])||[];
+  return[...a,...b].map(x=>[x,x])}
+async function migrRecettes(){
+  if(S.migrR||S.params.migrRecettes||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('recettes');if(!r)return;S.migrR=true;
+  try{const ch=champs(r).map(f=>f.k==='categorie'?{...f,l:'Ligne budgétaire de recette',t:'ligne_recette',o:[]}:f);
+    await S.db.doc('registres/recettes').update({champs:ch,description:'Une ligne par ligne budgétaire de recette et par semaine : titres émis et montants encaissés.',majLe:new Date().toISOString()});
+    await S.db.doc('parametres/commune').update({migrRecettes:new Date().toISOString()});
+  }catch(e){console.warn('migration recettes',e);S.migrR=false}
+}
+
+/* Lignes de dépenses du BP 2027 : fonctionnement puis investissement */
+function ligDepOpts(){const bp=(S.finances||[]).find(d=>d.id==='bp-2027');const L=(bp?.lignes||[]).filter(l=>l.s==='DF'||l.s==='DI').sort((a,b)=>(a.s===b.s?0:a.s==='DF'?-1:1));
+  const vu=new Set();return L.map(l=>{const v=`${l.c} · ${l.l}`;if(vu.has(v))return null;vu.add(v);return[v,`${l.s==='DF'?'Fonctionnement':'Investissement'} · ${v}`]}).filter(Boolean)}
+async function migrDepenses(){
+  if(S.migrD||S.params.migrDepenses||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('depenses');if(!r)return;S.migrD=true;
+  try{const ch=champs(r).map(f=>f.k==='ligne'?{...f,l:'Ligne budgétaire (compte de dépense)',t:'ligne_depense',o:[]}:f);
+    await S.db.doc('registres/depenses').update({champs:ch,majLe:new Date().toISOString()});
+    await S.db.doc('parametres/commune').update({migrDepenses:new Date().toISOString()});
+  }catch(e){console.warn('migration dépenses',e);S.migrD=false}
+}
+
+async function migrUrb(){
+  if(S.migrU||S.params.migrUrb||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('urbanisme');if(!r)return;S.migrU=true;
+  try{const add=['Autorisation de mise en valeur',"Autorisation d'abattage d'arbres"];
+    const ch=champs(r).map(f=>{if(f.k!=='type'||!Array.isArray(f.o))return f;const o=f.o.filter(x=>x!=='Autre');for(const a of add)if(!o.includes(a))o.push(a);if(f.o.includes('Autre'))o.push('Autre');return{...f,o}});
+    await S.db.doc('registres/urbanisme').update({champs:ch,majLe:new Date().toISOString()});
+    await S.db.doc('parametres/commune').update({migrUrb:new Date().toISOString()});
+  }catch(e){console.warn('migration urbanisme',e);S.migrU=false}
 }
 
 /* ---------- tableau de bord ---------- */
