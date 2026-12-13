@@ -228,6 +228,8 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 .ot-n small{display:block;color:var(--muted,#5b6b80);font-size:12px;margin-top:3px}
 .ot-n ul{margin:8px 0 0;padding-left:16px;font-size:13px}
 .ot-n.big b{font-size:15px}
+.membres{margin-top:10px}.membres ul{list-style:none;margin:6px 0 0;padding:0}.membres li{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.ot-n ul.ot-mb{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 14px}.ot-mb b{display:inline}.ot-mb li{padding:3px 0;border-top:1px dashed color-mix(in srgb,var(--pc) 40%,transparent)}.ot-mb span{font-size:12px;color:var(--muted,#5b6b80)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -386,11 +388,14 @@ function vEspace(p){
 const PASTELS=['#6c8cff','#9b7bea','#f2a65a','#4fbf8a','#ef7fa8','#45b8d6','#e9c046','#f08a7a'];
 const pastel=k=>{let h=0;for(const c of String(k||''))h=(h*31+c.charCodeAt(0))>>>0;return PASTELS[h%PASTELS.length]};
 
+const parseMembres=t=>String(t||'').split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(a=>a.some(Boolean)).map(([fonction='',nom='',qualite=''])=>({fonction,nom,qualite}));
+const membresTxt=d=>(d?.membres||[]).map(m=>[m.fonction,m.nom,m.qualite].join(' ; ')).join('\n');
+const membresHtml=d=>(d.membres||[]).length?`<div class="membres"><b style="font-size:14px">Composition</b><ul>${d.membres.map(m=>`<li><span>${m.fonction?`<span class="muted">${esc(m.fonction)} : </span>`:''}<b>${esc(m.nom||'À désigner')}</b></span>${m.qualite?`<span class="tag">${esc(m.qualite)}</span>`:''}</li>`).join('')}</ul></div>`:'';
 function arbreOrg(){
   const all=sortDivs(),col=d=>PASTELS[Math.max(0,all.indexOf(d))%PASTELS.length];
   const nm=us=>us.length?us.map(u=>esc(fullName(u))).join(', '):'À désigner';
   const node=(d,liste)=>{const c=chefDiv(d.id),bs=S.burs.filter(b=>b.divisionId===d.id&&!b.parentId).sort((a,b)=>(a.ordre??99)-(b.ordre??99)||String(a.nom).localeCompare(String(b.nom)));
-    return`<div class="ot-n${/consultatif/i.test(d.type||'')?' ot-dash':''}${liste?' big':''}" style="--pc:${col(d)}"><b>${esc(d.nom)}</b><small>${esc(d.chefLibelle||'Responsable')} : ${c?esc(fullName(c)):'À désigner'}</small>${bs.length?`<ul>${bs.map(b=>`<li>${esc(b.nom)}</li>`).join('')}</ul>`:''}</div>`};
+    return`<div class="ot-n${/consultatif/i.test(d.type||'')?' ot-dash':''}${liste?' big':''}" style="--pc:${col(d)}"><b>${esc(d.nom)}</b><small>${esc(d.chefLibelle||'Responsable')} : ${c?esc(fullName(c)):'À désigner'}</small>${(d.membres||[]).length?`<ul class="ot-mb">${d.membres.map(m=>`<li><b>${esc(m.nom||'À désigner')}</b>${m.qualite?` · ${esc(m.qualite)}`:''}${m.fonction?`<br><span>${esc(m.fonction)}</span>`:''}</li>`).join('')}</ul>`:''}${bs.length?`<ul>${bs.map(b=>`<li>${esc(b.nom)}${(()=>{const sb=S.burs.filter(x=>x.parentId===b.id).sort((a,c)=>(a.ordre??99)-(c.ordre??99));return sb.length?`<ul>${sb.map(x=>`<li>${esc(x.nom)}</li>`).join('')}</ul>`:''})()}</li>`).join('')}</ul>`:''}</div>`};
   const lvl=(L,liste)=>L.length?`<div class="ot-stem"></div><div class="ot-l" style="--n:${L.length}">${L.map(d=>node(d,liste)).join('')}</div>`:'';
   const gm=all.filter(d=>d.rattachement==='MAIRE'),gs=all.filter(d=>d.rattachement!=='MAIRE');
   const sv=gs.filter(d=>d.type!=='Division'),dv=gs.filter(d=>d.type==='Division');
@@ -407,7 +412,7 @@ function vOrg(p){
   const card=d=>{const bs=S.burs.filter(b=>b.divisionId===d.id&&!(b.parentId&&bur(b.parentId))).sort((a,b)=>(a.ordre??99)-(b.ordre??99)||String(a.nom).localeCompare(String(b.nom)));const c=chefDiv(d.id);const eff=S.users.filter(u=>u.divisionId===d.id).length;
     return`<div class="div" style="--pc:${PASTELS[Math.max(0,sortDivs().indexOf(d))%PASTELS.length]}"><div class="row between"><span class="tag">${esc(d.type||'Division')}${d.sigle?' · '+esc(d.sigle):''}</span>${prov(d)}</div>
      <h3 style="margin-top:8px">${esc(d.nom)}</h3><div class="muted" style="font-size:14px">${esc(d.chefLibelle||'Responsable')} : <b>${c?esc(fullName(c)):'À désigner'}</b> · ${eff} agent${eff>1?'s':''}</div>
-     ${d.missions?`<p style="font-size:14px;margin:8px 0 0">${esc(d.missions)}</p>`:''}${d.note?`<p class="muted" style="font-size:13px;margin:6px 0 0">${esc(d.note)}</p>`:''}
+     ${d.missions?`<p style="font-size:14px;margin:8px 0 0">${esc(d.missions)}</p>`:''}${d.note?`<p class="muted" style="font-size:13px;margin:6px 0 0">${esc(d.note)}</p>`:''}${membresHtml(d)}
      ${bs.length||d.type==='Division'||d.type==='Secrétariat'?`<ul>${bs.flatMap(b=>[b,...S.burs.filter(x=>x.parentId===b.id).sort((a,c)=>(a.ordre??99)-(c.ordre??99))]).map(b=>{const cb=chefBur(b.id),e=S.users.filter(u=>u.bureauId===b.id).length,sub=b.parentId&&bur(b.parentId),sec=(b.sections||[]).filter(Boolean);return`<li${sub?' style="padding-inline-start:28px"':''}><span>${sub?'<span class="muted">↳ </span>':''}<b>${esc(b.nom)}</b><br><span class="muted" style="font-size:14px">${cb?esc(fullName(cb)):(sub?'Responsable à désigner':'Chef à désigner')} · ${e} agent${e>1?'s':''}</span>${sec.length?`<br><span class="row" style="gap:4px;margin-top:4px">${sec.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</span>`:''}</span>${adm?`<span class="row"><button class="sm" data-a="editbur" data-id="${esc(b.id)}">Modifier</button><button class="sm del" data-a="delbur" data-id="${esc(b.id)}">Supprimer</button></span>`:''}</li>`}).join('')||'<li class="muted">Aucun bureau</li>'}</ul>`:''}
      ${adm?`<div class="row" style="margin-top:10px"><button class="sm" data-a="newbur" data-id="${esc(d.id)}">Ajouter un bureau</button><button class="sm" data-a="editdiv" data-id="${esc(d.id)}">Modifier</button><button class="sm del" data-a="deldiv" data-id="${esc(d.id)}">Supprimer</button></div>`:''}</div>`};
   const all=sortDivs(),gm=all.filter(d=>d.rattachement==='MAIRE'),gs=all.filter(d=>d.rattachement!=='MAIRE');
@@ -1002,7 +1007,39 @@ async function importer(){
   if(!err)setTimeout(()=>{location.hash='#espace';render()},1200);
 }
 /* Mises à jour automatiques des données, faites une seule fois par l'administrateur. */
+async function migrBdl(){
+  if(S.migrB||S.params.migrBdl||!S.paramsOk||!S.loaded.divs||!S.loaded.burs||!isAdmin(realProfile())||!S.divs.length)return;S.migrB=true;
+  try{
+    const re=/\bBDL\b|d[ée]veloppement local/i,now=new Date().toISOString();
+    let dv=S.divs.find(d=>re.test(d.nom||'')||re.test(d.sigle||'')),parent='';
+    if(!dv){const b=S.burs.find(b=>re.test(b.nom||''));if(b){dv=div(b.divisionId);parent=b.id}}
+    let dvId=dv?.id;
+    if(!dvId){const r=await S.db.collection('divisions').add({nom:'Bureau de Développement Local (BDL)',sigle:'BDL',type:'Service rattaché',rattachement:'SM',chefLibelle:'Chef du BDL',missions:'Suivi et évaluation du PDC, économie locale et coopération, Maison de la Jeunesse.',ordre:5,provisoire:false,creeLe:now,majLe:now});dvId=r.id}
+    const L=[['Suivi et Évaluation du PDC',/suivi.*[ée]valuation|PDC/i],['Économie locale et Coopération',/[ée]conomie locale|coop[ée]ration/i],['Maison de la Jeunesse (MJSC)',/MJSC|maison de la jeunesse/i]];
+    let i=0;for(const[nom,rx]of L){i++;if(S.burs.some(b=>b.divisionId===dvId&&rx.test(b.nom||'')))continue;
+      await S.db.collection('bureaux').add({nom,divisionId:dvId,parentId:parent,sections:[],code:'',ordre:i,attributions:'',provisoire:false,creeLe:now,majLe:now})}
+    const o={migrBdl:now};
+    if(Array.isArray(S.params.groupesAdm))o.groupesAdm=S.params.groupesAdm.map(g=>g[0]==='mjsc'&&!g[2]?[g[0],g[1],'Rattachée au Bureau de Développement Local (BDL)']:g);
+    await S.db.doc('parametres/commune').update(o);await log('Création','Organigramme','Composantes du BDL : Suivi et Évaluation du PDC, Économie locale et Coopération, MJSC');
+  }catch(e){console.warn('migration BDL',e);S.migrB=false}
+}
+async function migrCos(){
+  if(S.migrC||S.params.migrCos||!S.paramsOk||!S.loaded.divs||!isAdmin(realProfile())||!S.divs.length)return;
+  const d=S.divs.find(x=>/\bCOS\b|orientation strat[ée]gique/i.test((x.nom||'')+' '+(x.sigle||'')));S.migrC=true;
+  try{
+    if(d&&!(d.membres||[]).length)await S.db.doc('divisions/'+d.id).update({membres:[
+      {fonction:'Maire',nom:'El Mamadou NDIAYE',qualite:'Président'},
+      {fonction:'1er Adjoint au Maire',nom:'Moustapha SARR',qualite:'Vice-président'},
+      {fonction:'Secrétaire municipal',nom:'Ousseynou FALL',qualite:'Membre'},
+      {fonction:'Référent administratif et du pilotage stratégique',nom:'Souleymane SY',qualite:'Secrétaire permanent'},
+      {fonction:'Chef de la DAGF',nom:'Aïda DIOP',qualite:'Membre'},
+      {fonction:"Officier principal de l'état civil",nom:'Ousmane DIAW',qualite:'Membre'}],majLe:new Date().toISOString()});
+    await S.db.doc('parametres/commune').update({migrCos:new Date().toISOString()});
+    if(d)await log('Modification','Organigramme','Composition du COS (article 4 de l\'arrêté)');
+  }catch(e){console.warn('migration COS',e);S.migrC=false}
+}
 async function migrations(){
+  migrBdl();migrCos();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1379,7 +1416,7 @@ function formImportRH(){
   },`<p class="muted">Ouvrez le classeur « COM TSM RH Gestion du personnel », onglet Personnel, sélectionnez les lignes des agents (de la colonne Matricule à Observations), copiez, puis collez ici. Une fiche existante (même matricule) est mise à jour, sinon elle est créée avec le niveau Agent. Les rôles et les comptes de connexion se règlent ensuite fiche par fiche.</p>`);
 }
 /* ---------- présentation de l'administration ---------- */
-const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et COS','Secrétaire municipal et Secrétaire permanent du COS'],['dagf','Division administrative et financière (DAGF)','Finances, comptabilité des matières, recettes et recouvrement'],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['rattaches','Services rattachés','Bureau du courrier, Bureau informatique, Bureau des archives et de la documentation'],['mjsc','MJSC (Maison de la jeunesse)',''],['autres','Autres services','']];
+const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et COS','Secrétaire municipal et Secrétaire permanent du COS'],['dagf','Division administrative et financière (DAGF)','Finances, comptabilité des matières, recettes et recouvrement'],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['rattaches','Services rattachés','Bureau du courrier, Bureau informatique, Bureau des archives et de la documentation'],['mjsc','MJSC (Maison de la jeunesse)','Rattachée au Bureau de Développement Local (BDL)'],['autres','Autres services','']];
 const grps=()=>{const G=Array.isArray(S.params.groupesAdm)&&S.params.groupesAdm.length?S.params.groupesAdm.filter(g=>Array.isArray(g)&&g[0]):GRP0;let H=G.slice();for(const id of['dagf','rattaches','mjsc'])if(!H.some(g=>g[0]===id)){const k=GRP0.findIndex(g=>g[0]===id),prev=GRP0.slice(0,k).reverse().find(g=>H.some(h=>h[0]===g[0]));const i=prev?H.findIndex(h=>h[0]===prev[0])+1:H.length;H.splice(i,0,GRP0[k])}return H.some(g=>g[0]==='autres')?H:[...H,['autres','Autres services','']]};
 const POSTES_MJSC=['Directeur de la MJSC','Secrétaire administratif','Comptable','Chef de service Jeunesse, Culture et Sport','Chargé de communication et des relations extérieures','Régisseur logistique'];
 function carte(c,adm){
@@ -1519,8 +1556,8 @@ async function log(action,objet,libelle){
 const TYPES=['Division','Secrétariat','Cabinet','Organe consultatif','Service rattaché','Cellule'];
 function formDiv(id){
   const d=id?div(id):{type:'Division',rattachement:'SM'};
-  openForm(id?'Modifier la division ou le service':'Nouvelle division ou nouveau service',[{k:'nom',l:'Intitulé officiel',req:1,w:1},{k:'type',l:'Type',t:'select',o:TYPES.map(x=>[x,x]),req:1},{k:'rattachement',l:'Rattachement',t:'select',o:[['MAIRE','Maire'],['SM','Secrétaire municipal']],req:1},{k:'sigle',l:'Sigle'},{k:'ordre',l:'Ordre d\'affichage',t:'number'},{k:'chefLibelle',l:'Intitulé du responsable',w:1},{k:'missions',l:'Missions et attributions',t:'area',w:1},{k:'note',l:'Observation',w:1}],d||{},async v=>{
-    const o={nom:v.nom,type:v.type,rattachement:v.rattachement,sigle:v.sigle,code:v.sigle,ordre:v.ordre===''?99:+v.ordre,chefLibelle:v.chefLibelle,missions:v.missions,note:v.note,provisoire:false,majLe:new Date().toISOString()};
+  openForm(id?'Modifier la division ou le service':'Nouvelle division ou nouveau service',[{k:'nom',l:'Intitulé officiel',req:1,w:1},{k:'type',l:'Type',t:'select',o:TYPES.map(x=>[x,x]),req:1},{k:'rattachement',l:'Rattachement',t:'select',o:[['MAIRE','Maire'],['SM','Secrétaire municipal']],req:1},{k:'sigle',l:'Sigle'},{k:'ordre',l:'Ordre d\'affichage',t:'number'},{k:'chefLibelle',l:'Intitulé du responsable',w:1},{k:'missions',l:'Missions et attributions',t:'area',w:1},{k:'membresTxt',l:'Composition (un membre par ligne : Fonction ; Prénom et nom ; Qualité)',t:'area',w:1},{k:'note',l:'Observation',w:1}],{...(d||{}),membresTxt:membresTxt(d)},async v=>{
+    const o={nom:v.nom,type:v.type,rattachement:v.rattachement,sigle:v.sigle,code:v.sigle,ordre:v.ordre===''?99:+v.ordre,chefLibelle:v.chefLibelle,missions:v.missions,membres:parseMembres(v.membresTxt),note:v.note,provisoire:false,majLe:new Date().toISOString()};
     if(id)await S.db.doc('divisions/'+id).update(o);else{o.creeLe=o.majLe;await S.db.collection('divisions').add(o)}
     await log(id?'Modification':'Création','Organigramme',o.nom);toast('Enregistré');return true;
   });
