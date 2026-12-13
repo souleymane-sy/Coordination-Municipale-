@@ -207,6 +207,27 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button[aria-pressed=true]{background:#2370cd;color:#fff}
 #cm-apercu{position:fixed;inset:0;z-index:9999;background:rgba(15,27,45,.96);display:flex;flex-direction:column}#cm-apercu .apbar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#0f1b2d;color:#fff;flex-wrap:wrap}#cm-apercu .aptitre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cm-apercu .appages{color:#cbd5e1}#cm-apercu .apcorps{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}#cm-apercu .appage{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:100%;height:auto}#cm-apercu .apimg{max-width:100%;height:auto}
 .montage{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#fff}
+.div[style*="--pc"]{background:color-mix(in srgb,var(--pc) 15%,var(--card));border-color:color-mix(in srgb,var(--pc) 40%,transparent);border-top:6px solid var(--pc);box-shadow:0 6px 18px color-mix(in srgb,var(--pc) 18%,transparent)}
+.div[style*="--pc"] .tag{background:color-mix(in srgb,var(--pc) 28%,var(--card));color:inherit}
+.div[style*="--pc"] li{border-top-color:color-mix(in srgb,var(--pc) 30%,transparent)}
+.pgrid[style*="--pc"] .pcard{background:color-mix(in srgb,var(--pc) 14%,var(--card));border-color:color-mix(in srgb,var(--pc) 40%,transparent);border-left:5px solid var(--pc)}
+.otree{margin:18px 0 28px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 6px 20px rgba(15,27,45,.06)}
+.otree>summary{cursor:pointer;padding:14px 18px;font-weight:700;font-size:17px}
+.ot-in{overflow-x:auto;padding:6px 16px 18px}
+.ot-box{min-width:880px}
+.ot-chef{margin:0 auto;width:max-content;min-width:0;max-width:420px;background:#1f3550;color:#fff;border-radius:12px;padding:12px 26px;text-align:center;font-weight:700;font-size:17px}
+.ot-chef small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}
+.ot-chef.sm{background:#2b4a6e}
+.ot-stem{width:2px;height:18px;background:#8ea0b8;margin:0 auto}
+.ot-l{display:flex;gap:12px;align-items:flex-start;position:relative;padding-top:18px}
+.ot-l::before{content:'';position:absolute;top:0;height:0;border-top:2px solid #8ea0b8;left:calc(100% / var(--n) / 2);right:calc(100% / var(--n) / 2)}
+.ot-n{flex:1 1 0;min-width:0;position:relative;border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);border-top:5px solid var(--pc);background:color-mix(in srgb,var(--pc) 15%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px}
+.ot-n::before{content:'';position:absolute;top:-23px;left:50%;height:18px;border-left:2px solid #8ea0b8}
+.ot-n.ot-dash{border-style:dashed;border-top-style:dashed}
+.ot-n b{display:block;line-height:1.25}
+.ot-n small{display:block;color:var(--muted,#5b6b80);font-size:12px;margin-top:3px}
+.ot-n ul{margin:8px 0 0;padding-left:16px;font-size:13px}
+.ot-n.big b{font-size:15px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -362,11 +383,29 @@ function vEspace(p){
    <div class="phases">${PH.map(x=>`<div class="ph"><b>${x[0]}</b><div class="bar${x[2]?' on':''}">${x[1]}${x[2]?' · en service':' · à venir'}</div></div>`).join('')}</div>
   </div></section>`;
 }
+const PASTELS=['#6c8cff','#9b7bea','#f2a65a','#4fbf8a','#ef7fa8','#45b8d6','#e9c046','#f08a7a'];
+const pastel=k=>{let h=0;for(const c of String(k||''))h=(h*31+c.charCodeAt(0))>>>0;return PASTELS[h%PASTELS.length]};
+
+function arbreOrg(){
+  const all=sortDivs(),col=d=>PASTELS[Math.max(0,all.indexOf(d))%PASTELS.length];
+  const nm=us=>us.length?us.map(u=>esc(fullName(u))).join(', '):'À désigner';
+  const node=(d,liste)=>{const c=chefDiv(d.id),bs=S.burs.filter(b=>b.divisionId===d.id&&!b.parentId).sort((a,b)=>(a.ordre??99)-(b.ordre??99)||String(a.nom).localeCompare(String(b.nom)));
+    return`<div class="ot-n${/consultatif/i.test(d.type||'')?' ot-dash':''}${liste?' big':''}" style="--pc:${col(d)}"><b>${esc(d.nom)}</b><small>${esc(d.chefLibelle||'Responsable')} : ${c?esc(fullName(c)):'À désigner'}</small>${bs.length?`<ul>${bs.map(b=>`<li>${esc(b.nom)}</li>`).join('')}</ul>`:''}</div>`};
+  const lvl=(L,liste)=>L.length?`<div class="ot-stem"></div><div class="ot-l" style="--n:${L.length}">${L.map(d=>node(d,liste)).join('')}</div>`:'';
+  const gm=all.filter(d=>d.rattachement==='MAIRE'),gs=all.filter(d=>d.rattachement!=='MAIRE');
+  const sv=gs.filter(d=>d.type!=='Division'),dv=gs.filter(d=>d.type==='Division');
+  return`<details class="otree" open><summary>Organigramme de présentation</summary><div class="ot-in"><div class="ot-box">
+   <div class="ot-chef">Le Maire<small>${nm(byRole('MAIRE'))}</small></div>
+   ${lvl(gm)}
+   <div class="ot-stem"></div><div class="ot-chef sm">Secrétariat municipal<small>Secrétaire municipal : ${nm(byRole('SM'))} · chef des services administratifs</small></div>
+   ${lvl(sv)}${lvl(dv,1)}
+   <p class="muted" style="text-align:center;font-size:13px;margin:14px 0 0">Généré automatiquement à partir des divisions, services et bureaux ci-dessous. Cadre en pointillé : organe consultatif.</p></div></div></details>`;
+}
 function vOrg(p){
   const adm=isAdmin(p);
   const box=(r,cls)=>{const us=byRole(r);return`<div class="box ${cls}"><small>${ROLES[r].l}</small><b>${us.length?us.map(u=>esc(fullName(u))).join(', '):'À désigner'}</b></div>`};
   const card=d=>{const bs=S.burs.filter(b=>b.divisionId===d.id&&!(b.parentId&&bur(b.parentId))).sort((a,b)=>(a.ordre??99)-(b.ordre??99)||String(a.nom).localeCompare(String(b.nom)));const c=chefDiv(d.id);const eff=S.users.filter(u=>u.divisionId===d.id).length;
-    return`<div class="div"><div class="row between"><span class="tag">${esc(d.type||'Division')}${d.sigle?' · '+esc(d.sigle):''}</span>${prov(d)}</div>
+    return`<div class="div" style="--pc:${PASTELS[Math.max(0,sortDivs().indexOf(d))%PASTELS.length]}"><div class="row between"><span class="tag">${esc(d.type||'Division')}${d.sigle?' · '+esc(d.sigle):''}</span>${prov(d)}</div>
      <h3 style="margin-top:8px">${esc(d.nom)}</h3><div class="muted" style="font-size:14px">${esc(d.chefLibelle||'Responsable')} : <b>${c?esc(fullName(c)):'À désigner'}</b> · ${eff} agent${eff>1?'s':''}</div>
      ${d.missions?`<p style="font-size:14px;margin:8px 0 0">${esc(d.missions)}</p>`:''}${d.note?`<p class="muted" style="font-size:13px;margin:6px 0 0">${esc(d.note)}</p>`:''}
      ${bs.length||d.type==='Division'||d.type==='Secrétariat'?`<ul>${bs.flatMap(b=>[b,...S.burs.filter(x=>x.parentId===b.id).sort((a,c)=>(a.ordre??99)-(c.ordre??99))]).map(b=>{const cb=chefBur(b.id),e=S.users.filter(u=>u.bureauId===b.id).length,sub=b.parentId&&bur(b.parentId),sec=(b.sections||[]).filter(Boolean);return`<li${sub?' style="padding-inline-start:28px"':''}><span>${sub?'<span class="muted">↳ </span>':''}<b>${esc(b.nom)}</b><br><span class="muted" style="font-size:14px">${cb?esc(fullName(cb)):(sub?'Responsable à désigner':'Chef à désigner')} · ${e} agent${e>1?'s':''}</span>${sec.length?`<br><span class="row" style="gap:4px;margin-top:4px">${sec.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</span>`:''}</span>${adm?`<span class="row"><button class="sm" data-a="editbur" data-id="${esc(b.id)}">Modifier</button><button class="sm del" data-a="delbur" data-id="${esc(b.id)}">Supprimer</button></span>`:''}</li>`}).join('')||'<li class="muted">Aucun bureau</li>'}</ul>`:''}
@@ -375,7 +414,7 @@ function vOrg(p){
   return`<section class="band"><div class="wrap">
    <div class="row between"><div><h1>Organigramme de l'administration</h1><p class="muted">Organigramme type des autres communes : décret n° 2020-30 du 8 janvier 2020, section IV, modifié par le décret n° 2022-1567 du 31 août 2022 · ${S.divs.length} divisions et services · ${S.burs.length} bureaux · ${S.users.length} agents enregistrés</p></div>
    ${adm?'<div class="row"><button class="pri" data-a="newdiv">Ajouter une division ou un service</button><button data-a="newbur">Ajouter un bureau</button></div>':''}</div>
-   <div class="org-top">${box('MAIRE','')}</div>
+   ${arbreOrg()}<div class="org-top">${box('MAIRE','')}</div>
    ${gm.length?`<h2>Rattachés directement au Maire</h2><div class="grid" style="margin-bottom:32px">${gm.map(card).join('')}</div>`:''}
    <div class="org-top"><div class="lvl">${box('SM','l2')}${box('SP_COS','l2')}</div></div>
    <h2>Sous l'autorité du Secrétaire municipal</h2><p class="muted">Le Secrétaire municipal est le chef des services administratifs (décret n° 2020-30, art. 23). Le Secrétaire permanent du COS agit sous l'autorité du Maire, en articulation avec lui.</p>
@@ -1354,7 +1393,7 @@ function vAdministration(p){
   return`<section class="band"><div class="wrap">
    <div class="row between"><div><h1>${esc(S.params.admTitre||'Administration communale')}</h1><p class="muted">${esc(S.params.admIntro||'Les élus du Bureau municipal et les principaux responsables de l\'administration de la Commune de Thiaroye sur Mer.')}</p></div>${adm?'<button type="button" data-cm="rubriques">Modifier les titres et les rubriques</button>':''}</div>
    ${!C.length&&adm?'<p class="note">Aucune fiche de présentation.</p>':''}
-   ${grps().map(([g,t,sub])=>{const L=C.filter(c=>(grps().some(x=>x[0]===c.groupe)?c.groupe:'autres')===g);if(!L.length&&!adm)return'';return`<h2 style="margin-top:30px">${esc(t)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:''}<div class="pgrid">${L.map(c=>carte(c,adm)).join('')}</div>${adm?`<div class="row" style="margin-top:10px;gap:6px"><button class="sm" data-a="newcarte" data-id="${esc(g)}">Ajouter une personne</button>${g==='mjsc'&&!L.length?`<button class="sm" type="button" data-cm="mjsc">Créer les ${POSTES_MJSC.length} postes de la MJSC</button>`:''}</div>`:''}`}).join('')}
+   ${grps().map(([g,t,sub])=>{const L=C.filter(c=>(grps().some(x=>x[0]===c.groupe)?c.groupe:'autres')===g);if(!L.length&&!adm)return'';return`<h2 style="margin-top:30px">${esc(t)}</h2>${sub?`<p class="muted">${esc(sub)}</p>`:''}<div class="pgrid" style="--pc:${PASTELS[Math.max(0,grps().findIndex(x=>x[0]===g))%PASTELS.length]}">${L.map(c=>carte(c,adm)).join('')}</div>${adm?`<div class="row" style="margin-top:10px;gap:6px"><button class="sm" data-a="newcarte" data-id="${esc(g)}">Ajouter une personne</button>${g==='mjsc'&&!L.length?`<button class="sm" type="button" data-cm="mjsc">Créer les ${POSTES_MJSC.length} postes de la MJSC</button>`:''}</div>`:''}`}).join('')}
   </div></section>`;
 }
 async function takePhoto(o){
