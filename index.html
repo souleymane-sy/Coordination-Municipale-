@@ -255,6 +255,7 @@ td .row .sm{white-space:nowrap}
 .svc-h h3{margin:0;font-size:17px}.svc-h .muted{font-size:13px}
 .svc-k{display:flex;flex-wrap:wrap;gap:6px}.svc-k .tag{font-size:12px}
 .svc-r{list-style:none;margin:0;padding:0}.svc-r li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--pc) 30%,transparent);font-size:14px}
+.ctm{display:flex;gap:2px;margin-bottom:4px}.ctm span{width:18px;height:20px;border-radius:4px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:#fff}.ctm .ok{background:#2e9d63}.ctm .co{background:#e08a1e}.ctm .ko{background:#c62828}.ctm .fu{background:#e4e4e4;color:#777}.ctm .na{background:#f3f3f3;color:#bbb}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -350,7 +351,7 @@ const burOpts=dv=>S.burs.filter(b=>!dv||b.divisionId===dv).map(b=>[b.id,b.nom||b
 const prov=x=>x&&x.provisoire?' <span class="tag prov">Provisoire</span>':'';
 
 const DOCV=[];
-const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
+const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['contribuables','Contribuables',p=>ctPeut(p)],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
 function header(){
   $('#logo').innerHTML=logoHtml(42);
   const p=profile(),h=S.v;
@@ -479,7 +480,7 @@ function rows(){
   const al=scopeUsers(p).map(rhAlertes);const c=t=>al.filter(a=>a.some(x=>x[1]===t)).length;
   if($('#rhkpi'))$('#rhkpi').innerHTML=kpi(scopeUsers(p).filter(u=>(u.rh?.position||'En activité')!=='Sorti des effectifs').length,'Agents en effectif')+kpi(c('Contrat à échéance')+c('Contrat expiré'),'Contrats expirés ou à échéance (60 jours)')+kpi(c('Retraite dans l\'année')+c('Âge de la retraite atteint'),'Départs à la retraite dans l\'année')+kpi(c('Fiche de poste non signée'),'Fiches de poste non signées');
 
-  const photoDe=u=>{const c=S.presentation?.find(c=>c.userId===u.id&&c.photoId);return c?blobUrl(c.photoId):''};
+  const photoDe=u=>{if(u.photoId)return blobUrl(u.photoId);const c=S.presentation?.find(c=>c.userId===u.id&&c.photoId);return c?blobUrl(c.photoId):''};
   if($('#pcards'))$('#pcards').innerHTML=list.length?list.map((u,i)=>{const h=u.rh||{},ph=photoDe(u),ini=(((u.prenom||'')[0]||'')+((u.nom||'')[0]||'')).toUpperCase()||'?',pos=h.position||(u.statut==='suspendu'?'Suspendu':'En activité'),off=u.statut==='suspendu'||h.position==='Sorti des effectifs',af=[bur(u.bureauId)?.nom,div(u.divisionId)?.sigle||div(u.divisionId)?.nom].filter(Boolean).join(' · ')||'Administration centrale',al=rhAlertes(u);
     return`<article class="pc" style="--pc:${PASTELS[(Math.max(0,sortDivs().findIndex(d=>d.id===u.divisionId))+(u.divisionId?0:5))%PASTELS.length]}">
      <div class="pc-h">${ph?`<img class="pc-av" src="${ph}" alt="">`:`<div class="pc-av">${esc(ini)}</div>`}<div class="pc-id"><b>${esc(fullName(u))}</b><span>${esc(u.fonction||h.poste_ref||'Fonction à renseigner')}</span></div></div>
@@ -545,7 +546,7 @@ function render(){
   else{
     const ok=NAV.find(n=>n[0]===S.v);
     if(!ok||!ok[2](p))S.v='espace';
-    const V={services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
+    const V={contribuables:vContribuables,services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
     if(!V[S.v])S.v='espace';
     h=V[S.v](p);
   }
@@ -563,6 +564,7 @@ function refresh(){
   if(S.v==='personnel'&&$('#ptb')&&profile()){header();rows();return}
   if(S.v==='parametres'&&$('#pform')){header();return}
   if(S.v==='taches'&&$('#tkbody')&&!dlg.open){header();tkbody();return}
+  if(S.v==='contribuables'&&$('#ctbody')&&profile()&&S.ct){header();if(!$('#ctbody').contains(document.activeElement))$('#ctbody').innerHTML=ctBody(profile());return}
   if(S.v==='finances'&&$('#fbody')&&profile()&&S.finances.length){header();if(!$('#fbody').contains(document.activeElement))$('#fbody').innerHTML=S.fin.tab==='pdc'?finPdc(profile()):S.fin.tab==='recettes'?finRec(profile()):S.fin.tab==='depenses'?finDep(profile()):S.fin.tab==='comptes'?finComptes():finSynth();return}
   render();
 }
@@ -1143,7 +1145,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1329,7 +1331,7 @@ function vServices(p){
      <p class="muted" style="font-size:14px;margin:0">${esc(c.note)}</p>
      <div class="svc-k">${['retard','proche','difficulte','cours','fait'].map(k=>`<span class="tag ${COUL[k][1]}">${COUL[k][0]} : <b>${cnt(k)}</b></span>`).join('')}</div>
      ${R.length?`<ul class="svc-r">${R.map(r=>{const ne=S.entrees.filter(e=>e.registreId===r.id).length;return`<li><span>${esc(r.nom)}<br><span class="muted" style="font-size:12px">${ne} ligne${ne>1?'s':''} enregistrée${ne>1?'s':''}</span></span><button class="sm" type="button" data-sv="reg" data-d="${esc(d.id)}" data-id="${esc(r.id)}">Ouvrir</button></li>`}).join('')}</ul>`:''}
-     <div class="row" style="gap:6px;margin-top:auto"><button class="sm pri" type="button" data-sv="tdb" data-id="${i}">Tableau de bord</button><button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Tâches imputées (${tk.length})</button>${c.fin===1&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="depenses">Dépenses par ligne</button><button class="sm" type="button" data-sv="fin" data-id="recettes">Recettes par ligne</button>`:''}${c.fin&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="pdc">Bilan du PDC</button>`:''}</div></article>`}).join('');
+     <div class="row" style="gap:6px;margin-top:auto"><button class="sm pri" type="button" data-sv="tdb" data-id="${i}">Tableau de bord</button><button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Tâches imputées (${tk.length})</button>${c.fin===1&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="depenses">Dépenses par ligne</button><button class="sm" type="button" data-sv="fin" data-id="recettes">Recettes par ligne</button>`:''}${c.fin&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="pdc">Bilan du PDC</button>`:''}${(c.regs||[]).includes('recouvrements')&&ctPeut(p)?`<a class="btn sm" href="#contribuables">Contribuables</a>`:''}</div></article>`}).join('');
   return`<section class="band"><div class="wrap"><h1>Suivi des services</h1>
    <p class="muted">Pour chaque service : les tâches qui lui sont imputées, par couleur d'état, et ses activités suivies. Un registre créé dans « Registres » pour un service apparaît ici automatiquement.</p>
    <div class="svcs">${cartes||'<p class="note">Aucun service dans votre périmètre.</p>'}</div></div></section>`;
@@ -1501,6 +1503,184 @@ document.addEventListener('change',async e=>{
     await log('Modification','Finances','Bilan du PDC chargé');toast('Bilan du PDC chargé')}
   catch(err){m.textContent=err.message==='format'?'Ce fichier n\'est pas le bilan du PDC.':errMsg(err)}
 });
+/* ---------- Contribuables : suivi des recouvrements par contribuable (OVP, ODP, PUB…) ---------- */
+const CT_TAXES=['OVP','Hall et marché','ODP','PUB','Petite PUB','PUB quitus','PUB occasionnelle',"Urbanisme : autorisation de construire",'Urbanisme : mise en valeur',"Urbanisme : abattage d'arbres"];
+const CT_REG0={'OVP':{per:'mois',jour:9},'Hall et marché':{per:'mois',jour:9},'ODP':{per:'an',ech:'',unefois:1},'PUB':{per:'an',ech:'03-31'},'Petite PUB':{per:'an',ech:''},'PUB quitus':{per:'an',ech:''},'PUB occasionnelle':{per:'an',ech:''}};
+const CT_MOIS=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+const CT_LIB_TD='Taxe due en FCFA (selon la délibération et l\'espace utilisé ; par mois pour l\'OVP et les halls et marchés)';
+const CT_STD=['taxe','numero','nature','personne','responsable','adresse','telephone','montant','date_debut','etat','observations'];
+function ctRegle(t){t=String(t||'');const R=S.params?.ctRegles||{};return R[t]||CT_REG0[t]||(/urbanis|construire|mise en valeur|abattage/i.test(t)?{per:'spont'}:/\bOVP\b|mensuel/i.test(t)?{per:'mois',jour:9}:{per:'an',ech:''})}
+function ctCfg(t){const r=ctRegle(t);return{mens:r.per==='mois',spont:r.per==='spont',jour:+r.jour||0,ech:r.per==='an'?(r.ech||''):'',unefois:r.per!=='mois'&&!!r.unefois}}
+const ctReg=()=>reg('contribuables');
+function ctPeut(p){const r=ctReg();if(!r||!p)return false;if(lvl(p)<=2)return true;const sp=r.saisiePar||[];return(r.services||[]).includes(p.divisionId)&&lvl(p)<=3||sp.includes(p.id)||sp.includes(p.bureauId)||sp.includes(p.divisionId)}
+const ctAn=()=>S.ct?.an||+todayStr().slice(0,4);
+function ctCalc(e,an){
+  const v=e.v||{},cf=ctCfg(v.taxe),m=+v.montant||0,t=todayStr(),y=+t.slice(0,4),P=(e.pay||[]).filter(x=>+x.annee===an),R=(e.rel||[]).filter(x=>+x.annee===an);
+  const enc=P.reduce((a,x)=>a+(+x.montant||0),0),sansJ=P.filter(x=>!x.ref).length,der=P.map(x=>x.d).sort().pop()||'',derR=R.map(x=>x.d).sort().pop()||'';
+  const dd=String(v.date_debut||String(e.creeLe||'').slice(0,10)),deb=dd.startsWith(String(an))?+dd.slice(5,7):(dd&&dd.slice(0,4)>String(an)?13:1);
+  if(cf.mens){const payes=new Set(P.flatMap(x=>x.mois||[]).map(Number)),mc=+t.slice(5,7),jr=+t.slice(8,10),passe=cf.jour?jr>cf.jour:true,fin=an<y?12:an>y?0:(passe?mc:mc-1),cour=an===y&&!passe&&mc>=deb&&!payes.has(mc)?mc:0;
+    const dus=[];for(let i=deb;i<=fin;i++)dus.push(i);const imp=dus.filter(i=>!payes.has(i)),att=m*Math.max(0,12-deb+1),attD=m*dus.length;
+    const et=!dus.length&&!cour?['Pas encore dû','c-gris']:!imp.length?(sansJ?['À jour, justificatif à fournir','c-orange']:cour?[`À jour, ${CT_MOIS[cour-1].toLowerCase()} à payer avant le ${cf.jour}`,'c-vert']:['À jour','c-vert']):imp.length===1?['À relancer (1 mois)','c-orange']:[`En retard (${imp.length} mois)`,'c-rouge'];
+    return{cf,m,P,R,enc,att,attD,reste:Math.max(0,attD-enc),payes,deb,fin,cour,imp,et,der,derR,sansJ}}
+  const ech=cf.ech?an+'-'+cf.ech:'',depasse=an<y||(ech&&t>ech),reste=Math.max(0,m-enc);
+  if(cf.unefois&&!(m&&reste<=0)&&!(ech&&depasse)){const et=enc>0?['Paiement partiel','c-orange']:an<y?['Impayé','c-rouge']:R.length?[`Non payé, ${R.length} relance${R.length>1?'s':''}`,'c-orange']:['En attente de paiement, à suivre','c-orange'];return{cf,m,P,R,enc,att:m,attD:m,reste,ech,et,der,derR,sansJ}}
+  const et=m&&reste<=0?(sansJ?['Payé, justificatif à fournir','c-orange']:['Payé','c-vert']):enc>0?['Paiement partiel','c-orange']:cf.spont?['En attente de paiement','c-gris']:ech&&depasse?['En retard, pénalité applicable','c-rouge']:an<y?['Impayé','c-rouge']:ech?[`Non payé (échéance ${fmtD(ech)})`,'c-orange']:['À relancer','c-orange'];
+  return{cf,m,P,R,enc,att:m,attD:m,reste,ech,et,der,derR,sansJ}
+}
+function ctListe(){const r=ctReg();if(!r)return[];return S.entrees.filter(e=>e.registreId===r.id&&e.v?.etat!=='Radié')}
+function ctNum(t){const L=ctListe().filter(e=>e.v?.taxe===t).map(e=>parseInt(e.v?.numero,10)).filter(n=>!isNaN(n));return String((L.length?Math.max(...L):0)+1)}
+function vContribuables(p){
+  const r=ctReg();
+  if(!r)return`<section class="band"><div class="wrap"><h1>Contribuables</h1><p class="note">Le registre des contribuables sera créé automatiquement à la prochaine connexion du Secrétaire permanent.</p></div></section>`;
+  if(!ctPeut(p))return`<section class="band"><div class="wrap"><h1>Contribuables</h1><p class="note">Rubrique réservée à la DAGF et au Bureau des recettes.</p></div></section>`;
+  S.ct=S.ct||{taxe:'OVP',q:'',f:''};
+  const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES),an=ctAn(),y=+todayStr().slice(0,4);
+  return`<section class="band"><div class="wrap">
+   <div class="row between"><div><h1>Contribuables et recouvrements</h1><p class="muted">Liste des contribuables recensés par taxe, paiements de l'année, relances et retards. ${S.ct.taxe&&S.ct.taxe!=='Toutes'?esc(ctRegleTxt(S.ct.taxe)):'Les échéances de chaque taxe se règlent avec le bouton « Échéances des taxes ».'}</p></div></div>
+   <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap"><button class="pri" type="button" data-ct="new">+ Nouveau contribuable</button><button type="button" data-ct="import">Importer une liste (copier-coller)</button>${isAdmin(p)?'<button type="button" data-ct="regles">Échéances des taxes</button>':''}${isAdmin(p)?`<button type="button" data-a="editreg" data-id="${esc(r.id)}">Adapter les colonnes</button>`:''}</div>
+   <nav class="subnav" aria-label="Taxes">${[...taxes,'Toutes'].map(t=>`<a href="#contribuables" data-ct="tx" data-id="${esc(t)}"${S.ct.taxe===t?' aria-current="page"':''}>${esc(t)} <span class="muted">(${t==='Toutes'?ctListe().length:ctListe().filter(e=>e.v?.taxe===t).length})</span></a>`).join('')}</nav>
+   <div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)"><label><span>Année</span><select id="ctan">${sel([y-1,y,y+1].map(a=>[a,a]),an)}</select></label><label><span>Rechercher</span><input id="ctq" type="search" value="${esc(S.ct.q)}" placeholder="Nom, nature, adresse, contact, numéro"></label><label><span>Situation</span><select id="ctf">${sel([['retard','En retard ou à relancer'],['ok','À jour ou payé'],['justif','Justificatif à fournir']],S.ct.f,'Toutes')}</select></label></div>
+   <div id="ctbody">${ctBody(p)}</div></div></section>`;
+}
+function ctBody(p){
+  const r=ctReg(),an=ctAn(),t=S.ct.taxe,q=S.ct.q.toLowerCase();
+  if(t==='Toutes'){const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
+    const rows=taxes.map(tx0=>{const L=ctListe().filter(e=>e.v?.taxe===tx0).map(e=>ctCalc(e,an));return{t:tx0,n:L.length,att:L.reduce((a,c)=>a+c.att,0),attD:L.reduce((a,c)=>a+c.attD,0),enc:L.reduce((a,c)=>a+c.enc,0),ret:L.filter(c=>/c-rouge|c-orange/.test(c.et[1])&&!/justificatif/.test(c.et[0])).length}});
+    const T=k=>rows.reduce((a,x)=>a+x[k],0);
+    return`<div class="grid">${kpiCard('Contribuables',String(T('n')),'Toutes taxes','#2370cd','▤')}${kpiCard('Encaissé '+an,nf(T('enc')),'FCFA','#2e9d63','✓')}${kpiCard('Taxe due à ce jour',nf(T('attD')),'Taux de recouvrement : '+(ftx(tx(T('enc'),T('attD')))||'0 %'),'#e08a1e','%')}${kpiCard('À relancer ou en retard',String(T('ret')),'Contribuables','#c62828','!')}</div>
+     <div class="scroll"><table class="stack"><thead><tr><th>Taxe</th><th>Contribuables</th><th>Taxe due sur l'année</th><th>Taxe due à ce jour</th><th>Encaissé</th><th>Taux</th><th>Reste à recouvrer</th><th>À relancer ou en retard</th></tr></thead><tbody>
+     ${rows.map(x=>`<tr><td><a href="#contribuables" data-ct="tx" data-id="${esc(x.t)}"><b>${esc(x.t)}</b></a></td><td class="num">${x.n}</td><td class="num">${nf(x.att)}</td><td class="num">${nf(x.attD)}</td><td class="num">${nf(x.enc)}</td><td>${ftx(tx(x.enc,x.attD))}${bar(tx(x.enc,x.attD))}</td><td class="num">${nf(Math.max(0,x.attD-x.enc))}</td><td class="num">${x.ret}</td></tr>`).join('')}</tbody></table></div>`}
+  const cf=ctCfg(t),extra=champs(r).filter(f=>f.tab&&!CT_STD.includes(f.k));
+  let L=ctListe().filter(e=>e.v?.taxe===t).map(e=>({e,c:ctCalc(e,an)}));
+  const all=L;
+  if(q)L=L.filter(({e})=>[e.ref,...Object.values(e.v||{})].join(' ').toLowerCase().includes(q));
+  if(S.ct.f==='retard')L=L.filter(({c})=>/c-rouge|c-orange/.test(c.et[1])&&!/justificatif/.test(c.et[0]));else if(S.ct.f==='ok')L=L.filter(({c})=>c.et[1]==='c-vert');else if(S.ct.f==='justif')L=L.filter(({c})=>c.sansJ);
+  L.sort((a,b)=>(parseInt(a.e.v?.numero,10)||1e9)-(parseInt(b.e.v?.numero,10)||1e9));
+  const S0=k=>all.reduce((a,x)=>a+x.c[k],0),ret=all.filter(x=>x.c.et[1]==='c-rouge').length,rel=all.filter(x=>x.c.et[1]==='c-orange'&&!/justificatif/.test(x.c.et[0])).length;
+  const kp=`<div class="grid">${kpiCard('Contribuables',String(all.length),t,'#2370cd','▤')}${kpiCard(cf.mens?'Taxe due à ce jour':'Taxes dues (titres)',nf(S0('attD')),cf.mens?'FCFA, mois échus de '+an:'FCFA, année '+an,'#2370cd','◆')}${kpiCard('Encaissé',nf(S0('enc')),'Taux : '+(ftx(tx(S0('enc'),S0('attD')))||'0 %'),'#2e9d63','✓')}${kpiCard('Reste à recouvrer',nf(S0('reste')),ret+' en retard, '+rel+' à relancer','#c62828','!')}</div>`;
+  const head=`<th>N°</th><th>Nature</th><th>Personne</th><th>Responsable</th><th>Adresse</th><th>Contact</th><th>${cf.mens?'Taxe due (par mois)':'Taxe due'}</th>${extra.map(f=>`<th>${esc(f.l)}</th>`).join('')}${cf.mens?`<th>Mois payés en ${an}</th>`:'<th>Payé</th><th>Reste</th>'}<th>Situation</th><th>Relances</th><th></th>`;
+  const mois=c=>`<div class="ctm">${CT_MOIS.map((m,i)=>{const n=i+1,ok=c.payes.has(n),du=n>=c.deb&&n<=c.fin;return`<span class="${ok?'ok':du?'ko':n===c.cour?'co':n<c.deb?'na':'fu'}" title="${m} : ${ok?'payé':du?'impayé':n===c.cour?'à payer avant le '+c.cf.jour:n<c.deb?'non assujetti':'à venir'}">${m.slice(0,1)}</span>`}).join('')}</div>`;
+  const rows=L.map(({e,c})=>{const v=e.v||{};return`<tr><td>${esc(v.numero||'')}</td><td><b>${esc(v.nature||'')}</b></td><td>${esc(v.personne||'')}</td><td>${esc(v.responsable||'')}</td><td>${esc(v.adresse||'')}</td><td style="white-space:nowrap">${v.telephone?`<a href="tel:${esc(String(v.telephone).replace(/\s/g,''))}">${esc(v.telephone)}</a>`:''}</td><td class="num">${nf(c.m)}</td>${extra.map(f=>`<td>${valHtml(f,v[f.k])}</td>`).join('')}
+    ${cf.mens?`<td>${mois(c)}<span class="muted" style="font-size:12px">${nf(c.enc)} encaissés${c.reste?', reste '+nf(c.reste):''}</span></td>`:`<td class="num">${nf(c.enc)}${c.der?`<br><span class="muted" style="font-size:12px">le ${fmtD(c.der)}</span>`:''}</td><td class="num"><b>${nf(c.reste)}</b></td>`}
+    <td><span class="tag ${c.et[1]}">${esc(c.et[0])}</span></td><td class="num">${c.R.length}${c.derR?`<br><span class="muted" style="font-size:12px">${fmtD(c.derR)}</span>`:''}</td>
+    <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="sm pri" type="button" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button class="sm" type="button" data-ct="rel" data-id="${esc(e.id)}">Relancer</button><button class="sm" type="button" data-ct="voir" data-id="${esc(e.id)}">Fiche</button></div></td></tr>`}).join('');
+  return kp+(L.length?`<div class="scroll"><table class="stack"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="note">${all.length?'Aucun contribuable ne correspond à la recherche.':`Aucun contribuable ${esc(t)} enregistré. Ajoutez-les un par un ou importez votre liste.`}</p>`)+
+   `<p class="muted" style="font-size:14px">${cf.mens?`Carrés : vert = mois payé, rouge = mois échu impayé, orange = mois en cours${cf.jour?' à payer avant le '+cf.jour:''}, gris = à venir. `:''}${ctRegleTxt(t)} Chaque encaissement peut être inscrit en même temps dans les recouvrements quotidiens, qui alimentent Finances et le tableau de bord.</p>`;
+}
+function ctNouveau(){
+  const r=ctReg();if(!r)return;const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP';S.cb.svc=(r.services||[])[0]||S.cb.svc;
+  formEntree(r.id);const f=df.elements;if(f.v_taxe)f.v_taxe.value=t;if(f.v_numero&&!f.v_numero.value)f.v_numero.value=ctNum(t);if(f.v_etat&&!f.v_etat.value)f.v_etat.value='Actif';
+  f.v_taxe?.addEventListener('change',()=>{if(f.v_numero)f.v_numero.value=ctNum(f.v_taxe.value)});
+}
+function ctLigne(t){const L=ligRecOpts().map(o=>Array.isArray(o)?o[0]:o),re=/hall|march/i.test(t)?/hall|march|droits de place/i:/abattage/i.test(t)?/abattage/i:/mise en valeur/i.test(t)?/mise en valeur/i:/construire|urbanis/i.test(t)?/construire|urbanis/i:/OVP/i.test(t)?/OVP|locations sur la voie publique/i:/ODP/i.test(t)?/ODP|occupation du domaine public/i:/PUB/i.test(t)?/publicit|\bPUB\b/i:null;return re?L.find(x=>re.test(x))||'':''}
+async function ctRecouv(e,d,montant,txt){
+  const rr=reg('recouvrements');if(!rr)return;const cs=champs(rr),v={};
+  for(const f of cs){if(f.k==='date')v.date=d;else if(f.k==='ligne')v.ligne=ctLigne(e.v?.taxe);else if(f.k==='montant')v.montant=montant;else if(/obs|libell|detail|objet/i.test(f.k))v[f.k]=txt;else v[f.k]=''}
+  const now=new Date().toISOString(),qui=fullName(realProfile()),pre=(rr.prefixe||'RCV')+'-'+d.slice(0,4)+'-',max=S.entrees.filter(x=>x.registreId===rr.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0);
+  const p=profile();await S.db.collection('entrees').add({registreId:rr.id,ref:pre+String(max+1).padStart(4,'0'),serviceId:(rr.services||[])[0]||e.serviceId,bureauId:p?.bureauId||e.bureauId||'',v,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Création depuis le suivi des contribuables'}]});
+}
+function ctPayer(id){
+  const e=S.entrees.find(x=>x.id===id);if(!e)return;const an=ctAn(),c=ctCalc(e,an),v=e.v||{};
+  const premier=c.cf.mens?(c.imp[0]||[...Array(12).keys()].map(i=>i+1).find(n=>n>=c.deb&&!c.payes.has(n))||''):'';
+  const moisH=c.cf.mens?`<div style="margin:6px 0 10px"><span style="font-weight:600">Mois payés (${an})</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${CT_MOIS.map((m,i)=>{const n=i+1,deja=c.payes.has(n);return`<label class="row" style="font-weight:500;gap:4px;${deja?'opacity:.5':''}"><input type="checkbox" class="ctmois" value="${n}" style="width:auto;min-height:0"${deja?' disabled checked':n===premier?' checked':''}> ${m}</label>`}).join('')}</div></div>`:'';
+  const ligne=ctLigne(v.taxe);
+  openForm(`Encaisser · ${esc(v.taxe||'')} n° ${esc(v.numero||'')} · ${esc(v.responsable||v.nature||'')}`,[
+    {k:'d',l:'Date du paiement',t:'date',req:1},{k:'montant',l:'Montant payé (FCFA)',t:'number',req:1},
+    {k:'mode',l:'Mode de paiement',t:'select',o:['Espèces','Chèque','Virement','Mobile money'].map(x=>[x,x])},
+    {k:'justif',l:'Justificatif',t:'select',o:['Quittance','Dépôt de chèque','Reçu','Ordre de virement'].map(x=>[x,x])},
+    {k:'ref',l:'Numéro de quittance ou de chèque (laisser vide si pas encore remis)',w:1},{k:'piece',l:'Copie du justificatif (photo ou PDF, facultatif)',t:'file',w:1}],
+    {d:todayStr(),montant:c.cf.mens?(premier?c.m:'')||'':(c.reste||c.m||''),mode:'Espèces',justif:'Quittance'},async f=>{
+    const montant=Math.round(+f.montant||0);if(!(montant>0))return'Indiquez le montant payé.';
+    if(c.cf.unefois&&c.m&&montant!==c.reste)return`Cette taxe se paie en une seule fois : le montant doit être celui du titre, ${nf(c.reste)} FCFA.`;
+    const mois=c.cf.mens?[...df.querySelectorAll('.ctmois:checked:not(:disabled)')].map(x=>+x.value):[];if(c.cf.mens&&!mois.length)return'Cochez le ou les mois payés.';
+    let piece='';const fi=df.querySelector('[name=piece]')?.files?.[0];if(fi){try{piece=(await CM.assets.upload(fi)).id}catch(x){return'Justificatif refusé par le serveur : '+(x?.message||'erreur')}}
+    const now=new Date().toISOString(),qui=fullName(realProfile());
+    const pay=[...(e.pay||[]),{d:f.d,annee:an,mois,montant,mode:f.mode,justif:f.justif,ref:f.ref||'',piece,par:qui,le:now}];
+    const h=(Array.isArray(e.hist)?e.hist:[]).slice(-29);h.push({d:now,qui,txt:`Paiement ${nf(montant)} FCFA${mois.length?' ('+mois.map(n=>CT_MOIS[n-1]).join(', ')+' '+an+')':''}`});
+    await S.db.doc('entrees/'+e.id).update({pay,hist:h,majLe:now,majPar:qui});
+    if(df.querySelector('#ctrec')?.checked){try{await ctRecouv(e,f.d,montant,`${v.taxe} n° ${v.numero||''} · ${v.responsable||v.nature||''}${f.ref?' · '+f.justif+' '+f.ref:''}`)}catch(x){toast('Paiement enregistré, mais l\'inscription aux recouvrements a été refusée.');return true}}
+    toast('Paiement enregistré');return true;
+  },moisH+`<label class="row" style="font-weight:500;gap:6px"><input type="checkbox" id="ctrec" style="width:auto;min-height:0"${ligne?' checked':''}> Inscrire aussi dans les recouvrements quotidiens${ligne?' (ligne '+esc(ligne)+')':' (aucune ligne du budget trouvée pour cette taxe)'}</label>`);df.dataset.ctid=id;if(c.cf.unefois&&c.m&&df.elements.montant){df.elements.montant.value=c.reste;df.elements.montant.readOnly=true;df.elements.montant.insertAdjacentHTML('afterend','<small class="muted">Paiement en une seule fois (pas de tranches) : montant du titre.</small>')}
+}
+document.addEventListener('change',e=>{if(!e.target.classList?.contains('ctmois'))return;const id=df.dataset.ctid,x=S.entrees.find(y=>y.id===id);if(!x)return;const n=df.querySelectorAll('.ctmois:checked:not(:disabled)').length,m=+x.v?.montant||0;if(m&&df.elements.montant)df.elements.montant.value=n*m||''});
+function ctRelancer(id){
+  const e=S.entrees.find(x=>x.id===id);if(!e)return;const v=e.v||{},an=ctAn();
+  openForm(`Relance · ${esc(v.taxe||'')} n° ${esc(v.numero||'')} · ${esc(v.responsable||v.nature||'')}`,[{k:'d',l:'Date de la relance',t:'date',req:1},{k:'moyen',l:'Moyen',t:'select',o:['Appel téléphonique','SMS ou WhatsApp','Lettre de relance','Visite sur place','Mise en demeure'].map(x=>[x,x])},{k:'prochaine',l:'Prochaine relance prévue',t:'date'},{k:'obs',l:'Réponse du contribuable, engagement de paiement',t:'area',w:1}],{d:todayStr()},async f=>{
+    const now=new Date().toISOString(),qui=fullName(realProfile()),rel=[...(e.rel||[]),{d:f.d,annee:an,moyen:f.moyen,prochaine:f.prochaine||'',obs:f.obs||'',par:qui}];
+    const h=(Array.isArray(e.hist)?e.hist:[]).slice(-29);h.push({d:now,qui,txt:`Relance (${f.moyen})`});
+    await S.db.doc('entrees/'+e.id).update({rel,hist:h,majLe:now,majPar:qui});toast('Relance enregistrée');return true});
+}
+function ctVoir(id){
+  const e=S.entrees.find(x=>x.id===id),r=ctReg();if(!e||!r)return;const v=e.v||{},an=ctAn(),c=ctCalc(e,an);onSave=null;
+  df.innerHTML=`<h2>${esc(v.taxe||'')} n° ${esc(v.numero||'')} · ${esc(v.responsable||v.nature||'')}</h2><p class="row"><span class="tag ${c.et[1]}">${esc(c.et[0])}</span><span class="muted">${esc(e.ref||'')}</span></p>
+   <table class="stack"><tbody>${champs(r).map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${valHtml(f,v[f.k])}</td></tr>`).join('')}<tr><th>Encaissé en ${an}</th><td>${nf(c.enc)} FCFA</td></tr><tr><th>Reste dû à ce jour</th><td><b>${nf(c.reste)} FCFA</b></td></tr></tbody></table>
+   <h3 style="margin-top:18px">Paiements</h3>${(e.pay||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Montant</th><th>Mois</th><th>Mode</th><th>Justificatif</th><th>Saisi par</th></tr></thead><tbody>${(e.pay||[]).slice().sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<tr><td>${fmtD(x.d)}</td><td class="num">${nf(x.montant)}</td><td>${(x.mois||[]).map(n=>CT_MOIS[n-1]).join(', ')||'Année '+x.annee}</td><td>${esc(x.mode||'')}</td><td>${x.ref?esc(x.justif+' n° '+x.ref):'<span class="tag c-orange">À fournir</span>'}${x.piece?` <a href="${blobUrl(x.piece)}" target="_blank" rel="noopener">📎 Voir</a>`:''}</td><td>${esc(x.par||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement enregistré.</p>'}
+   <h3 style="margin-top:18px">Relances</h3>${(e.rel||[]).length?`<ul style="padding-inline-start:18px">${(e.rel||[]).slice().reverse().map(x=>`<li>${fmtD(x.d)} · ${esc(x.moyen)} · ${esc(x.par||'')}${x.obs?' : '+esc(x.obs):''}${x.prochaine?` · prochaine relance le ${fmtD(x.prochaine)}`:''}</li>`).join('')}</ul>`:'<p class="muted">Aucune relance.</p>'}
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-ct="edit" data-id="${esc(e.id)}">Modifier le contribuable</button><button type="button" class="pri" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button type="button" data-a="close">Fermer</button></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+function ctImport(){
+  const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
+  const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
+  openForm('Importer une liste de contribuables',[{k:'taxe',l:'Taxe',t:'select',o:taxes.map(x=>[x,x]),req:1},{k:'txt',l:'Lignes copiées depuis Excel (une ligne par contribuable)',t:'area',w:1}],{taxe:t},async f=>{
+    const lignes=String(f.txt||'').split(/\r?\n/).map(l=>l.split('\t').map(x=>x.trim())).filter(c=>c.some(Boolean));
+    if(!lignes.length)return'Collez au moins une ligne.';
+    const now=new Date().toISOString(),qui=fullName(realProfile()),svc=(r.services||[])[0]||'',p=profile(),pre=(r.prefixe||'CTB')+'-'+todayStr().slice(0,4)+'-';
+    let max=S.entrees.filter(x=>x.registreId===r.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0),num=+ctNum(f.taxe)-1,n=0;
+    for(const c of lignes){if(/^n[°o•]?$|^num/i.test(c[0]||'')&&/nature/i.test(c[1]||''))continue;
+      const mt=+String(c[6]||'').replace(/[^\d]/g,'')||0,pers=/mor/i.test(c[2]||'')?'Morale':/phy/i.test(c[2]||'')?'Physique':(c[2]||'');
+      const v={taxe:f.taxe,numero:c[0]||String(++num),nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',observations:c[7]||''};
+      await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(++max).padStart(4,'0'),serviceId:svc,bureauId:p?.bureauId||'',v,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Import'}]});n++}
+    await log('Création','Contribuables',`${n} contribuables ${f.taxe} importés`);toast(`${n} contribuables importés`);return true;
+  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N°, Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Montant${'' } (mensuel pour l'OVP, annuel pour les autres taxes), Observations. Dans Excel, sélectionnez les lignes, copiez, puis collez ici.</p>`);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct,id=b.dataset.id;
+  if(a==='tx'){e.preventDefault();S.ct=S.ct||{q:'',f:''};S.ct.taxe=id;S.ct.f='';render()}
+  else if(a==='new')ctNouveau();else if(a==='import')ctImport();else if(a==='pay')ctPayer(id);else if(a==='rel')ctRelancer(id);else if(a==='voir')ctVoir(id);else if(a==='regles')ctRegles();
+  else if(a==='edit'){const x=S.entrees.find(y=>y.id===id);if(x)formEntree(x.registreId,id)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='ctq'&&S.ct){S.ct.q=e.target.value;$('#ctbody').innerHTML=ctBody(profile())}});
+document.addEventListener('change',e=>{if(!S.ct)return;if(e.target.id==='ctan'){S.ct.an=+e.target.value;$('#ctbody').innerHTML=ctBody(profile())}else if(e.target.id==='ctf'){S.ct.f=e.target.value;$('#ctbody').innerHTML=ctBody(profile())}});
+async function migrCtb(){
+  if(S.migrCt||S.params.migrCtb||!S.paramsOk||!S.loaded.divs||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length||!S.divs.length)return;S.migrCt=true;
+  try{if(!reg('contribuables')){const rc=reg('recouvrements'),svc=(rc?.services||[])[0]||S.divs.find(d=>/\bDAGF\b|administration g[ée]n[ée]rale/i.test((d.sigle||'')+' '+(d.nom||'')+' '+d.id))?.id||'dagf';
+    await S.db.doc('registres/contribuables').set({nom:'Contribuables recensés (OVP, ODP, PUB)',prefixe:'CTB',ordre:28,portee:'services',services:[svc],saisiePar:rc?.saisiePar||[],actif:true,
+      description:'Liste des contribuables par taxe. Les paiements, relances et retards se suivent dans la rubrique Contribuables du menu SUIVI.',
+      champs:[{k:'taxe',l:'Taxe',t:'liste',req:1,tab:1,o:CT_TAXES},{k:'numero',l:'N°',t:'texte',req:0,tab:1},{k:'nature',l:'Nature (activité, support, emplacement)',t:'texte',req:1,tab:1},{k:'personne',l:'Personne physique ou morale',t:'liste',req:0,tab:1,o:['Physique','Morale']},{k:'responsable',l:'Nom et prénom du responsable',t:'texte',req:1,tab:1},{k:'adresse',l:'Adresse',t:'texte',req:0,tab:1},{k:'telephone',l:'Contact',t:'telephone',req:0,tab:1},{k:'montant',l:CT_LIB_TD,t:'montant',req:1,tab:1},{k:'date_debut',l:'Assujetti depuis le (vide : date d\'enregistrement)',t:'date',req:0,tab:0},{k:'etat',l:'État',t:'liste',req:0,tab:0,o:['Actif','Radié']},{k:'observations',l:'Observations',t:'texte_long',req:0,tab:0}],
+      statut:'',echeance:'',seuil:3,clos:[],agent:'',majLe:new Date().toISOString()})}
+    await S.db.doc('parametres/commune').update({migrCtb:new Date().toISOString()});
+    await log('Création','Cahiers de bord','Registre des contribuables (OVP, ODP, PUB)');
+  }catch(x){console.warn('migration contribuables',x);S.migrCt=false}
+}
+function ctRegleTxt(t){const c=ctCfg(t);return c.spont?`${t} : taxe spontanée, payée à la demande du contribuable, sans échéance.`:c.mens?`${t} : taxe mensuelle, chaque mois à payer${c.jour?' avant le '+c.jour+' du mois':''}.`:(c.ech?`${t} : taxe annuelle, à payer au plus tard le ${c.ech.slice(3)}/${c.ech.slice(0,2)}, sous peine de pénalité`:`${t} : taxe annuelle sans date limite, suivie avec relances jusqu'au paiement et au justificatif`)+(c.unefois?' ; le titre se paie en une seule fois, sans tranches.':'.')}
+function ctRegles(){
+  const r=ctReg();if(!r)return;const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES),F=[],V={};
+  taxes.forEach((t,i)=>{const g=ctRegle(t);F.push({k:'_h'+i,l:esc(t),t:'h'},{k:'per'+i,l:'Périodicité',t:'select',o:[['mois','Mensuelle'],['an','Annuelle'],['spont','Spontanée (à la demande, sans échéance)']]},{k:'jour'+i,l:'Payer avant le (jour du mois)',t:'number',si:{k:'per'+i,v:'mois'}},{k:'ech'+i,l:'Date limite annuelle (JJ/MM, vide si aucune)',si:{k:'per'+i,v:'an'}},{k:'une'+i,l:'Paiement',t:'select',o:[['1','En une seule fois (pas de tranches)'],['0','Tranches acceptées']],si:{k:'per'+i,v:'an'}});
+    V['per'+i]=g.per;V['jour'+i]=g.jour||'';V['ech'+i]=g.ech?g.ech.slice(3)+'/'+g.ech.slice(0,2):'';V['une'+i]=g.unefois?'1':'0'});
+  openForm('Échéances des taxes',F,V,async v=>{const o={};
+    for(let i=0;i<taxes.length;i++){const per=v['per'+i]||'an',j=+v['jour'+i]||0,e=String(v['ech'+i]||'').trim();let ech='';
+      if(per==='mois'&&(j<0||j>31))return`${taxes[i]} : le jour doit être compris entre 1 et 31.`;
+      if(per==='an'&&e){const m=e.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})$/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return`${taxes[i]} : écrivez la date limite sous la forme JJ/MM, par exemple 31/03.`;ech=String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}
+      o[taxes[i]]=per==='mois'?{per,jour:j}:per==='an'?{per,ech,unefois:v['une'+i]==='1'?1:0}:{per}}
+    await S.db.doc('parametres/commune').update({ctRegles:o});await log('Modification','Contribuables','Échéances des taxes');toast('Échéances enregistrées');return true},
+   '<p class="muted" style="font-size:14px">Pour ajouter une nouvelle taxe à la liste, utilisez « Adapter les colonnes » (champ Taxe), puis revenez ici régler son échéance.</p>');
+}
+async function migrCtb2(){
+  const r=reg('contribuables');if(S.migrCt2||S.params.migrCtb2||!S.paramsOk||!isAdmin(realProfile())||!r)return;S.migrCt2=true;
+  try{const ch=champs(r).map(f=>({...f})),tf=ch.find(f=>f.k==='taxe');
+    if(tf){const o=tf.o||[];const add=CT_TAXES.filter(t=>!o.includes(t));if(add.length){tf.o=[...o,...add];await S.db.doc('registres/contribuables').update({champs:ch})}}
+    await S.db.doc('parametres/commune').update({migrCtb2:new Date().toISOString()});
+  }catch(x){console.warn('migration contribuables 2',x);S.migrCt2=false}
+}
+
+async function migrCtb3(){
+  const r=reg('contribuables');if(S.migrCt3||S.params.migrCtb3||!S.paramsOk||!isAdmin(realProfile())||!r)return;S.migrCt3=true;
+  try{const ch=champs(r).map(f=>({...f})),mf=ch.find(f=>f.k==='montant');if(mf&&mf.l!==CT_LIB_TD){mf.l=CT_LIB_TD;await S.db.doc('registres/contribuables').update({champs:ch})}
+    const R0=S.params.ctRegles;const up={migrCtb3:new Date().toISOString()};if(R0&&R0.ODP&&R0.ODP.unefois==null)up.ctRegles={...R0,ODP:{...R0.ODP,unefois:1}};
+    await S.db.doc('parametres/commune').update(up);
+  }catch(x){console.warn('migration contribuables 3',x);S.migrCt3=false}
+}
 
 /* ---------- tableau de bord ---------- */
 const short=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
@@ -1567,9 +1747,9 @@ function vPilotage(p){
 const VISION0='BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF';
 function sideCal(p){const sc=$('#sidecal');if(!sc)return;try{if(!p||!ready()){sc.innerHTML='';return}const E=evenements(p),t=todayStr(),[y,m]=t.split('-').map(Number),nx=E.filter(e=>e.d>=t).slice(0,3);
  sc.innerHTML=`<div class="sch"><span>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</span><a href="#cahiers">Agenda</a></div>${calHtmlMini(E)}${nx.map(e=>`<div class="sev"><b>${esc(fmtD(e.d).slice(0,5))}${e.h?' '+esc(e.h):''}</b> ${esc(String(e.t).slice(0,48))}</div>`).join('')}`}catch(x){sc.innerHTML=''}}
-const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',finances:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
+const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',contribuables:'Suivi',finances:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
 const SECO=['Accueil','Suivi','Documentation','Administration'];
-const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','finances','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
+const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','finances','contribuables','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
 const navTrie=L=>L.map((n,i)=>[n,NAVORD.includes(n[0])?NAVORD.indexOf(n[0]):100+i]).sort((a,b)=>(SECO.indexOf(SECN[a[0][0]])-SECO.indexOf(SECN[b[0][0]]))||a[1]-b[1]).map(x=>x[0]);
 
 /* ---------- tableau de bord d'accueil ---------- */
@@ -1703,7 +1883,7 @@ const RH={statut:['Fonctionnaire','Contractuel','Journalier','Stagiaire','Volont
   position:['En activité','En congé','Suspendu','Détaché','En disponibilité','Sorti des effectifs'],
   postes:['Secrétaire municipal','Chef de Cabinet','Assistant du Maire','Secrétaire permanent du COS','Chef de la DAGF','Chef du Bureau des Finances et du Budget','Comptable des matières','Chef du Bureau des recettes','Agent de recouvrement','Régisseur de recettes','Chef du Bureau du personnel','Responsable de la Cellule de passation des marchés','Chef de la Division des Services techniques',"Chef de la Division de l'État civil",'Chef du Bureau du courrier, des archives et de la documentation','Responsable informatique','Responsable du BDL et du suivi évaluation du PDC','Agent administratif','Secrétaire de service',"Agent d'état civil",'Agent technique','Chauffeur','Gardien ou agent de sécurité',"Agent d'entretien",'Planton ou agent de liaison','Autre poste']};
 const RHF=[['sexe','Sexe','select',[['F','Femme'],['H','Homme']]],['naissance','Date de naissance','date'],['statut','Statut','select',RH.statut],['categorie','Catégorie ou hiérarchie'],['grade','Grade ou emploi'],
-  ['poste_ref','Poste de référence (manuel)','select',RH.postes],['fiche_signee','Fiche de poste signée','select',['Oui','Non']],['missions','Missions effectives','select',['Oui','Non']],
+  ['poste_ref','Poste type du manuel de procédures','select',RH.postes],['fiche_signee','Fiche de poste signée','select',['Oui','Non']],['missions','Missions effectives','select',['Oui','Non']],
   ['recrutement','Date de recrutement','date'],['acte','Acte de recrutement (référence)'],['contrat','Type de contrat','select',RH.contrat],['fin_contrat','Fin du contrat','date'],
   ['position','Position','select',RH.position],['salaire','Salaire brut mensuel (FCFA)','number'],['adresse','Adresse'],['urgence','Personne à prévenir et contact'],
   ['prestations','Prestations assurées (missions, travaux, services rendus)','area'],['fiche_poste','Fiche de poste : missions et tâches principales','area'],['observations','Observations','area']];
@@ -1723,7 +1903,7 @@ function voirAgent(id){
   const L=[['Matricule',u.matricule],['Fonction ou poste occupé',u.fonction],['Affectation',[bur(u.bureauId)?.nom,div(u.divisionId)?.nom].filter(Boolean).join(' · ')],['Rôle sur la plateforme',ROLES[u.roleCode]?.l],
     ...RHF.filter(f=>f[0]!=='salaire'||voitSalaire(p)).map(f=>[f[1],f[2]==='date'?fmtD(h[f[0]]):f[0]==='sexe'?({F:'Femme',H:'Homme'})[h.sexe]:f[2]==='number'?nf(h[f[0]]):h[f[0]]]),
     ['Âge',ageDe(h.naissance)!=null?ageDe(h.naissance)+' ans':''],['Ancienneté',anc(h.recrutement)],['Date prévue de départ à la retraite',fmtD(retraite(h.naissance))],['Téléphone',u.telephone],['Courriel',u.email]];
-  df.innerHTML=`<h2>${esc(fullName(u))}</h2><p class="row">${rhAlertes(u).map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join('')}${u.rh?.fichePdf?`<a class="btn sm" href="${blobUrl(u.rh.fichePdf)}" target="_blank" rel="noopener">Fiche de poste signée (PDF)</a>`:''}</p>
+  df.innerHTML=`<h2>${esc(fullName(u))}</h2>${u.photoId?`<img src="${blobUrl(u.photoId)}" alt="Photo de ${esc(fullName(u))}" style="width:120px;height:120px;object-fit:cover;border-radius:12px;display:block;margin:0 0 10px">`:''}<p class="row">${rhAlertes(u).map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join('')}${u.rh?.fichePdf?`<a class="btn sm" href="${blobUrl(u.rh.fichePdf)}" target="_blank" rel="noopener">Fiche de poste signée (PDF)</a>`:''}</p>
    <table class="stack"><tbody>${L.filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<tr><th style="width:38%">${esc(x[0])}</th><td style="white-space:pre-line">${esc(x[1])}</td></tr>`).join('')}</tbody></table>
    <div class="row" style="justify-content:flex-end;margin-top:12px">${isAdmin(p)?`<button type="button" data-a="edituser" data-id="${esc(u.id)}">Modifier</button>`:''}<button type="button" class="pri" data-a="close">Fermer</button></div>`;
   if(!dlg.open)dlg.showModal();
@@ -1931,9 +2111,11 @@ function formUser(id){
     const rh={...(u.rh||{})};for(const f of RHF){const x=v['rh_'+f[0]];if(x!==undefined)rh[f[0]]=x}
     const o={rh,prenom:v.prenom,nom:v.nom,matricule:v.matricule,fonction:v.fonction,roleCode:r,niveau:ROLES[r].n,divisionId:v.divisionId,bureauId:v.bureauId,telephone:v.telephone,email:v.email,statut:v.statut||'actif',provisoire:false,majLe:new Date().toISOString()};
     {const er=await takePdf(rh,'fichePdf');if(er)return er}
+    if(v.suppPhoto)o.photoId='';let pe='';try{const er=await takePhoto(o);if(er)return er}catch(x){pe=x?.message||'refusée'}
     if(id)await S.db.doc('utilisateurs/'+id).update(o);else{o.creeLe=o.majLe;await S.db.collection('utilisateurs').add(o)}
-    await log(id?'Modification':'Création','Utilisateur',`${fullName(o)} · ${ROLES[r].l}`);toast('Utilisateur enregistré');return true;
+    await log(id?'Modification':'Création','Utilisateur',`${fullName(o)} · ${ROLES[r].l}`);toast(pe?'Fiche enregistrée, mais la photo a été refusée par le serveur : '+pe:'Utilisateur enregistré');return true;
   },extra);
+  if(S.assets){const ph=u.photoId?blobUrl(u.photoId):'';df.querySelector('h2').insertAdjacentHTML('afterend',`<div class="card" style="display:flex;gap:14px;align-items:center;margin:8px 0 14px">${ph?`<img src="${ph}" alt="Photo actuelle" style="width:84px;height:84px;object-fit:cover;border-radius:12px">`:'<div class="pph" aria-hidden="true" style="width:84px;height:84px">📷</div>'}<div style="flex:1"><label><span>Photo de l'agent${ph?' (laisser vide pour garder la photo actuelle)':''}</span><input type="file" id="fphoto" accept="image/*"></label>${ph?'<label class="row" style="font-weight:500"><input type="checkbox" name="suppPhoto" value="1" style="width:auto;min-height:0"> Retirer la photo</label>':''}</div></div>`)}
   const ds=df.querySelector('[name=divisionId]'),bs=df.querySelector('[name=bureauId]');
   ds.addEventListener('change',()=>{bs.innerHTML=sel(burOpts(ds.value),'','Aucun')});
 }
