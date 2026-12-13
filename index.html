@@ -564,7 +564,7 @@ function refresh(){
   if(S.v==='personnel'&&$('#ptb')&&profile()){header();rows();return}
   if(S.v==='parametres'&&$('#pform')){header();return}
   if(S.v==='taches'&&$('#tkbody')&&!dlg.open){header();tkbody();return}
-  if(S.v==='contribuables'&&$('#ctbody')&&profile()&&S.ct){header();if(!$('#ctbody').contains(document.activeElement))$('#ctbody').innerHTML=ctBody(profile());return}
+  if(S.v==='contribuables'&&$('#ctbody')&&profile()&&S.ct){if(!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'')){render();return}header();if(!$('#ctbody').contains(document.activeElement))$('#ctbody').innerHTML=ctBody(profile());return}
   if(S.v==='finances'&&$('#fbody')&&profile()&&S.finances.length){header();if(!$('#fbody').contains(document.activeElement))$('#fbody').innerHTML=S.fin.tab==='pdc'?finPdc(profile()):S.fin.tab==='recettes'?finRec(profile()):S.fin.tab==='depenses'?finDep(profile()):S.fin.tab==='comptes'?finComptes():finSynth();return}
   render();
 }
@@ -1145,7 +1145,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1537,7 +1537,7 @@ function vContribuables(p){
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES),an=ctAn(),y=+todayStr().slice(0,4);
   return`<section class="band"><div class="wrap">
    <div class="row between"><div><h1>Contribuables et recouvrements</h1><p class="muted">Liste des contribuables recensés par taxe, paiements de l'année, relances et retards. ${S.ct.taxe&&S.ct.taxe!=='Toutes'?esc(ctRegleTxt(S.ct.taxe)):'Les échéances de chaque taxe se règlent avec le bouton « Échéances des taxes ».'}</p></div></div>
-   <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap"><button class="pri" type="button" data-ct="new">+ Nouveau contribuable</button><button type="button" data-ct="import">Importer une liste (copier-coller)</button>${isAdmin(p)?'<button type="button" data-ct="regles">Échéances des taxes</button>':''}${isAdmin(p)?`<button type="button" data-a="editreg" data-id="${esc(r.id)}">Adapter les colonnes</button>`:''}</div>
+   <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap"><button class="pri" type="button" data-ct="new">+ Nouveau contribuable</button>${isAdmin(p)?'<button class="pri" type="button" data-ct="newtaxe">+ Nouvelle taxe</button>':''}<button type="button" data-ct="import">Importer une liste (copier-coller)</button>${isAdmin(p)?'<button type="button" data-ct="regles">Échéances des taxes</button>':''}${isAdmin(p)?`<button type="button" data-a="editreg" data-id="${esc(r.id)}">Adapter les colonnes</button>`:''}</div>
    <nav class="subnav" aria-label="Taxes">${[...taxes,'Toutes'].map(t=>`<a href="#contribuables" data-ct="tx" data-id="${esc(t)}"${S.ct.taxe===t?' aria-current="page"':''}>${esc(t)} <span class="muted">(${t==='Toutes'?ctListe().length:ctListe().filter(e=>e.v?.taxe===t).length})</span></a>`).join('')}</nav>
    <div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)"><label><span>Année</span><select id="ctan">${sel([y-1,y,y+1].map(a=>[a,a]),an)}</select></label><label><span>Rechercher</span><input id="ctq" type="search" value="${esc(S.ct.q)}" placeholder="Nom, nature, adresse, contact, numéro"></label><label><span>Situation</span><select id="ctf">${sel([['retard','En retard ou à relancer'],['ok','À jour ou payé'],['justif','Justificatif à fournir']],S.ct.f,'Toutes')}</select></label></div>
    <div id="ctbody">${ctBody(p)}</div></div></section>`;
@@ -1637,7 +1637,7 @@ function ctImport(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct,id=b.dataset.id;
   if(a==='tx'){e.preventDefault();S.ct=S.ct||{q:'',f:''};S.ct.taxe=id;S.ct.f='';render()}
-  else if(a==='new')ctNouveau();else if(a==='import')ctImport();else if(a==='pay')ctPayer(id);else if(a==='rel')ctRelancer(id);else if(a==='voir')ctVoir(id);else if(a==='regles')ctRegles();
+  else if(a==='new')ctNouveau();else if(a==='import')ctImport();else if(a==='pay')ctPayer(id);else if(a==='rel')ctRelancer(id);else if(a==='voir')ctVoir(id);else if(a==='regles')ctRegles();else if(a==='newtaxe')ctNouvelleTaxe();
   else if(a==='edit'){const x=S.entrees.find(y=>y.id===id);if(x)formEntree(x.registreId,id)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='ctq'&&S.ct){S.ct.q=e.target.value;$('#ctbody').innerHTML=ctBody(profile())}});
@@ -1664,7 +1664,7 @@ function ctRegles(){
       if(per==='an'&&e){const m=e.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})$/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return`${taxes[i]} : écrivez la date limite sous la forme JJ/MM, par exemple 31/03.`;ech=String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}
       o[taxes[i]]=per==='mois'?{per,jour:j}:per==='an'?{per,ech,unefois:v['une'+i]==='1'?1:0}:{per}}
     await S.db.doc('parametres/commune').update({ctRegles:o});await log('Modification','Contribuables','Échéances des taxes');toast('Échéances enregistrées');return true},
-   '<p class="muted" style="font-size:14px">Pour ajouter une nouvelle taxe à la liste, utilisez « Adapter les colonnes » (champ Taxe), puis revenez ici régler son échéance.</p>');
+   '<p class="muted" style="font-size:14px">Pour ajouter une taxe, utilisez le bouton « + Nouvelle taxe ».</p>');
 }
 async function migrCtb2(){
   const r=reg('contribuables');if(S.migrCt2||S.params.migrCtb2||!S.paramsOk||!isAdmin(realProfile())||!r)return;S.migrCt2=true;
@@ -1680,6 +1680,30 @@ async function migrCtb3(){
     const R0=S.params.ctRegles;const up={migrCtb3:new Date().toISOString()};if(R0&&R0.ODP&&R0.ODP.unefois==null)up.ctRegles={...R0,ODP:{...R0.ODP,unefois:1}};
     await S.db.doc('parametres/commune').update(up);
   }catch(x){console.warn('migration contribuables 3',x);S.migrCt3=false}
+}
+async function migrPj(){
+  if(S.migrP||S.params.migrPj||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length||!S.params.migrTel)return;S.migrP=true;
+  try{for(const r of S.registres){let ch=champs(r).map(f=>({...f})),mod=false;
+      const i=ch.findIndex(f=>f.t!=='fichier'&&/pi[eè]ces? (jointe|justificative)/i.test(f.l||''));
+      if(i>=0&&!ch.some(f=>f.t==='fichier')){ch.splice(i+1,0,{k:'piece_fichier',l:'Joindre la pièce (scan, PDF ou photo)',t:'fichier',req:0,tab:0});mod=true}
+      if(r.id==='courrier'){const t=ch.find(f=>f.t==='telephone');if(t&&t.l==='Téléphone'){t.l="Contact (téléphone) de l'expéditeur ou du destinataire";mod=true}}
+      if(mod)await S.db.doc('registres/'+r.id).update({champs:ch,majLe:new Date().toISOString()})}
+    await S.db.doc('parametres/commune').update({migrPj:new Date().toISOString()});
+  }catch(e){console.warn('migration pièces jointes',e);S.migrP=false}
+}
+function ctNouvelleTaxe(){
+  const r=ctReg();if(!r)return;
+  openForm('Nouvelle taxe',[{k:'nom',l:'Nom de la taxe (tel qu\'il apparaîtra dans l\'onglet)',req:1,w:1},{k:'per',l:'Périodicité',t:'select',o:[['mois','Mensuelle'],['an','Annuelle'],['spont','Spontanée (à la demande, sans échéance)']],req:1},
+    {k:'jour',l:'Payer avant le (jour du mois)',t:'number',si:{k:'per',v:'mois'}},{k:'ech',l:'Date limite annuelle (JJ/MM, vide si aucune)',si:{k:'per',v:'an'}},{k:'une',l:'Paiement',t:'select',o:[['1','En une seule fois (pas de tranches)'],['0','Tranches acceptées']],si:{k:'per',v:'an'}}],{per:'an',une:'1'},async v=>{
+    const nom=String(v.nom||'').replace(/\s+/g,' ').trim();if(!nom)return'Indiquez le nom de la taxe.';
+    const ch=champs(r).map(f=>({...f})),tf=ch.find(f=>f.k==='taxe');if(!tf)return'Le champ Taxe du registre est introuvable.';
+    if((tf.o||[]).some(x=>x.toLowerCase()===nom.toLowerCase()))return'Cette taxe existe déjà.';
+    let rg;if(v.per==='mois'){const j=+v.jour||0;if(j<0||j>31)return'Le jour doit être compris entre 1 et 31.';rg={per:'mois',jour:j}}
+    else if(v.per==='an'){let ech='';const e=String(v.ech||'').trim();if(e){const m=e.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})$/);if(!m||+m[1]<1||+m[1]>31||+m[2]<1||+m[2]>12)return'Écrivez la date limite sous la forme JJ/MM, par exemple 31/03.';ech=String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}rg={per:'an',ech,unefois:v.une==='1'?1:0}}
+    else rg={per:'spont'};
+    tf.o=[...(tf.o||[]),nom];await S.db.doc('registres/'+r.id).update({champs:ch,majLe:new Date().toISOString()});
+    await S.db.doc('parametres/commune').update({ctRegles:{...(S.params.ctRegles||{}),[nom]:rg}});
+    await log('Création','Contribuables','Nouvelle taxe : '+nom);S.ct.taxe=nom;toast('Taxe ajoutée');setTimeout(render,300);return true});
 }
 
 /* ---------- tableau de bord ---------- */
