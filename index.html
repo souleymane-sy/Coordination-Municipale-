@@ -250,6 +250,11 @@ td .row .sm{white-space:nowrap}
 .scroll{border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(15,27,45,.04)}
 .ptable td:first-child{white-space:nowrap}.ptable td:nth-child(2){min-width:240px}[hidden]{display:none!important}
 @media(max-width:600px){td .row{flex-wrap:wrap}.pc-dl{grid-template-columns:1fr}}
+.svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:16px}
+.svc{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--pc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);border-top:5px solid var(--pc);box-shadow:0 4px 14px rgba(15,27,45,.05)}
+.svc-h h3{margin:0;font-size:17px}.svc-h .muted{font-size:13px}
+.svc-k{display:flex;flex-wrap:wrap;gap:6px}.svc-k .tag{font-size:12px}
+.svc-r{list-style:none;margin:0;padding:0}.svc-r li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--pc) 30%,transparent);font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -345,7 +350,7 @@ const burOpts=dv=>S.burs.filter(b=>!dv||b.divisionId===dv).map(b=>[b.id,b.nom||b
 const prov=x=>x&&x.provisoire?' <span class="tag prov">Provisoire</span>':'';
 
 const DOCV=[];
-const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
+const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
 function header(){
   $('#logo').innerHTML=logoHtml(42);
   const p=profile(),h=S.v;
@@ -540,7 +545,7 @@ function render(){
   else{
     const ok=NAV.find(n=>n[0]===S.v);
     if(!ok||!ok[2](p))S.v='espace';
-    const V={espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
+    const V={services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
     if(!V[S.v])S.v='espace';
     h=V[S.v](p);
   }
@@ -851,7 +856,7 @@ function finRec(p){
    <div class="filters" style="grid-template-columns:minmax(0,1fr)"><label><span>Rechercher une ligne</span><input id="fnq" type="search" value="${esc(S.fin.q)}" placeholder="Compte, libellé, chapitre"></label></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Compte</th><th>Ligne budgétaire</th><th>Réalisé 2024</th><th>Réalisé 2025</th><th>Réalisé 2026${s26?' (au '+fmtD(s26.situation)+')':''}</th><th>Prévision 2027</th><th>Saisies quotidiennes 2027</th><th>Recouvré 2027 retenu</th><th>Taux 2027</th>${ed?'<th></th>':''}</tr></thead><tbody>
    ${R.map(o=>`<tr><td>${esc(o.l.c)}</td><td><b>${esc(o.l.l)}</b><br><span class="muted" style="font-size:13px">${esc(o.l.g||'')}</span></td><td class="num">${nf(o.h[2])}</td><td class="num">${nf(o.h[3])}</td><td class="num">${nf(o.h[4])}</td><td class="num"><b>${nf(o.l.p)}</b></td><td class="num">${nf(o.j)}</td><td class="num">${nf(o.r)}${o.x?.dateSit?`<br><span class="muted" style="font-size:12px">au ${fmtD(o.x.dateSit)}</span>`:''}</td><td>${ftx(o.t)}${bar(o.t)}</td>${ed?`<td><button class="sm" data-a="finsaisie" data-id="${esc(exId(o.l))}">Saisir</button></td>`:''}</tr>`).join('')}
-   </tbody></table></div><p class="muted" style="font-size:14px">Les agents saisissent chaque jour les encaissements dans le registre « Recouvrements quotidiens ». Le montant retenu est la situation du receveur quand elle est saisie (bouton Saisir), sinon le total des saisies quotidiennes.</p>`;
+   </tbody></table></div><h2>Suivi au rythme de l'année</h2><p class="muted" style="font-size:14px">Cumul recouvré par ligne comparé au montant attendu à date (cible × part de l'année écoulée).</p>${rythmeBloc(true)}<p class="muted" style="font-size:14px">Les agents saisissent chaque jour les encaissements dans le registre « Recouvrements quotidiens ». Le montant retenu est la situation du receveur quand elle est saisie (bouton Saisir), sinon le total des saisies quotidiennes.</p>`;
 }
 function finDep(p){
   const bp=fdoc('bp-2027');if(!bp)return'';const q=S.fin.q.toLowerCase(),ed=canFinEdit(p);
@@ -1138,7 +1143,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1267,6 +1272,117 @@ document.addEventListener('change',async e=>{
   try{await CM.assets.uploadAs(i.dataset.cmPut,i.files[0]);st.textContent='Rattaché';toast('Fichier rattaché');setTimeout(diagFichiers,800)}
   catch(er){st.textContent='Refusé : '+(er?.message||'erreur');i.disabled=false}
 });
+/* ---------- Suivi des services : un espace par service ---------- */
+const SVC_SUIVI=[
+ {t:'Division des Services techniques (DST)',d:/\bDST\b|services techniques/i,regs:['chantiers','urbanisme','dst_place','dst_desencombrement','dst_hebdo','interventions'],note:'Planification et suivi des chantiers, urbanisme (autorisations de construire et mise en valeur), autorisations de place, désencombrement et autres activités.'},
+ {t:'DAGF · Finances',d:/\bDAGF\b|administration g[ée]n[ée]rale|financ/i,regs:['depenses','recettes','recouvrements'],fin:1,note:'Dépenses : opérations sur toutes les lignes de fonctionnement et d\'investissement. Recettes : cumuls de recouvrement par ligne (OVP, ODP, PUB, Stationnement, Hall et marchés, Fourrière…).'},
+ {t:'Bureau des recettes',d:/\bDAGF\b|administration g[ée]n[ée]rale|financ/i,b:/recettes/i,regs:['recouvrements'],note:'Saisie quotidienne des recouvrements par ligne et suivi des tâches imputées.'},
+ {t:'Cabinet du Maire',d:/cabinet/i,regs:['audiences','agenda','correspondances_maire'],note:'Suivi des instructions, calendrier des audiences, suivi des correspondances adressées au Maire.'},
+ {t:'Bureau Communication',d:/cabinet/i,b:/communication/i,regs:[],note:'Suivi des tâches imputées.'},
+ {t:'Secrétariat municipal',d:/^sm$|secr[ée]tariat municipal/i,regs:['reunions','actes'],note:'Suivi des tâches imputées au Secrétaire municipal.'},
+ {t:'Bureau du courrier',d:/^sm$|secr[ée]tariat municipal|services rattach/i,b:/courrier/i,regs:['courrier'],note:'Réception des courriers et suivi du processus d\'imputation.'},
+ {t:'Bureau informatique',d:/^sm$|secr[ée]tariat municipal|services rattach/i,b:/informatique/i,regs:[],note:'Suivi des tâches imputées.'},
+ {t:'État civil · Centre principal',d:/[ée]tat civil|\bDEC\b/i,regs:['etat_civil'],note:'Données à renseigner chaque vendredi et suivi des imputations.'},
+ {t:'État civil · Centres secondaires',d:/[ée]tat civil|\bDEC\b/i,b:/secondaire/i,regs:['etat_civil'],note:'Renseignements hebdomadaires et suivi des tâches imputées.'},
+ {t:'Cellule de passation des marchés',d:/passation|\bCPM\b/i,regs:[],note:'Suivi des tâches imputées.'},
+ {t:'Suivi et Évaluation du PDC',d:/\bBDL\b|d[ée]veloppement local/i,b:/suivi.*[ée]valuation/i,regs:['pdc'],note:'Suivi des projets du PDC et des tâches imputées.'},
+ {t:'Économie locale et Coopération',d:/\bBDL\b|d[ée]veloppement local/i,b:/[ée]conomie locale|coop[ée]ration/i,regs:['cooperation'],note:'Suivi de la coopération, des partenariats et des tâches imputées.'}];
+function svcDiv(c){return S.divs.find(d=>c.d.test(d.id))||S.divs.find(d=>c.d.test(d.sigle||''))||S.divs.find(d=>c.d.test(d.nom||''))}
+function svcCtx(c,p){const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;
+  const tk=tachesScope(p).filter(t=>b?(S.users.find(u=>u.id===t.resp)?.bureauId===b.id):(inSvc(t.e,d.id)||(t.r.portee==='central'&&t.e.serviceId===d.id)));
+  const ids=[...new Set([...c.regs,...(c.b?[]:S.registres.filter(r=>r.actif!==false&&r.portee!=='central'&&(r.services||[]).includes(d.id)&&!r.imputation).map(r=>r.id))])];
+  return{d,b,tk,R:ids.map(reg).filter(r=>r&&r.actif!==false)}}
+function vSvcTdb(p,i){
+  const c=SVC_SUIVI[i],x=c&&svcCtx(c,p);if(!x)return'<p class="note">Service introuvable.</p>';const{d,b,tk,R}=x;
+  const td=todayStr(),sem=lundi(td),an=td.slice(0,4),pc=(a,n)=>n?Math.round(a*100/n)+' %':'—';
+  const cnt=k=>tk.filter(t=>t.k===k).length,fait=cnt('fait');
+  const sec=(titre,html)=>`<h2 style="margin:26px 0 10px;font-size:18px">${titre}</h2><div class="kpis">${html}</div>`;
+  let h=sec('Instructions et tâches reçues',kpiCard('Enregistrées',String(tk.length),'Toutes origines','#2370cd','▤')+kpiCard('Exécutées',String(fait),'Taux d\'exécution : '+pc(fait,tk.length),'#2e9d63','✓')+kpiCard('En retard',String(cnt('retard')),cnt('proche')+' à échéance proche',cnt('retard')?'#c62828':'#2e9d63','!')+kpiCard('Bloquées',String(cnt('difficulte')),'Difficulté signalée','#7b1fa2','⛔'));
+  const sv=e=>e.serviceId===d.id||inSvc(e,d.id);
+  const act=reg('activites');if(act){const A=S.entrees.filter(e=>e.registreId==='activites'&&sv(e)&&lundi(String(e.v?.semaine||'1970-01-01'))===sem),ex=A.filter(e=>isClos(act,e)&&/ex[ée]cut/i.test(e.v?.[act.statut]||'')).length;
+    h+=sec('Activités de la semaine en cours',kpiCard('Activités prévues',String(A.length),'Semaine du '+fmtD(sem),'#2370cd','▸')+kpiCard('Exécutées',String(ex),'Taux de réalisation : '+pc(ex,A.length),'#2e9d63','✓'))}
+  for(const r of R){if(r.id==='activites'||r.id==='difficultes')continue;
+    const E=S.entrees.filter(e=>e.registreId===r.id),f=champs(r),fd=f.find(x=>x.t==='date');
+    const dt=e=>String(e.v?.[fd?.k]||e.creeLe||'').slice(0,10),Es=E.filter(e=>dt(e)&&lundi(dt(e))===sem),Ea=E.filter(e=>dt(e).startsWith(an));
+    let k=kpiCard('Lignes enregistrées',String(E.length),Es.length+' cette semaine','#2370cd','▤');
+    if(r.statut)k+=kpiCard('Clôturées',String(E.filter(e=>isClos(r,e)).length),pc(E.filter(e=>isClos(r,e)).length,E.length)+' du total','#2e9d63','✓');
+    if(r.echeance){const rt=E.filter(e=>alerte(r,e)==='retard').length;k+=kpiCard('En retard',String(rt),E.filter(e=>alerte(r,e)==='proche').length+' à échéance proche',rt?'#c62828':'#2e9d63','!')}
+    for(const m of f.filter(x=>x.t==='montant').slice(0,1)){const s=a=>a.reduce((z,e)=>z+(+e.v?.[m.k]||0),0);k+=kpiCard(m.l+' '+an,nf(s(Ea))+' F','Cette semaine : '+nf(s(Es))+' F','#e08a00','Σ')}
+    for(const m of f.filter(x=>x.t==='pourcent').slice(0,1)){const v=E.map(e=>+e.v?.[m.k]).filter(z=>!isNaN(z));k+=kpiCard(m.l+' moyen',v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+' %':'—',v.length+' ligne(s) renseignée(s)','#2370cd','◔')}
+    if(!f.some(x=>x.t==='montant'))for(const m of f.filter(x=>x.t==='nombre').slice(0,2)){const s=a=>a.reduce((z,e)=>z+(+e.v?.[m.k]||0),0);k+=kpiCard(m.l,nf(s(Ea)),an+' · cette semaine : '+nf(s(Es)),'#5e35b1','#')}
+    h+=`<h2 style="margin:26px 0 10px;font-size:18px">${esc(r.nom)} <button class="sm" type="button" data-sv="reg" data-d="${esc(d.id)}" data-id="${esc(r.id)}">Ouvrir</button></h2><div class="kpis">${k}</div>`}
+  const dif=reg('difficultes');if(dif){const D=S.entrees.filter(e=>e.registreId==='difficultes'&&sv(e));h+=sec('Difficultés et arbitrages',kpiCard('En attente de décision',String(D.filter(e=>!isClos(dif,e)).length),'Demandes d\'arbitrage','#c62828','?')+kpiCard('Décisions obtenues',String(D.filter(e=>isClos(dif,e)).length),'Arbitrages rendus','#2e9d63','✓'))}
+  return`<button type="button" data-sv="tdb" data-id="">← Tous les services</button><h1 style="margin-top:16px">Tableau de bord · ${esc(c.t)}</h1><p class="muted">${esc(b?(b.responsableLibelle||'Responsable')+' : '+(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||'à désigner'):(d.chefLibelle||'Responsable')+' : '+(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'à désigner'))} · Situation au ${fmtD(td)}. Calculé automatiquement à partir des cahiers de bord.</p>${h}`;
+}
+function vServices(p){
+  if(S.svSel!=null&&S.svSel!=='')return`<section class="band"><div class="wrap">${vSvcTdb(p,+S.svSel)}</div></section>`;
+  const n=lvl(p),T=tachesScope(p),tous=S.registres.filter(r=>r.actif!==false);
+  const cartes=SVC_SUIVI.map((c,i)=>{const d=svcDiv(c);if(!d)return'';if(n>2&&d.id!==p.divisionId)return'';
+    const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;if(c.b&&!b&&!/secondaire/i.test(c.t))return'';
+    const tk=T.filter(t=>b?(S.users.find(u=>u.id===t.resp)?.bureauId===b.id):(inSvc(t.e,d.id)||(t.r.portee==='central'&&t.e.serviceId===d.id)));
+    const cnt=k=>tk.filter(t=>t.k===k).length;
+    const ids=[...new Set([...c.regs,...(c.b?[]:tous.filter(r=>r.portee!=='central'&&(r.services||[]).includes(d.id)&&!r.imputation).map(r=>r.id))])];
+    const R=ids.map(reg).filter(r=>r&&r.actif!==false);
+    const resp=b?(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||''):(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'');
+    return`<article class="svc" style="--pc:${PASTELS[i%PASTELS.length]}">
+     <div class="svc-h"><h3>${esc(c.t)}</h3>${resp?`<span class="muted">${esc(resp)}</span>`:''}</div>
+     <p class="muted" style="font-size:14px;margin:0">${esc(c.note)}</p>
+     <div class="svc-k">${['retard','proche','difficulte','cours','fait'].map(k=>`<span class="tag ${COUL[k][1]}">${COUL[k][0]} : <b>${cnt(k)}</b></span>`).join('')}</div>
+     ${R.length?`<ul class="svc-r">${R.map(r=>{const ne=S.entrees.filter(e=>e.registreId===r.id).length;return`<li><span>${esc(r.nom)}<br><span class="muted" style="font-size:12px">${ne} ligne${ne>1?'s':''} enregistrée${ne>1?'s':''}</span></span><button class="sm" type="button" data-sv="reg" data-d="${esc(d.id)}" data-id="${esc(r.id)}">Ouvrir</button></li>`}).join('')}</ul>`:''}
+     <div class="row" style="gap:6px;margin-top:auto"><button class="sm pri" type="button" data-sv="tdb" data-id="${i}">Tableau de bord</button><button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Tâches imputées (${tk.length})</button>${c.fin&&canFin(p)?`<button class="sm" type="button" data-sv="fin" data-id="depenses">Dépenses par ligne</button><button class="sm" type="button" data-sv="fin" data-id="recettes">Recettes par ligne</button>`:''}</div></article>`}).join('');
+  return`<section class="band"><div class="wrap"><h1>Suivi des services</h1>
+   <p class="muted">Pour chaque service : les tâches qui lui sont imputées, par couleur d'état, et ses activités suivies. Un registre créé dans « Registres » pour un service apparaît ici automatiquement.</p>
+   <div class="svcs">${cartes||'<p class="note">Aucun service dans votre périmètre.</p>'}</div></div></section>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-sv]');if(!b)return;const a=b.dataset.sv;
+  if(a==='reg'){S.cb.svc=b.dataset.d;S.cb.reg=b.dataset.id;S.cb.st='';S.cb.al='';location.hash='#cahiers'}
+  else if(a==='tk'){S.tk.s=lvl(profile())<=3?b.dataset.d:'';S.tk.c='';S.tk.mine=false;location.hash='#taches'}
+  else if(a==='fin'){S.fin.tab=b.dataset.id;location.hash='#finances'}
+  else if(a==='tdb'){S.svSel=b.dataset.id;render();scrollTo(0,0)}
+});
+async function migrSuivi(){
+  if(S.migrS||S.params.migrSuivi||!S.paramsOk||!S.loaded.divs||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length||!S.divs.length)return;S.migrS=true;
+  const now=new Date().toISOString(),dv=re=>S.divs.find(d=>re.test(d.id)||re.test(d.nom||'')||re.test(d.sigle||''))?.id;
+  const dst=dv(/\bDST\b|services techniques/i),cab=dv(/cabinet/i);
+  const ST=['Reçue','En instruction','En cours','Traitée','Rejetée','Classée'];
+  const N=[
+   ['dst_place',dst,{nom:"Demandes d'autorisation de place",prefixe:'PLA',ordre:43,description:"Traitement des demandes d'autorisation de place (occupation du domaine public), du dépôt à la décision.",champs:[{k:'numero',l:'Numéro',t:'texte',req:1,tab:1},{k:'date_depot',l:'Date de dépôt',t:'date',req:1,tab:1},{k:'demandeur',l:'Demandeur',t:'texte',req:1,tab:1},{k:'objet',l:'Objet (activité, emplacement demandé)',t:'texte_long',req:1,tab:1},{k:'localisation',l:'Localisation',t:'texte',req:0,tab:0},{k:'agent',l:'Agent chargé',t:'agent',req:0,tab:0},{k:'echeance',l:'Délai de traitement',t:'date',req:0,tab:1},{k:'statut',l:'Statut',t:'liste',req:1,tab:1,o:['Reçue','En instruction','Accordée','Refusée','Classée']},{k:'observations',l:'Observations',t:'texte_long',req:0,tab:0}],statut:'statut',echeance:'echeance',seuil:5,clos:['Accordée','Refusée','Classée'],agent:'agent'}],
+   ['dst_desencombrement',dst,{nom:'Opérations de désencombrement',prefixe:'DES',ordre:44,totaux:true,description:'Suivi des opérations de désencombrement de la voie publique : sites, date, résultats et suites.',champs:[{k:'date',l:"Date de l'opération",t:'date',req:1,tab:1},{k:'site',l:'Sites ou axes concernés',t:'texte',req:1,tab:1},{k:'nature',l:'Nature',t:'liste',req:1,tab:1,o:['Occupation anarchique','Épaves et véhicules','Étals et cantines','Gravats et dépôts','Autre']},{k:'nb_operations',l:"Nombre d'occupations levées",t:'nombre',req:0,tab:1},{k:'agent',l:'Responsable',t:'agent',req:0,tab:0},{k:'echeance',l:'Prochaine échéance',t:'date',req:0,tab:0},{k:'statut',l:'État',t:'liste',req:1,tab:1,o:['Programmée','En cours','Réalisée','Reportée']},{k:'observations',l:'Résultats et observations',t:'texte_long',req:0,tab:0}],statut:'statut',echeance:'echeance',seuil:3,clos:['Réalisée'],agent:'agent'}],
+   ['correspondances_maire',cab,{nom:'Correspondances adressées au Maire',prefixe:'CORM',ordre:11,saisiePar:[cab],description:'Suivi des correspondances adressées personnellement au Maire : réception, orientation, réponse.',champs:[{k:'numero',l:'Numéro',t:'texte',req:1,tab:1},{k:'date_reception',l:'Date de réception',t:'date',req:1,tab:1},{k:'expediteur',l:'Expéditeur',t:'texte',req:1,tab:1},{k:'objet',l:'Objet',t:'texte_long',req:1,tab:1},{k:'orientation',l:'Orientation ou instruction du Maire',t:'texte_long',req:0,tab:0},{k:'responsable',l:'Suivi par',t:'agent',req:0,tab:0},{k:'echeance',l:'Délai de réponse',t:'date',req:0,tab:1},{k:'statut',l:'Statut',t:'liste',req:1,tab:1,o:['Reçue','Orientée','En cours','Réponse envoyée','Classée']},{k:'observations',l:'Observations',t:'texte_long',req:0,tab:0}],statut:'statut',echeance:'echeance',seuil:3,clos:['Réponse envoyée','Classée'],agent:'responsable'}]];
+  try{
+    for(const[id,svc,o]of N){if(!svc||reg(id))continue;await S.db.doc('registres/'+id).set({...o,portee:'services',services:[svc],actif:true,majLe:now})}
+    await S.db.doc('parametres/commune').update({migrSuivi:now});
+    await log('Création','Cahiers de bord','Autorisations de place, désencombrement, correspondances au Maire');
+  }catch(e){console.warn('migration suivi',e);S.migrS=false}
+}
+/* ---------- Recouvrement au rythme de l'année (cumul par ligne contre la cible du budget) ---------- */
+const EXO=2027;
+function rythmeFrac(){const t=todayStr(),a=Date.parse(EXO+'-01-01T00:00:00Z'),b=Date.parse((EXO+1)+'-01-01T00:00:00Z'),n=Date.parse(t+'T23:59:59Z');return Math.max(0,Math.min(1,(n-a)/(b-a)))}
+function rythmeEtat(r,att){const SA=+(S.params.seuilAlerte||50);if(!att)return['Exercice non commencé','c-gris',null];const i=r/att*100;return i>=100?['Dans le rythme','c-vert',i]:i>=SA?['En retard','c-orange',i]:['Fort retard','c-rouge',i]}
+function rythmeLignes(){const f=rythmeFrac();return finRecRows().filter(o=>o.l.p&&!/^1/.test(String(o.l.c))).map(o=>{const att=o.l.p*f,[et,cls,i]=rythmeEtat(o.r,att);return{...o,att,et,cls,i,ecart:o.r-att}})}
+function rythmeSerie(){const M=Array(12).fill(0);for(const e of S.entrees){if(e.registreId!=='recouvrements')continue;const d=String(e.v?.date||'');if(!d.startsWith(String(EXO)))continue;M[+d.slice(5,7)-1]+=(+e.v?.montant||0)}let c=0;return M.map(v=>c+=v)}
+function rythmeChart(cible){
+  const real=rythmeSerie(),t=todayStr(),mc=t.startsWith(String(EXO))?+t.slice(5,7):(t<EXO+'-01-01'?0:12);
+  const W=640,H=240,L=64,R=16,T=16,B=34,mx=Math.max(cible,...real,1),x=i=>L+(W-L-R)*(i+1)/12,y=v=>T+(H-T-B)*(1-v/mx);
+  const mois=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+  const att=mois.map((_,i)=>cible*(i+1)/12),pts=a=>a.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const grid=[0,.25,.5,.75,1].map(k=>`<line x1="${L}" x2="${W-R}" y1="${y(mx*k)}" y2="${y(mx*k)}" stroke="currentColor" stroke-opacity=".12"/><text x="${L-6}" y="${y(mx*k)+4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".6">${nf(mx*k/1e6)} M</text>`).join('');
+  const lab=mois.map((m,i)=>`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".6">${m}</text>`).join('');
+  const r=real.slice(0,mc),dots=r.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#2e9d63" stroke="var(--card)" stroke-width="2"><title>${mois[i]} : ${nf(v)} F recouvrés (attendu ${nf(att[i])} F)</title></circle>`).join('');
+  return`<div class="row" style="gap:16px;font-size:13px;margin:4px 0"><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#2e9d63" stroke-width="2"/></svg> Cumul recouvré (saisies)</span><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="#8ea0b8" stroke-width="2" stroke-dasharray="5 4"/></svg> Cumul attendu au rythme du budget</span></div>
+   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution du cumul des recouvrements ${EXO} comparé au rythme attendu" style="width:100%;max-width:820px;height:auto;color:var(--ink)">${grid}${lab}
+   <polyline points="${pts(att)}" fill="none" stroke="#8ea0b8" stroke-width="2" stroke-dasharray="5 4"/>${r.length?`<polyline points="${pts(r)}" fill="none" stroke="#2e9d63" stroke-width="2"/>`:''}${dots}</svg>
+   ${tabView(['Mois','Cumul recouvré','Cumul attendu','Écart'],mois.slice(0,Math.max(mc,1)).map((m,i)=>[m,nf(real[i]),nf(att[i]),nf(real[i]-att[i])]))}`;
+}
+function rythmeBloc(complet){
+  const Ls=rythmeLignes(),f=rythmeFrac(),P=Ls.reduce((a,o)=>a+o.l.p,0),Rr=Ls.reduce((a,o)=>a+o.r,0),A=P*f,[et,cls,i]=rythmeEtat(Rr,A);
+  const n=k=>Ls.filter(o=>o.cls===k).length;
+  const k=`<div class="kpis">${kpiCard('Recouvré '+EXO,nf(Rr)+' F',(ftx(tx(Rr,P))||'0 %')+' de la cible ('+nf(P)+' F)','#2e9d63','Σ')}${kpiCard('Attendu à date',nf(A)+' F',Math.round(f*100)+' % de l\'année écoulée','#8ea0b8','⏱')}${kpiCard('Indice de rythme',i==null?'—':Math.round(i)+' %',et,cls==='c-vert'?'#2e9d63':cls==='c-rouge'?'#c62828':cls==='c-orange'?'#e08a00':'#8ea0b8','↗')}${kpiCard('Lignes en retard',String(n('c-rouge')+n('c-orange')),n('c-rouge')+' en fort retard · '+n('c-vert')+' dans le rythme',n('c-rouge')?'#c62828':'#2e9d63','!')}</div>`;
+  const pire=Ls.filter(o=>o.cls!=='c-gris').sort((a,b)=>a.ecart-b.ecart).slice(0,complet?999:8);
+  const tab=pire.length?`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Compte</th><th>Ligne</th><th>Cible ${EXO}</th><th>Cumul recouvré</th><th>Attendu à date</th><th>Écart</th><th>Rythme</th></tr></thead><tbody>${pire.map(o=>`<tr><td>${esc(o.l.c)}</td><td>${esc(o.l.l)}</td><td class="num">${nf(o.l.p)}</td><td class="num">${nf(o.r)}</td><td class="num">${nf(o.att)}</td><td class="num">${nf(o.ecart)}</td><td><span class="tag ${o.cls}">${o.et}${o.i!=null?' · '+Math.round(o.i)+' %':''}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Le rythme se calcule à partir du 1er janvier '+EXO+' (les excédents reportés et prélèvements, comptes de classe 1, ne sont pas suivis au rythme). Chaque saisie du registre « Recouvrements quotidiens » (jour, semaine ou mois) s\'ajoute au cumul de sa ligne.</p>';
+  return k+rythmeChart(P)+(complet?'':'<h3 style="margin:16px 0 0;font-size:16px">Lignes les plus en retard sur le rythme</h3>')+tab;
+}
 
 /* ---------- tableau de bord ---------- */
 const short=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
@@ -1308,6 +1424,7 @@ function vPilotage(p){
   h+=`<p class="row" style="gap:10px;margin-top:10px"><span class="tag c-rouge">Sous ${SA} % : alerte</span><span class="tag c-orange">Entre ${SA} et ${SP} % : à surveiller</span><span class="tag c-vert">${SP} % et plus : performance</span>${adm?'<a href="#parametres">Modifier les seuils</a>':''}</p>`;
   if(bp){
     h+=card('Recouvrement des recettes 2027 par chapitre',`Montant retenu (situation du receveur ou saisies quotidiennes) rapporté à la prévision. Ligne rouge : alerte à ${SA} %. Ligne verte : performance à ${SP} %.`,hbars(recG.filter(x=>x.pp),{sa:SA,sp:SP,aria:'Taux de recouvrement par chapitre'})+tabView(['Chapitre','Prévision','Recouvré','Taux'],recG.map(x=>[esc(x.l),nf(x.pp),nf(x.rr),ftx(x.v)])));
+    h+=card('Recouvrement au rythme de l\'année '+EXO,'Chaque saisie (jour, semaine ou mois) s\'ajoute au cumul de sa ligne. Le cumul est comparé au montant attendu à date : cible du budget × part de l\'année écoulée. Dans le rythme : 100 % et plus ; en retard : entre '+SA+' et 100 % ; fort retard : sous '+SA+' %.',rythmeBloc(false));
     h+=card("Engagement des crédits 2027 par service",`Part des crédits déjà engagés. Le détail des disponibilités est dans <a href="#finances">Finances</a>, onglet Dépenses.`,hbars(depG.filter(x=>x.pp),{sa:SA,sp:SP,aria:"Taux d'engagement par service"})+tabView(['Service','Crédits','Engagé','Mandaté','Taux d\'engagement'],depG.map(x=>[esc(x.l),nf(x.pp),nf(x.e),nf(x.m),ftx(x.v)])));
     const Y=finYears();h+=card('Taux de réalisation des recettes, 2022 à 2027','Recettes réalisées rapportées aux prévisions de chaque année (comptes de gestion, situation 2026, exécution 2027 saisie).',hbars(Y.map(y=>({l:y.lib,v:tx(y.rr,y.rp),sub:`${nf(y.rr)} sur ${nf(y.rp)} FCFA`})),{sa:SA,sp:SP,aria:'Taux de réalisation des recettes par année'})+tabView(['Année','Prévisions','Réalisations','Taux'],Y.map(y=>[esc(y.lib),nf(y.rp),nf(y.rr),ftx(tx(y.rr,y.rp))])));
   }else h+=`<p class="note">Les données financières ne sont pas encore chargées (Finances, bouton « Charger les comptes »).</p>`;
@@ -1332,9 +1449,10 @@ function vPilotage(p){
 const VISION0='BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF';
 function sideCal(p){const sc=$('#sidecal');if(!sc)return;try{if(!p||!ready()){sc.innerHTML='';return}const E=evenements(p),t=todayStr(),[y,m]=t.split('-').map(Number),nx=E.filter(e=>e.d>=t).slice(0,3);
  sc.innerHTML=`<div class="sch"><span>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</span><a href="#cahiers">Agenda</a></div>${calHtmlMini(E)}${nx.map(e=>`<div class="sev"><b>${esc(fmtD(e.d).slice(0,5))}${e.h?' '+esc(e.h):''}</b> ${esc(String(e.t).slice(0,48))}</div>`).join('')}`}catch(x){sc.innerHTML=''}}
-const SECN={espace:'Pilotage',pilotage:'Pilotage',taches:'Pilotage',cahiers:'Pilotage',finances:'Suivi',personnel:'Suivi',administration:'Suivi',organigramme:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Documentation',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
-const SECO=['Pilotage','Suivi','Documentation','Administration'];
-const navTrie=L=>L.map((n,i)=>[n,n[0]==='parametres'?999:i]).sort((a,b)=>(SECO.indexOf(SECN[a[0][0]])-SECO.indexOf(SECN[b[0][0]]))||a[1]-b[1]).map(x=>x[0]);
+const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',finances:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
+const SECO=['Accueil','Suivi','Documentation','Administration'];
+const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','finances','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
+const navTrie=L=>L.map((n,i)=>[n,NAVORD.includes(n[0])?NAVORD.indexOf(n[0]):100+i]).sort((a,b)=>(SECO.indexOf(SECN[a[0][0]])-SECO.indexOf(SECN[b[0][0]]))||a[1]-b[1]).map(x=>x[0]);
 
 /* ---------- tableau de bord d'accueil ---------- */
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
