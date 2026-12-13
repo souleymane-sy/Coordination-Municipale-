@@ -1,7 +1,7 @@
 {
   "name": "COORDINATION & GESTION MUNICIPALE (Commune de Thiaroye sur Mer)",
   "short_name": "Coordination & Gestion",
-  "description": "Coordination, gestion administrative et pilotage municipal de la Commune de Thiaroye sur Mer",
+  "description": "Coordination, gestion administrative et pilotage municipal de la Commune de Thiaroye sur Mer. Conçue et créée par Souleymane SY, Consultant spécialiste en gestion de projets (F’ASTACO Consulting). © 2026 Tous droits réservés.",
   "lang": "fr",
   "start_url": "./#espace",
   "scope": "./",
@@ -25,5 +25,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "author": "Souleymane SY, Consultant spécialiste en gestion de projets (F’ASTACO Consulting)"
 }

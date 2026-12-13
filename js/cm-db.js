@@ -1,4 +1,5 @@
-/* COORDINATION MUNICIPALE : accès à la base Supabase.
+/* COORDINATION & GESTION MUNICIPALE : accès à la base Supabase.
+   Conçue et créée par Souleymane SY, Consultant spécialiste en gestion de projets (F’ASTACO Consulting). © 2026 Souleymane SY. Tous droits réservés.
    Offre à l'application la même interface que la base précédente :
    db.collection(c).add / onSnapshot / orderBy / limit / get, db.doc(c/id).set / update / delete / onSnapshot.
    La rubrique « rh » (dossier administratif) est rangée à part pour que seuls les habilités la lisent. */

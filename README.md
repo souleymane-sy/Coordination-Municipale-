@@ -1,4 +1,6 @@
-# COORDINATION MUNICIPALE (Commune de Thiaroye sur Mer)
+# COORDINATION & GESTION MUNICIPALE (Commune de Thiaroye sur Mer)
+
+Conçue et créée par **Souleymane SY, Consultant spécialiste en gestion de projets** (F’ASTACO Consulting). © 2026 Souleymane SY. Tous droits réservés (voir LICENSE).
 
 Application web installable (Android, iPhone, Windows) de coordination, de gestion administrative et de pilotage municipal.
 
