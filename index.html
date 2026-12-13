@@ -231,6 +231,24 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 .membres{margin-top:10px}.membres ul{list-style:none;margin:6px 0 0;padding:0}.membres li{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .ot-n ul.ot-mb{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 14px}.ot-mb b{display:inline}.ot-mb li{padding:3px 0;border-top:1px dashed color-mix(in srgb,var(--pc) 40%,transparent)}.ot-mb span{font-size:12px;color:var(--muted,#5b6b80)}
 .ot-r{font-size:12px;color:var(--muted,#5b6b80)}.ot-n small b,.ot-n.big small b{display:inline;font-size:inherit}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pc{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--pc) 9%,var(--card));border:1px solid color-mix(in srgb,var(--pc) 35%,transparent);border-top:5px solid var(--pc);box-shadow:0 4px 14px rgba(15,27,45,.05)}
+.pc-h{display:flex;gap:12px;align-items:center}
+.pc-av{width:54px;height:54px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;font-weight:700;font-size:18px;background:color-mix(in srgb,var(--pc) 30%,var(--card));color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--pc) 60%,transparent)}
+.pc-id{min-width:0}.pc-id b{display:block;font-size:16px;line-height:1.25}.pc-id span{display:block;font-size:14px;color:var(--mut);line-height:1.3}
+.pc-tags,.pc-al{display:flex;flex-wrap:wrap;gap:6px}
+.pc-dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0}.pc-dl dt{font-size:12px;color:var(--mut)}.pc-dl dd{margin:0;font-size:14px;font-weight:500}.pc-dl>div:first-child{grid-column:1/-1}
+.pc-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid color-mix(in srgb,var(--pc) 30%,transparent);padding-top:10px;margin-top:auto}
+/* Tableaux : présentation plus lisible partout */
+table:not(.doc table){background:var(--card);border-radius:12px;overflow:hidden}
+thead th{background:color-mix(in srgb,var(--ink) 5%,var(--card));text-transform:uppercase;letter-spacing:.04em;font-size:12px;white-space:nowrap;position:sticky;top:0;z-index:1}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+tbody tr:hover td{background:color-mix(in srgb,#2370cd 6%,transparent)}
+td .row{flex-wrap:nowrap}
+td .row .sm{white-space:nowrap}
+.scroll{border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(15,27,45,.04)}
+.ptable td:first-child{white-space:nowrap}.ptable td:nth-child(2){min-width:240px}[hidden]{display:none!important}
+@media(max-width:600px){td .row{flex-wrap:wrap}.pc-dl{grid-template-columns:1fr}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -442,7 +460,9 @@ function vPerso(p){
     <label><span>Division ou service</span><select id="fd">${sel(divOpts(),S.f.d,'Toutes')}</select></label>
     <label><span>Statut</span><select id="fs">${sel([['actif','Actif'],['suspendu','Suspendu']],S.f.s,'Tous')}</select></label>
    </div>
-   <div class="scroll"><table class="stack"><thead><tr><th>Matricule</th><th>Nom et fonction</th><th>Affectation</th><th>Statut et contrat</th><th>Ancienneté</th><th>Alertes</th><th>Compte</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
+   <div class="row between" style="margin:6px 0 12px"><span></span><div class="seg" role="group" aria-label="Affichage"><button type="button" data-pvue="cartes" ${S.pvue!=='tableau'?'aria-pressed="true"':''}>Fiches</button><button type="button" data-pvue="tableau" ${S.pvue==='tableau'?'aria-pressed="true"':''}>Tableau</button></div></div>
+   <div id="pcards" class="pcards"${S.pvue==='tableau'?' hidden':''}></div>
+   <div class="scroll"${S.pvue==='tableau'?'':' hidden'}><table class="stack ptable"><thead><tr><th>Matricule</th><th>Nom et fonction</th><th>Affectation</th><th>Statut et contrat</th><th>Ancienneté</th><th>Alertes</th><th>Compte</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
   </div></section>`;
 }
 function rows(){
@@ -452,6 +472,15 @@ function rows(){
   $('#pcount').textContent=`${list.length} sur ${scopeUsers(p).length} agent(s) dans votre périmètre`;
   const al=scopeUsers(p).map(rhAlertes);const c=t=>al.filter(a=>a.some(x=>x[1]===t)).length;
   if($('#rhkpi'))$('#rhkpi').innerHTML=kpi(scopeUsers(p).filter(u=>(u.rh?.position||'En activité')!=='Sorti des effectifs').length,'Agents en effectif')+kpi(c('Contrat à échéance')+c('Contrat expiré'),'Contrats expirés ou à échéance (60 jours)')+kpi(c('Retraite dans l\'année')+c('Âge de la retraite atteint'),'Départs à la retraite dans l\'année')+kpi(c('Fiche de poste non signée'),'Fiches de poste non signées');
+
+  const photoDe=u=>{const c=S.presentation?.find(c=>c.userId===u.id&&c.photoId);return c?blobUrl(c.photoId):''};
+  if($('#pcards'))$('#pcards').innerHTML=list.length?list.map((u,i)=>{const h=u.rh||{},ph=photoDe(u),ini=((u.prenom||'?')[0]+(u.nom||'')[0]).toUpperCase(),pos=h.position||(u.statut==='suspendu'?'Suspendu':'En activité'),off=u.statut==='suspendu'||h.position==='Sorti des effectifs',af=[bur(u.bureauId)?.nom,div(u.divisionId)?.sigle||div(u.divisionId)?.nom].filter(Boolean).join(' · ')||'Administration centrale',al=rhAlertes(u);
+    return`<article class="pc" style="--pc:${PASTELS[(Math.max(0,sortDivs().findIndex(d=>d.id===u.divisionId))+(u.divisionId?0:5))%PASTELS.length]}">
+     <div class="pc-h">${ph?`<img class="pc-av" src="${ph}" alt="">`:`<div class="pc-av">${esc(ini)}</div>`}<div class="pc-id"><b>${esc(fullName(u))}</b><span>${esc(u.fonction||h.poste_ref||'Fonction à renseigner')}</span></div></div>
+     <div class="pc-tags"><span class="tag${off?' off':' c-vert'}">${esc(pos)}</span>${u.provisoire?'<span class="tag prov">Provisoire</span>':''}<span class="tag">${esc(ROLES[u.roleCode]?.l||'Agent')}</span></div>
+     <dl class="pc-dl"><div><dt>Affectation</dt><dd>${esc(af)}</dd></div><div><dt>Matricule</dt><dd>${esc(u.matricule||'—')}</dd></div><div><dt>Statut</dt><dd>${esc([h.statut,h.contrat].filter(Boolean).join(' · ')||'—')}</dd></div><div><dt>Ancienneté</dt><dd>${esc(anc(h.recrutement)||'—')}</dd></div></dl>
+     ${al.length?`<div class="pc-al">${al.map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join('')}</div>`:''}
+     <div class="pc-f"><span class="muted" style="font-size:13px">${S.lies.has(u.id)?'✓ Compte rattaché':'Sans compte'}</span><span class="row" style="gap:6px"><button class="sm" data-a="voiragent" data-id="${esc(u.id)}">Fiche</button>${adm?`<button class="sm" data-a="edituser" data-id="${esc(u.id)}">Modifier</button><button class="sm del" data-a="deluser" data-id="${esc(u.id)}">Supprimer</button>`:''}</span></div></article>`}).join(''):'<p class="note">Aucun agent ne correspond.</p>';
   $('#ptb').innerHTML=list.map(u=>{const h=u.rh||{};return`<tr><td>${esc(u.matricule||'')}</td><td><b>${esc(fullName(u))}</b>${u.provisoire?' <span class="tag prov">Provisoire</span>':''}<br><span class="muted">${esc(u.fonction||h.poste_ref||'')}</span><br><span class="muted" style="font-size:12px">${esc(ROLES[u.roleCode]?.l||'')}</span></td><td>${esc([bur(u.bureauId)?.nom,div(u.divisionId)?.sigle||div(u.divisionId)?.nom].filter(Boolean).join(' · ')||'Administration centrale')}</td><td>${esc([h.statut,h.contrat].filter(Boolean).join(' · '))}<br><span class="tag${u.statut==='suspendu'||h.position==='Sorti des effectifs'?' off':''}">${esc(h.position||(u.statut==='suspendu'?'Suspendu':'En activité'))}</span></td><td>${esc(anc(h.recrutement))}</td><td>${rhAlertes(u).map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join(' ')}</td><td>${S.lies.has(u.id)?'Rattaché':'<span class="muted">Non rattaché</span>'}</td><td><span class="row"><button class="sm" data-a="voiragent" data-id="${esc(u.id)}">Fiche</button>${adm?`<button class="sm" data-a="edituser" data-id="${esc(u.id)}">Modifier</button><button class="sm del" data-a="deluser" data-id="${esc(u.id)}">Supprimer</button>`:''}</span></td></tr>`}).join('')||`<tr><td colspan="8" class="muted">Aucun agent ne correspond à la recherche.</td></tr>`;
 }
 function vHab(){
@@ -1142,6 +1171,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='cm-copie'){navigator.clipboard?.writeText(S.copie||'').then(()=>toast('Copié'),()=>toast('Copie refusée : notez les informations.'));return}
   if(t.id==='cm-imp-go'){importer();return}
   if(t.id==='menu-btn'){const h=document.querySelector('header');h.classList.toggle('open');t.setAttribute('aria-expanded',h.classList.contains('open'));return}
+  const pv=t.closest('[data-pvue]');if(pv){S.pvue=pv.dataset.pvue;try{localStorage.setItem('cm-pvue',S.pvue)}catch(x){}render();return}
   const tv=t.closest('[data-tkv]');if(tv){S.tk.vue=tv.dataset.tkv;try{localStorage.setItem('cm-tkvue',S.tk.vue)}catch(x){}render();return}
   if(t.id==='cm-diag'){diagFichiers();return}
   const b=t.closest('[data-cm]');if(!b||!isAdmin(realProfile()))return;const id=b.dataset.id,a=b.dataset.cm;
@@ -1725,6 +1755,7 @@ async function ouvrir(session){
   render();
 }
 try{S.tk.vue=localStorage.getItem('cm-tkvue')||'tableau'}catch(e){S.tk.vue='tableau'}
+try{S.pvue=localStorage.getItem('cm-pvue')||'cartes'}catch(e){S.pvue='cartes'}
 addEventListener('hashchange',()=>{document.querySelector('header')?.classList.remove('open')});
 render();
 (async()=>{
