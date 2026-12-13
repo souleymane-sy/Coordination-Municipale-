@@ -682,7 +682,7 @@ function formDocStatut(k){
 }
 
 /* ---------- cahiers de bord ---------- */
-const TYPESCH=[['texte','Texte court'],['texte_long','Texte long'],['date','Date'],['heure','Heure'],['nombre','Nombre'],['montant','Montant (FCFA)'],['pourcent','Pourcentage'],['liste','Liste de choix'],['oui_non','Oui ou non'],['agent','Agent'],['service','Service'],['ligne_recette','Ligne budgétaire de recette (BP)'],['ligne_depense','Ligne budgétaire de dépense (BP)']];
+const TYPESCH=[['texte','Texte court'],['texte_long','Texte long'],['date','Date'],['heure','Heure'],['nombre','Nombre'],['montant','Montant (FCFA)'],['pourcent','Pourcentage'],['liste','Liste de choix'],['oui_non','Oui ou non'],['agent','Agent'],['service','Service'],['ligne_recette','Ligne budgétaire de recette (BP)'],['ligne_depense','Ligne budgétaire de dépense (BP)'],['telephone','Téléphone'],['fichier','Fichier joint (scan, PDF, photo)']];
 const todayStr=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Dakar'});
 const addDays=(x,n)=>{const d=new Date(x+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const reg=id=>S.registres.find(r=>r.id===id);
@@ -700,7 +700,7 @@ const svcScope=p=>lvl(p)<=2?sortDivs():sortDivs().filter(d=>d.id===p.divisionId)
 const saisit=(p,r)=>!!p&&!!r&&(r.saisiePar||[]).some(x=>x&&(x===p.divisionId||x===p.bureauId||x===p.id));
 function canCreate(p,r,svc){if(!S.db||!p||p.preview)return false;if(saisit(p,r))return true;if(r?.ouvert&&svc&&svc===p.divisionId)return true;if(r?.imputation)return isAdmin(p);const n=lvl(p);return n<=2||(n===3&&svc===p.divisionId)||(n===4&&r.portee!=='central'&&svc===p.divisionId&&!!p.bureauId)}
 function canEditE(p,e){if(!S.db||!p||p.preview)return false;if(saisit(p,reg(e.registreId)))return true;if(reg(e.registreId)?.ouvert&&e.creeParId===S.meId)return true;if(reg(e.registreId)?.imputation)return isAdmin(p);const n=lvl(p);return n<=2||(n===3&&inSvc(e,p.divisionId))||(n===4&&(e.bureauId===p.bureauId||agentOf(e,p)))||agentOf(e,p)}
-function fmtVal(f,v){if(v==null||v==='')return'';if(f.t==='agent'){const u=S.users.find(x=>x.id===v);return u?fullName(u):''}if(f.t==='service')return div(v)?.nom||'';if(f.t==='date'){const[y,m,d]=String(v).split('-');return d?`${d}/${m}/${y}`:String(v)}if(f.t==='montant')return Number(v).toLocaleString('fr-FR')+' F';if(f.t==='pourcent')return v+' %';return String(v)}
+function fmtVal(f,v){if(v==null||v==='')return'';if(f.t==='agent'){const u=S.users.find(x=>x.id===v);return u?fullName(u):''}if(f.t==='service')return div(v)?.nom||'';if(f.t==='date'){const[y,m,d]=String(v).split('-');return d?`${d}/${m}/${y}`:String(v)}if(f.t==='montant')return Number(v).toLocaleString('fr-FR')+' F';if(f.t==='pourcent')return v+' %';if(f.t==='telephone')return fmtTel(v);if(f.t==='fichier')return'Fichier joint';return String(v)}
 const alTag=a=>a==='retard'?'<span class="tag off">En retard</span>':a==='proche'?'<span class="tag prov">Échéance proche</span>':'';
 const kpi=(n,l)=>`<div class="card"><div class="stat">${n}</div><p class="muted" style="margin:6px 0 0">${l}</p></div>`;
 function alertCards(p){
@@ -754,7 +754,7 @@ function cbtable(){
   const p=profile(),r=reg(S.cb.reg),el=$('#cbtab');if(!r||!el)return;
   const q=S.cb.q.trim().toLowerCase(),cols=champs(r).filter(f=>f.tab).slice(0,6);
   const L=scopeEntrees(p).filter(e=>e.registreId===r.id&&inSvc(e,S.cb.svc)&&(!q||(e.ref+' '+champs(r).map(f=>fmtVal(f,e.v?.[f.k])).join(' ')).toLowerCase().includes(q))&&(!S.cb.st||e.v?.[r.statut]===S.cb.st)&&(!S.cb.al||alerte(r,e)===S.cb.al)).sort((a,b)=>String(b.creeLe||'').localeCompare(String(a.creeLe||'')));
-  el.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th>${cols.map(f=>`<th>${esc(f.l)}</th>`).join('')}<th>Alerte</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><b>${esc(e.ref)}</b>${e.bureauId?`<br><span class="muted" style="font-size:13px">${esc(bur(e.bureauId)?.nom||'')}</span>`:''}</td>${cols.map(f=>`<td>${esc(fmtVal(f,e.v?.[f.k]))}</td>`).join('')}<td>${alTag(alerte(r,e))}</td><td><span class="row"><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${canEditE(p,e)?`<button class="sm" data-a="editentree" data-r="${esc(r.id)}" data-id="${esc(e.id)}">Modifier</button>`:''}</span></td></tr>`).join('')||`<tr><td colspan="${cols.length+3}" class="muted">Aucune entrée.</td></tr>`}</tbody></table></div>${totauxHtml(r,L)}`;
+  el.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th>${cols.map(f=>`<th>${esc(f.l)}</th>`).join('')}<th>Alerte</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><b>${esc(e.ref)}</b>${e.bureauId?`<br><span class="muted" style="font-size:13px">${esc(bur(e.bureauId)?.nom||'')}</span>`:''}</td>${cols.map(f=>`<td>${valHtml(f,e.v?.[f.k])}</td>`).join('')}<td>${alTag(alerte(r,e))}</td><td><span class="row"><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${canEditE(p,e)?`<button class="sm" data-a="editentree" data-r="${esc(r.id)}" data-id="${esc(e.id)}">Modifier</button>`:''}</span></td></tr>`).join('')||`<tr><td colspan="${cols.length+3}" class="muted">Aucune entrée.</td></tr>`}</tbody></table></div>${totauxHtml(r,L)}`;
 }
 function formEntree(rid,id){
   const r=reg(rid),p=profile(),n=lvl(p),e=id?S.entrees.find(x=>x.id===id):null;if(!r)return;
@@ -763,12 +763,12 @@ function formEntree(rid,id){
   const V={};for(const k in vals)V['v_'+k]=vals[k];V.bureauId=e?.bureauId||(n===4?p.bureauId:'');
   const users0=S.users.filter(u=>u.statut!=='suspendu'&&(u.divisionId===svc||lvl(u)<=2||!svc));
   const users=r.imputation||r.portee==='central'?S.users.filter(u=>u.statut!=='suspendu'):users0;
-  const F=champs(r).map(f=>({k:'v_'+f.k,l:esc(f.l),req:!!f.req,w:f.t==='texte_long',si:f.si?.k?{k:'v_'+f.si.k,v:f.si.v}:null,
-    t:{texte_long:'area',date:'date',heure:'time',nombre:'number',montant:'number',pourcent:'number'}[f.t]||(['liste','oui_non','agent','service','ligne_recette','ligne_depense'].includes(f.t)?'select':'text'),
+  const F=champs(r).map(f=>({k:'v_'+f.k,l:esc(f.l)+(f.t==='fichier'&&e?.v?.[f.k]?' (laisser vide pour garder le fichier actuel)':f.t==='telephone'?' (77 777 77 77)':''),req:!!f.req,w:f.t==='texte_long',si:f.si?.k?{k:'v_'+f.si.k,v:f.si.v}:null,
+    t:{texte_long:'area',date:'date',heure:'time',nombre:'number',montant:'number',pourcent:'number',telephone:'tel',fichier:'file'}[f.t]||(['liste','oui_non','agent','service','ligne_recette','ligne_depense'].includes(f.t)?'select':'text'),
     o:f.t==='ligne_recette'?ligRecOpts():f.t==='ligne_depense'?ligDepOpts():f.t==='liste'?(f.o||[]).map(x=>[x,x]):f.t==='oui_non'?[['Oui','Oui'],['Non','Non']]:f.t==='agent'?users.map(u=>[u.id,fullName(u)+(u.fonction?' · '+u.fonction:'')]):f.t==='service'?(n===3?divOpts().filter(o=>o[0]===p.divisionId):divOpts()):[],e:f.req?null:''}));
   if(r.portee!=='central'&&n<=3)F.push({k:'bureauId',l:'Bureau concerné',t:'select',o:burOpts(svc),e:'Aucun',w:1});
   openForm(`${e?'Modifier':'Nouvelle entrée'} · ${esc(r.nom)}${e?' · '+esc(e.ref):''}`,F,V,async v=>{
-    const nv={};for(const f of champs(r)){let x=v['v_'+f.k]??'';if(f.si?.k&&String(v['v_'+f.si.k]??'')!==String(f.si.v))x='';if(['nombre','montant','pourcent'].includes(f.t)&&x!=='')x=+x;nv[f.k]=x}
+    const nv={};for(const f of champs(r)){let x=v['v_'+f.k]??'';if(f.t==='fichier'){x=x&&x.size?(await CM.assets.upload(x)).id:(e?.v?.[f.k]||'')}if(f.t==='telephone')x=fmtTel(x);if(f.si?.k&&String(v['v_'+f.si.k]??'')!==String(f.si.v))x='';if(['nombre','montant','pourcent'].includes(f.t)&&x!=='')x=+x;nv[f.k]=x}
     let serviceId=svc;if(r.portee==='central'){const sf=champs(r).find(f=>f.t==='service');if(sf&&nv[sf.k])serviceId=nv[sf.k]}
     if(!serviceId)return'Choisissez le service concerné.';
     if(n===3&&serviceId!==p.divisionId)return'Vous ne pouvez enregistrer que pour votre service.';
@@ -785,7 +785,7 @@ function formEntree(rid,id){
 function voirEntree(id){
   const e=S.entrees.find(x=>x.id===id),r=reg(e?.registreId),p=profile();if(!e||!r)return;onSave=null;
   df.innerHTML=`<h2>${esc(e.ref)} · ${esc(r.nom)}</h2><p class="row">${alTag(alerte(r,e))}<span class="muted">${esc(div(e.serviceId)?.nom||'')}${e.bureauId?' · '+esc(bur(e.bureauId)?.nom||''):''}</span></p>
-   <table class="stack"><tbody>${champs(r).filter(f=>!f.si?.k||String(e.v?.[f.si.k]??'')===String(f.si.v)).map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${esc(fmtVal(f,e.v?.[f.k]))}</td></tr>`).join('')}</tbody></table>
+   <table class="stack"><tbody>${champs(r).filter(f=>!f.si?.k||String(e.v?.[f.si.k]??'')===String(f.si.v)).map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${valHtml(f,e.v?.[f.k])}</td></tr>`).join('')}</tbody></table>
    ${(e.notes||[]).length?`<h3 style="margin-top:18px">Suivi du traitement</h3><ul style="padding-inline-start:18px">${e.notes.slice().reverse().map(x=>`<li>${esc(fmt(x.d))} · ${esc(x.qui)} · <b>${esc(x.type)}</b> : ${esc(x.txt)}</li>`).join('')}</ul>`:''}
    <h3 style="margin-top:18px">Historique</h3><ul style="padding-inline-start:18px">${(Array.isArray(e.hist)?e.hist:[]).slice().reverse().map(h=>`<li>${esc(fmt(h.d))} · ${esc(h.qui||'')} · ${esc(h.txt||'')}</li>`).join('')}</ul>
    <div class="row" style="justify-content:flex-end">${(r.imputation?isAdmin(p):lvl(p)<=2||e.creeParId===S.meId)?`<button type="button" class="del" data-a="delentree" data-id="${esc(e.id)}">Supprimer</button>`:''}${r.agent&&r.statut&&canSuivi(p,e)?`<button type="button" class="pri" data-a="suivi" data-id="${esc(e.id)}">Renseigner le suivi</button>`:''}${canEditE(p,e)?`<button type="button" data-a="editentree" data-r="${esc(r.id)}" data-id="${esc(e.id)}">Modifier</button>`:''}<button type="button" data-a="close">Fermer</button></div>`;
@@ -1143,7 +1143,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1417,6 +1417,24 @@ async function migrUrb(){
     await S.db.doc('parametres/commune').update({migrUrb:new Date().toISOString()});
   }catch(e){console.warn('migration urbanisme',e);S.migrU=false}
 }
+
+/* Mise en forme du téléphone pendant la saisie */
+document.addEventListener('input',e=>{const i=e.target;if(i.type!=='tel'||!i.form)return;const d=i.value.replace(/\D/g,'').slice(0,9);if(i.value.startsWith('+'))return;i.value=[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ')});
+async function migrTel(){
+  if(S.migrT||S.params.migrTel||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length)return;S.migrT=true;
+  const tel={k:'telephone',l:'Téléphone',t:'telephone',req:0,tab:0},pj={k:'piece_jointe',l:'Pièce jointe (scan du courrier ou du document)',t:'fichier',req:0,tab:1};
+  const plan={urbanisme:['demandeur',0],dst_place:['demandeur',0],interventions:['demandeur',0],audiences:['expediteur',1],correspondances_maire:['expediteur',1],courrier:['correspondant',1]};
+  try{for(const[id,[apres,avecPj]]of Object.entries(plan)){const r=reg(id);if(!r)continue;let ch=champs(r).slice();
+      if(!ch.some(f=>f.t==='telephone')){const i=ch.findIndex(f=>f.k===apres);ch.splice(i<0?ch.length:i+1,0,tel)}
+      if(avecPj&&!ch.some(f=>f.t==='fichier')){const i=ch.findIndex(f=>f.t==='texte_long');ch.splice(i<0?ch.length:i+1,0,pj)}
+      await S.db.doc('registres/'+id).update({champs:ch,majLe:new Date().toISOString()})}
+    await S.db.doc('parametres/commune').update({migrTel:new Date().toISOString()});
+  }catch(e){console.warn('migration téléphone',e);S.migrT=false}
+}
+
+function fmtTel(v){const d=String(v||'').replace(/\D/g,'');const f=x=>x.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');if(d.length===9)return f(d);if(d.length===12&&d.startsWith('221'))return'+221 '+f(d.slice(3));return String(v||'').trim()}
+function valHtml(f,v){if(f.t==='fichier'&&v){const u=blobUrl(v);return u?`<a class="btn sm" href="${u}" target="_blank" rel="noopener">📎 Voir le fichier</a>`:'<span class="muted">📎 Fichier joint</span>'}
+  if(f.t==='telephone'&&v)return`<a href="tel:${esc(String(v).replace(/\s/g,''))}">${esc(fmtTel(v))}</a>`;return esc(fmtVal(f,v))}
 
 /* ---------- tableau de bord ---------- */
 const short=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
