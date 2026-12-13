@@ -475,10 +475,10 @@ function rows(){
   if($('#rhkpi'))$('#rhkpi').innerHTML=kpi(scopeUsers(p).filter(u=>(u.rh?.position||'En activité')!=='Sorti des effectifs').length,'Agents en effectif')+kpi(c('Contrat à échéance')+c('Contrat expiré'),'Contrats expirés ou à échéance (60 jours)')+kpi(c('Retraite dans l\'année')+c('Âge de la retraite atteint'),'Départs à la retraite dans l\'année')+kpi(c('Fiche de poste non signée'),'Fiches de poste non signées');
 
   const photoDe=u=>{const c=S.presentation?.find(c=>c.userId===u.id&&c.photoId);return c?blobUrl(c.photoId):''};
-  if($('#pcards'))$('#pcards').innerHTML=list.length?list.map((u,i)=>{const h=u.rh||{},ph=photoDe(u),ini=((u.prenom||'?')[0]+(u.nom||'')[0]).toUpperCase(),pos=h.position||(u.statut==='suspendu'?'Suspendu':'En activité'),off=u.statut==='suspendu'||h.position==='Sorti des effectifs',af=[bur(u.bureauId)?.nom,div(u.divisionId)?.sigle||div(u.divisionId)?.nom].filter(Boolean).join(' · ')||'Administration centrale',al=rhAlertes(u);
+  if($('#pcards'))$('#pcards').innerHTML=list.length?list.map((u,i)=>{const h=u.rh||{},ph=photoDe(u),ini=(((u.prenom||'')[0]||'')+((u.nom||'')[0]||'')).toUpperCase()||'?',pos=h.position||(u.statut==='suspendu'?'Suspendu':'En activité'),off=u.statut==='suspendu'||h.position==='Sorti des effectifs',af=[bur(u.bureauId)?.nom,div(u.divisionId)?.sigle||div(u.divisionId)?.nom].filter(Boolean).join(' · ')||'Administration centrale',al=rhAlertes(u);
     return`<article class="pc" style="--pc:${PASTELS[(Math.max(0,sortDivs().findIndex(d=>d.id===u.divisionId))+(u.divisionId?0:5))%PASTELS.length]}">
      <div class="pc-h">${ph?`<img class="pc-av" src="${ph}" alt="">`:`<div class="pc-av">${esc(ini)}</div>`}<div class="pc-id"><b>${esc(fullName(u))}</b><span>${esc(u.fonction||h.poste_ref||'Fonction à renseigner')}</span></div></div>
-     <div class="pc-tags"><span class="tag${off?' off':' c-vert'}">${esc(pos)}</span>${u.provisoire?'<span class="tag prov">Provisoire</span>':''}<span class="tag">${esc(ROLES[u.roleCode]?.l||'Agent')}</span></div>
+     <div class="pc-tags"><span class="tag${off?' off':' c-vert'}">${esc(pos)}</span>${u.provisoire?'<span class="tag prov">Provisoire</span>':''}</div>
      <dl class="pc-dl"><div><dt>Affectation</dt><dd>${esc(af)}</dd></div><div><dt>Matricule</dt><dd>${esc(u.matricule||'—')}</dd></div><div><dt>Statut</dt><dd>${esc([h.statut,h.contrat].filter(Boolean).join(' · ')||'—')}</dd></div><div><dt>Ancienneté</dt><dd>${esc(anc(h.recrutement)||'—')}</dd></div></dl>
      ${al.length?`<div class="pc-al">${al.map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join('')}</div>`:''}
      <div class="pc-f"><span class="muted" style="font-size:13px">${S.lies.has(u.id)?'✓ Compte rattaché':'Sans compte'}</span><span class="row" style="gap:6px"><button class="sm" data-a="voiragent" data-id="${esc(u.id)}">Fiche</button>${adm?`<button class="sm" data-a="edituser" data-id="${esc(u.id)}">Modifier</button><button class="sm del" data-a="deluser" data-id="${esc(u.id)}">Supprimer</button>`:''}</span></div></article>`}).join(''):'<p class="note">Aucun agent ne correspond.</p>';
@@ -1120,8 +1120,25 @@ async function migrOrg3(){
     await log('Modification','Organigramme','Chefs du Cabinet, de la DST et de la Division de l\'État civil');
   }catch(e){console.warn('migration chefs',e);S.migrO3=false}
 }
+async function migrOrg4(){
+  if(S.migrO4||S.params.migrOrg4||!S.params.migrOrg3||!S.paramsOk||!S.loaded.divs||!S.loaded.burs||!S.loaded.presentation||!isAdmin(realProfile())||!S.divs.length)return;S.migrO4=true;
+  const now=new Date().toISOString();
+  try{
+    const cab=S.divs.find(d=>d.type==='Cabinet'||/cabinet/i.test(d.nom||''));
+    const L=[['Assistante du Maire',/assistant/i,2],['Bureau Communication',/communication/i,3]];
+    for(const[nom,rx,o]of L){
+      if(cab&&!S.burs.some(b=>b.divisionId===cab.id&&rx.test(b.nom||'')))await S.db.collection('bureaux').add({nom,divisionId:cab.id,parentId:'',sections:[],code:'',ordre:o,attributions:'',responsable:'',responsableLibelle:'',provisoire:false,creeLe:now,majLe:now});
+      const k=S.presentation.find(x=>x.groupe==='cabinet'&&rx.test(x.poste||''));
+      if(k)await S.db.doc('presentation/'+k.id).update({ordre:o,majLe:now});
+      else await S.db.collection('presentation').add({poste:nom,groupe:'cabinet',ordre:o,userId:'',civilite:'',prenom:'',nom:'',matricule:'',domaines:'',majLe:now});
+    }
+    const ch=S.presentation.find(x=>x.groupe==='cabinet'&&/chef de cabinet/i.test(x.poste||''));if(ch)await S.db.doc('presentation/'+ch.id).update({ordre:1});
+    await S.db.doc('parametres/commune').update({migrOrg4:now});
+    await log('Création','Organigramme','Cabinet du Maire : Assistante du Maire et Bureau Communication');
+  }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
+}
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
