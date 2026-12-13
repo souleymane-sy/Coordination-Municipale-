@@ -758,7 +758,7 @@ function cbtable(){
   const L=scopeEntrees(p).filter(e=>e.registreId===r.id&&inSvc(e,S.cb.svc)&&(!q||(e.ref+' '+champs(r).map(f=>fmtVal(f,e.v?.[f.k])).join(' ')).toLowerCase().includes(q))&&(!S.cb.st||e.v?.[r.statut]===S.cb.st)&&(!S.cb.al||alerte(r,e)===S.cb.al)).sort((a,b)=>String(b.creeLe||'').localeCompare(String(a.creeLe||'')));
   el.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th>${cols.map(f=>`<th>${esc(f.l)}</th>`).join('')}<th>Alerte</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><b>${esc(e.ref)}</b>${e.bureauId?`<br><span class="muted" style="font-size:13px">${esc(bur(e.bureauId)?.nom||'')}</span>`:''}</td>${cols.map(f=>`<td>${valHtml(f,e.v?.[f.k])}</td>`).join('')}<td>${alTag(alerte(r,e))}</td><td><span class="row"><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${canEditE(p,e)?`<button class="sm" data-a="editentree" data-r="${esc(r.id)}" data-id="${esc(e.id)}">Modifier</button>`:''}</span></td></tr>`).join('')||`<tr><td colspan="${cols.length+3}" class="muted">Aucune entrée.</td></tr>`}</tbody></table></div>${totauxHtml(r,L)}`;
 }
-function formEntree(rid,id){
+function formEntree0(rid,id){
   const r=reg(rid),p=profile(),n=lvl(p),e=id?S.entrees.find(x=>x.id===id):null;if(!r)return;
   const svc=e?.serviceId||S.cb.svc,vals={...(e?.v||{})};
   if(!e){for(const f of champs(r)){if(f.k===r.statut&&f.o?.length&&!vals[f.k])vals[f.k]=f.o[0];if(f.t==='date'&&f.req&&!vals[f.k])vals[f.k]=todayStr();if(f.t==='service'&&r.portee==='central'&&!vals[f.k])vals[f.k]=svc}}
@@ -771,7 +771,7 @@ function formEntree(rid,id){
   if(r.portee!=='central'&&n<=3)F.push({k:'bureauId',l:'Bureau concerné',t:'select',o:burOpts(svc),e:'Aucun',w:1});
   openForm(`${e?'Modifier':'Nouvelle entrée'} · ${esc(r.nom)}${e?' · '+esc(e.ref):''}`,F,V,async v=>{
     const nv={};for(const f of champs(r)){let x=v['v_'+f.k]??'';if(f.t==='fichier'){x=x&&x.size?(await CM.assets.upload(x)).id:(e?.v?.[f.k]||'')}if(f.t==='telephone')x=fmtTel(x);if(f.si?.k&&String(v['v_'+f.si.k]??'')!==String(f.si.v))x='';if(['nombre','montant','pourcent'].includes(f.t)&&x!=='')x=+x;nv[f.k]=x}
-    let serviceId=svc;if(r.portee==='central'){const sf=champs(r).find(f=>f.t==='service');if(sf&&nv[sf.k])serviceId=nv[sf.k]}
+    autoFix(r,e,nv);let serviceId=svc;if(r.portee==='central'){const sf=champs(r).find(f=>f.t==='service');if(sf&&nv[sf.k])serviceId=nv[sf.k]}
     if(!serviceId)return'Choisissez le service concerné.';
     if(n===3&&serviceId!==p.divisionId)return'Vous ne pouvez enregistrer que pour votre service.';
     const bureauId=n===4?(e?.bureauId||p.bureauId):(v.bureauId??e?.bureauId??'');
@@ -1145,7 +1145,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrCtb4();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrCtb4();migrAuto();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1531,13 +1531,16 @@ function ctListe(){const r=ctReg();if(!r)return[];return S.entrees.filter(e=>e.r
 const CT_PREF={'OVP':'OVP','Hall et marché':'HM','ODP':'ODP','PUB':'PUB','Petite PUB':'PPUB','PUB quitus':'PUBQ','PUB occasionnelle':'PUBO','Urbanisme : autorisation de construire':'UAC','Urbanisme : mise en valeur':'UMV',"Urbanisme : abattage d'arbres":'UAA'};
 function ctPref(t){t=String(t||'');if(CT_PREF[t])return CT_PREF[t];const w=t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,' ').split(/\s+/).filter(x=>x&&!/^(de|du|des|la|le|les|et|sur|d|l|a|au|aux)$/i.test(x));return(w.length===1?w[0].slice(0,4):w.map(x=>/^[A-Z0-9]{2,}$/.test(x)?x:x[0]).join('')).toUpperCase().slice(0,6)||'CTB'}
 const ctNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-function ctCodeSuiv(t,pris){const p=ctPref(t),re=new RegExp('^'+p+'(\\d+)$');let m=0;for(const e of S.entrees){if(e.registreId!=='contribuables')continue;const x=ctNorm(e.v?.code).match(re);if(x)m=Math.max(m,+x[1])}for(const c of pris||[]){const x=ctNorm(c).match(re);if(x)m=Math.max(m,+x[1])}return p+' '+String(m+1).padStart(4,'0')}
-function ctTrouve(code){const n=ctNorm(code);if(!n)return null;return S.entrees.find(e=>e.registreId==='contribuables'&&ctNorm(e.v?.code)===n)||null}
+function ctSeq(t,pris){const p=ctPref(t),Y=todayStr().slice(0,4),re=new RegExp('^'+p+'(\\d+)/'+Y+'$');let m=0;const vu=c=>{const x=String(c||'').toUpperCase().replace(/\s+/g,'').match(re);if(x)m=Math.max(m,+x[1])};for(const e of S.entrees)if(e.registreId==='contribuables')vu(e.v?.code);(pris||[]).forEach(vu);return m+1}
+function ctCodeSuiv(t,pris){const n=ctSeq(t,pris);return ctPref(t)+' '+String(n).padStart(4,'0')+'/'+todayStr().slice(0,4)}
+function ctTrouve(code){const n=ctNorm(code);if(!n)return null;const L=S.entrees.filter(e=>e.registreId==='contribuables'&&e.v?.code);const ex=L.find(e=>ctNorm(e.v.code)===n);if(ex)return ex;
+  const m=String(code).toUpperCase().replace(/\s+/g,'').match(/^([A-Z]+)0*(\d+)(?:\/(\d{4}))?$/);if(!m)return null;
+  const c=L.map(e=>({e,x:String(e.v.code).toUpperCase().replace(/\s+/g,'').match(/^([A-Z]+)0*(\d+)(?:\/(\d{4}))?$/)})).filter(o=>o.x&&o.x[1]===m[1]&&o.x[2]===m[2]&&(!m[3]||o.x[3]===m[3]));c.sort((a,b)=>String(b.x[3]||'').localeCompare(String(a.x[3]||'')));return c[0]?.e||null}
 async function ctCodesManquants(){
   if(S.ctCB)return;const L=S.entrees.filter(e=>e.registreId==='contribuables'&&!e.v?.code).sort((a,b)=>String(a.creeLe||'').localeCompare(b.creeLe||'')||(parseInt(a.v?.numero,10)||0)-(parseInt(b.v?.numero,10)||0));if(!L.length)return;S.ctCB=true;
   const pris=[];try{for(const e of L){const c=ctCodeSuiv(e.v?.taxe,pris);pris.push(c);await S.db.doc('entrees/'+e.id).update({v:{...e.v,code:c}})}}catch(x){console.warn('codes contribuables',x)}S.ctCB=false;
 }
-function ctNum(t){const L=ctListe().filter(e=>e.v?.taxe===t).map(e=>parseInt(e.v?.numero,10)).filter(n=>!isNaN(n));return String((L.length?Math.max(...L):0)+1)}
+function ctNum(t){return String(ctSeq(t))}
 function vContribuables(p){
   const r=ctReg();if(r&&ctPeut(p))setTimeout(ctCodesManquants,500);
   if(!r)return`<section class="band"><div class="wrap"><h1>Contribuables</h1><p class="note">Le registre des contribuables sera créé automatiquement à la prochaine connexion du Secrétaire permanent.</p></div></section>`;
@@ -1579,9 +1582,8 @@ function ctBody(p){
 }
 function ctNouveau(){
   const r=ctReg();if(!r)return;const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP';S.cb.svc=(r.services||[])[0]||S.cb.svc;
-  formEntree(r.id);const f=df.elements;if(f.v_taxe)f.v_taxe.value=t;if(f.v_numero&&!f.v_numero.value)f.v_numero.value=ctNum(t);if(f.v_etat&&!f.v_etat.value)f.v_etat.value='Actif';
-  if(f.v_code){f.v_code.value=ctCodeSuiv(t);f.v_code.readOnly=true}
-  f.v_taxe?.addEventListener('change',()=>{if(f.v_numero)f.v_numero.value=ctNum(f.v_taxe.value);if(f.v_code)f.v_code.value=ctCodeSuiv(f.v_taxe.value)});
+  formEntree(r.id);const f=df.elements;if(f.v_taxe)f.v_taxe.value=t;if(f.v_etat&&!f.v_etat.value)f.v_etat.value='Actif';
+  if(f.v_taxe)f.v_taxe.dispatchEvent(new Event('change',{bubbles:true}));
 }
 function ctLigne(t){const L=ligRecOpts().map(o=>Array.isArray(o)?o[0]:o),re=/hall|march/i.test(t)?/hall|march|droits de place/i:/abattage/i.test(t)?/abattage/i:/mise en valeur/i.test(t)?/mise en valeur/i:/construire|urbanis/i.test(t)?/construire|urbanis/i:/OVP/i.test(t)?/OVP|locations sur la voie publique/i:/ODP/i.test(t)?/ODP|occupation du domaine public/i:/PUB/i.test(t)?/publicit|\bPUB\b/i:null;return re?L.find(x=>re.test(x))||'':''}
 async function ctRecouv(e,d,montant,txt){
@@ -1641,7 +1643,7 @@ function ctImport(){
     let max=S.entrees.filter(x=>x.registreId===r.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0),num=+ctNum(f.taxe)-1,n=0;const pris=[];
     for(const c of lignes){if(/^n[°o•]?$|^num/i.test(c[0]||'')&&/nature/i.test(c[1]||''))continue;
       const mt=+String(c[6]||'').replace(/[^\d]/g,'')||0,pers=/mor/i.test(c[2]||'')?'Morale':/phy/i.test(c[2]||'')?'Physique':(c[2]||'');
-      const v={taxe:f.taxe,numero:c[0]||String(++num),nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',ninea:c[7]||'',observations:c[8]||''};v.code=ctCodeSuiv(f.taxe,pris);pris.push(v.code);
+      const adm=isAdmin(realProfile()),v={taxe:f.taxe,numero:adm&&c[0]?c[0]:'',nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',ninea:c[7]||'',observations:c[8]||''};v.code=ctCodeSuiv(f.taxe,pris);if(!v.numero)v.numero=String(ctSeq(f.taxe,pris));pris.push(v.code);
       await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(++max).padStart(4,'0'),serviceId:svc,bureauId:p?.bureauId||'',v,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Import'}]});n++}
     await log('Création','Contribuables',`${n} contribuables ${f.taxe} importés`);toast(`${n} contribuables importés`);return true;
   },`<p class="muted" style="font-size:14px">Ordre des colonnes : N°, Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations. Chaque contribuable reçoit automatiquement son code. Dans Excel, sélectionnez les lignes, copiez, puis collez ici.</p>`);
@@ -1728,6 +1730,40 @@ async function migrCtb4(){
     await S.db.doc('registres/contribuables').update({champs:ch,majLe:new Date().toISOString()});
     await S.db.doc('parametres/commune').update({migrCtb4:new Date().toISOString()});
   }catch(x){console.warn('migration contribuables 4',x);S.migrCt4=false}
+}
+
+/* ---------- numéros automatiques (remis à zéro au 1er janvier, modifiables par l'administrateur seul) ---------- */
+function autoNext(r,f,v,pris){
+  if(r.id==='contribuables'&&f.k==='code')return ctCodeSuiv(v.taxe,pris);
+  if(r.id==='contribuables'&&f.k==='numero')return String(ctSeq(v.taxe,pris));
+  const Y=todayStr().slice(0,4),g=f.autoPar?String(v[f.autoPar]||''):null,re=new RegExp('^(\\d+)/'+Y+'$');let m=0;
+  for(const e of S.entrees){if(e.registreId!==r.id)continue;if(g!=null&&String(e.v?.[f.autoPar]||'')!==g)continue;const x=String(e.v?.[f.k]||'').replace(/\s+/g,'').match(re);if(x)m=Math.max(m,+x[1])}
+  for(const c of pris||[]){const x=String(c||'').replace(/\s+/g,'').match(re);if(x)m=Math.max(m,+x[1])}
+  return String(m+1).padStart(4,'0')+'/'+Y;
+}
+const autoOk=(f,v)=>!f.si?.k||String(v[f.si.k]??'')===String(f.si.v);
+function autoFix(r,e,nv){
+  const adm=isAdmin(realProfile());
+  for(const f of champs(r)){if(!f.auto)continue;if(!autoOk(f,nv)){nv[f.k]='';continue}
+    if(e&&!adm){nv[f.k]=e.v?.[f.k]||autoNext(r,f,nv)}else if(!e&&!adm){nv[f.k]=autoNext(r,f,nv)}else if(!nv[f.k])nv[f.k]=autoNext(r,f,nv)}
+}
+function formEntree(rid,id){
+  formEntree0(rid,id);const r=reg(rid);if(!r)return;const A=champs(r).filter(f=>f.auto);if(!A.length)return;
+  const adm=isAdmin(realProfile()),el=df.elements,e=id?S.entrees.find(x=>x.id===id):null;
+  const vals=()=>{const v={};for(const f of champs(r)){const i=el['v_'+f.k];if(i)v[f.k]=i.value}return v};
+  const maj=()=>{if(e)return;const v=vals();for(const f of A){const i=el['v_'+f.k];if(i&&autoOk(f,v))i.value=autoNext(r,f,v)}};
+  for(const f of A){const i=el['v_'+f.k];if(!i)continue;if(!adm){i.readOnly=true;i.required=false;i.style.background='var(--bg2,#f3f1ec)'}
+    i.insertAdjacentHTML('afterend',`<small class="muted">Numéro automatique${adm?' (modifiable par l\'administrateur pour harmoniser)':''}</small>`)}
+  maj();if(df._autoH)df.removeEventListener('change',df._autoH);df._autoH=ev=>{if(!df.elements['v_'+A[0].k])return;if(!e&&ev.target.name&&ev.target.name.startsWith('v_')&&!A.some(f=>'v_'+f.k===ev.target.name))maj()};df.addEventListener('change',df._autoH);
+};
+async function migrAuto(){
+  if(!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length)return;
+  const plan={courrier:{numero:'type',num_imputation:''},urbanisme:{numero:''},dst_place:{numero:''},audiences:{numero:''},correspondances_maire:{numero:''},contribuables:{code:'taxe',numero:'taxe'}};
+  const sig=Object.keys(plan).filter(id=>reg(id)&&champs(reg(id)).some(f=>f.k in plan[id]&&!f.auto)).join(',');if(!sig||S.migrA===sig)return;S.migrA=sig;
+  try{for(const[id,ks]of Object.entries(plan)){const r=reg(id);if(!r)continue;let mod=false;const ch=champs(r).map(f=>{if(f.k in ks&&!f.auto){mod=true;return{...f,auto:1,autoPar:ks[f.k],req:0}}return{...f}});
+      if(mod)await S.db.doc('registres/'+id).update({champs:ch,majLe:new Date().toISOString()})}
+    let n=0;
+  }catch(x){console.warn('migration numéros',x);S.migrA=false}
 }
 
 /* ---------- tableau de bord ---------- */
@@ -2079,7 +2115,7 @@ async function saveReg(b){
   if(r.echeance&&!r.champs.some(f=>f.k===r.echeance&&f.t==='date'))r.echeance='';
   if(r.agent&&!r.champs.some(f=>f.k===r.agent&&f.t==='agent'))r.agent='';
   let id=r.id;if(!id){id=slug(r.nom).replace(/_/g,'-');let n=2;while(reg(id))id=slug(r.nom).replace(/_/g,'-')+'-'+n++}
-  const o={nom:r.nom,prefixe:r.prefixe||'REG',description:r.description||'',portee:r.portee,services:r.portee==='central'?[]:r.services,ordre:r.ordre,actif:r.actif,champs:r.champs.map(f=>({k:f.k,l:f.l,t:f.t,...(f.o?{o:f.o}:{}),...(f.si?{si:f.si}:{}),req:!!f.req,tab:!!f.tab})),statut:r.statut||'',echeance:r.echeance||'',seuil:r.seuil??3,agent:r.agent||'',clos:r.clos||[],majLe:new Date().toISOString()};
+  const o={nom:r.nom,prefixe:r.prefixe||'REG',description:r.description||'',portee:r.portee,services:r.portee==='central'?[]:r.services,ordre:r.ordre,actif:r.actif,champs:r.champs.map(f=>({k:f.k,l:f.l,t:f.t,...(f.o?{o:f.o}:{}),...(f.si?{si:f.si}:{}),...(f.auto?{auto:1,autoPar:f.autoPar||''}:{}),req:!!f.req,tab:!!f.tab})),statut:r.statut||'',echeance:r.echeance||'',seuil:r.seuil??3,agent:r.agent||'',clos:r.clos||[],majLe:new Date().toISOString()};
   b.disabled=true;
   try{await S.db.doc('registres/'+id).set(o);await log(r.id?'Modification':'Création','Registre',o.nom);S.regEdit=null;toast('Registre enregistré');render()}
   catch(e){$('#rgerr').textContent=errMsg(e);b.disabled=false}
