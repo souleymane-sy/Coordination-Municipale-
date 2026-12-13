@@ -576,7 +576,7 @@ const blobUrl=id=>/^[A-Za-z0-9_.-]+$/.test(id||'')?CM.assets.url(id,()=>{if(!dlg
 const errMsg=e=>e?.code==='invalid_argument'?'Refusé : droits d\'administration requis.':e?.code==='quota_exceeded'?'Espace de stockage plein.':e?.code==='unsupported_type'?String(e.message||'Type de fichier refusé.'):'Enregistrement impossible, réessayez.';
 const DOCS={manuel:{t:'Manuel de procédures administratives',sub:'Annexe 1 · Organisation, missions, coordination, système d\'information, management, droits et devoirs, procédures opérationnelles'},reglement:{t:'Règlement intérieur de l\'administration communale',sub:'Annexe 2 · Horaires, retards, absences, congés, permissions, conduite au travail, discipline et sanctions'}};
 const STATUTS_DOC=['Projet en cours de rédaction','Projet non validé','Soumis à validation','Adopté'];
-const CATS=['Constitution','Lois et codes','Décrets','Arrêtés et décisions','Délibérations','Procédures internes','Circulaires et notes de service','Autres textes'];
+const CATS=['Constitution','Référentiel national','Référentiel communal (PDC)','Plan triennal d\'investissement (PTI)','Plan annuel d\'investissement (PAI)','Lois et codes','Décrets','Arrêtés et décisions','Délibérations','Procédures internes','Circulaires et notes de service','Autres textes'];
 const STATUTS_TXT=['En vigueur','Projet','À compléter','Abrogé'];
 function subnav(){return''}
 function vCadre(p){
@@ -591,8 +591,8 @@ function tlist(){
   const adm=isAdmin(profile()),q=S.tf.q.trim().toLowerCase();
   const L=S.textes.filter(t=>(!S.tf.c||t.categorie===S.tf.c)&&(!q||[t.intitule,t.reference,t.objet].join(' ').toLowerCase().includes(q)));
   const cats=CATS.concat([...new Set(L.map(t=>t.categorie||'Autres textes').filter(c=>!CATS.includes(c)))]);
-  const groups=cats.map(c=>[c,L.filter(t=>(t.categorie||'Autres textes')===c).sort((a,b)=>(a.ordre??99)-(b.ordre??99))]).filter(g=>g[1].length);
-  $('#tlist').innerHTML=groups.map(([c,ts])=>`<h2 style="margin-top:28px">${esc(c)}</h2><div class="grid">${ts.map(t=>{const u=blobUrl(t.fichierId),st=t.statut||'En vigueur';return`<div class="texte"><div class="row between"><span class="muted" style="font-size:14px">${esc(t.reference||'')}${t.date?' · '+esc(t.date):''}</span><span class="tag${st==='Abrogé'?' off':st!=='En vigueur'?' prov':''}">${esc(st)}</span></div><h3>${esc(t.intitule)}</h3>${t.objet?`<p style="margin:0;font-size:15px">${esc(t.objet)}</p>`:''}<div class="row" style="margin-top:6px">${t.html||(adm&&t.seedFile)?`<button class="sm" data-a="lire" data-id="${esc(t.id)}">Lire le texte</button>`:''}${/^#[a-z-]+$/.test(t.lien||'')?`<a class="btn sm" style="min-height:36px" href="${t.lien}">Ouvrir dans la plateforme</a>`:''}${u?`<a class="btn sm" style="min-height:36px" href="${u}" target="_blank" rel="noopener">Ouvrir le PDF</a>`:''}${adm?`<button class="sm" data-a="edittexte" data-id="${esc(t.id)}">Modifier</button><button class="sm del" data-a="deltexte" data-id="${esc(t.id)}">Supprimer</button>`:''}</div></div>`}).join('')}</div>`).join('')||'<p class="note">Aucun texte ne correspond.</p>';
+  const groups=cats.map(c=>[c,L.filter(t=>(t.categorie||'Autres textes')===c).sort((a,b)=>(a.ordre??99)-(b.ordre??99))]).filter(g=>g[1].length||(adm&&!q&&!S.tf.c&&/^(Référentiel|Plan (triennal|annuel))/.test(g[0])));
+  $('#tlist').innerHTML=groups.map(([c,ts])=>`<h2 style="margin-top:28px">${esc(c)}</h2>${ts.length?'':`<p class="muted">Aucun document pour l'instant. <button class="sm" data-a="newtextecat" data-id="${esc(c)}">Ajouter dans cette catégorie</button></p>`}<div class="grid">${ts.map(t=>{const u=blobUrl(t.fichierId),st=t.statut||'En vigueur';return`<div class="texte"><div class="row between"><span class="muted" style="font-size:14px">${esc(t.reference||'')}${t.date?' · '+esc(t.date):''}</span><span class="tag${st==='Abrogé'?' off':st!=='En vigueur'?' prov':''}">${esc(st)}</span></div><h3>${esc(t.intitule)}</h3>${t.objet?`<p style="margin:0;font-size:15px">${esc(t.objet)}</p>`:''}<div class="row" style="margin-top:6px">${t.html||(adm&&t.seedFile)?`<button class="sm" data-a="lire" data-id="${esc(t.id)}">Lire le texte</button>`:''}${/^#[a-z-]+$/.test(t.lien||'')?`<a class="btn sm" style="min-height:36px" href="${t.lien}">Ouvrir dans la plateforme</a>`:''}${u?`<a class="btn sm" style="min-height:36px" href="${u}" target="_blank" rel="noopener">Ouvrir le PDF</a>`:''}${adm?`<button class="sm" data-a="edittexte" data-id="${esc(t.id)}">Modifier</button><button class="sm del" data-a="deltexte" data-id="${esc(t.id)}">Supprimer</button>`:''}</div></div>`}).join('')}</div>`).join('')||'<p class="note">Aucun texte ne correspond.</p>';
 }
 function vTexte(t){const u=blobUrl(t.fichierId);
   return`<section class="band"><div class="wrap">${subnav()}<button data-a="backtextes">Retour aux textes et lois</button>
@@ -615,7 +615,7 @@ async function importTexte(id,b){
 const pdfField=cur=>S.assets?`<label><span>Fichier PDF${cur?' (laisser vide pour garder le fichier actuel)':''}</span><input type="file" id="fpdf" accept="application/pdf"></label>`:'<p class="muted">L\'envoi de fichiers est réservé aux comptes autorisés à modifier la plateforme.</p>';
 async function takePdf(o,key){const f=$('#fpdf')?.files?.[0];if(!f)return'';if(f.type!=='application/pdf')return'Choisissez un fichier PDF.';const a=await S.assets.upload(f);o[key]=a.id;return''}
 function formTexte(id){
-  const t=id?S.textes.find(x=>x.id===id):{categorie:'Lois et codes',statut:'En vigueur'};
+  const t=id?S.textes.find(x=>x.id===id):{categorie:S.tcat||'Lois et codes',statut:'En vigueur'};S.tcat='';
   openForm(id?'Modifier le texte':'Nouveau texte',[{k:'intitule',l:'Intitulé',req:1,w:1},{k:'categorie',l:'Catégorie',t:'select',o:CATS.map(c=>[c,c]),req:1},{k:'statut',l:'Statut',t:'select',o:STATUTS_TXT.map(c=>[c,c])},{k:'reference',l:'Référence (numéro)'},{k:'date',l:'Date'},{k:'objet',l:'Objet et dispositions utiles',t:'area',w:1},{k:'ordre',l:'Ordre',t:'number'}],t||{},async v=>{
     const o={intitule:v.intitule,categorie:v.categorie,statut:v.statut,reference:v.reference,date:v.date,objet:v.objet,ordre:v.ordre===''?99:+v.ordre,majLe:new Date().toISOString()};
     const er=await takePdf(o,'fichierId');if(er)return er;
@@ -2238,7 +2238,7 @@ document.addEventListener('click',e=>{
   if(a==='close'){dlg.close();return}
   if(!S.db)return;
   ({newdiv:()=>formDiv(),editdiv:()=>formDiv(id),deldiv:()=>delDiv(id),newbur:()=>formBur(null,id),editbur:()=>formBur(id),delbur:()=>delBur(id),newuser:()=>formUser(),newcarte:()=>formCarte(null,id),editcarte:()=>formCarte(id),delcarte:()=>ask('Retirer cette fiche de la présentation ?',async()=>{await S.db.doc('presentation/'+id).delete();toast('Fiche retirée')}),importrh:()=>formImportRH(),voiragent:()=>voirAgent(id),edituser:()=>formUser(id),deluser:()=>delUser(id),
-   newtexte:()=>formTexte(),edittexte:()=>formTexte(id),deltexte:()=>delTexte(id),
+   newtexte:()=>formTexte(),newtextecat:()=>{S.tcat=id;formTexte()},edittexte:()=>formTexte(id),deltexte:()=>delTexte(id),
    lire:()=>{S.texte=id;render();scrollTo(0,0)},backtextes:()=>{S.texte=null;render()},
    chap:()=>{S.chap[k]=id;S.editing=null;render();$('#dview')?.scrollIntoView({block:'start'})},
    editchap:()=>{S.editing={k,id};render()},cancelchap:()=>{S.editing=null;render()},
