@@ -295,8 +295,9 @@ footer .auteur{display:flex;align-items:center;gap:10px;font-size:13px;text-alig
  #cmprint .recu{border:0;max-width:none;padding:0;font-size:12px}#cmprint .recu-t tr th,#cmprint .recu-t tr td{padding:2px 0;font-size:12px}#cmprint .recu-montant{font-size:24px;margin-top:2px}#cmprint .recu-ok{margin:3px auto 4px}#cmprint .recu-titre{margin:6px 0 2px}#cmprint .recu-qr,#cmprint .recu-qr svg{width:64px;height:64px}#cmprint .recu-sign{height:58px}#cmprint .recu-pied{margin-top:6px}#cmprint .recu-note{margin-top:5px;font-size:9.5px}#cmprint.f-t80 .recu{width:72mm;font-size:11px;padding:0}#cmprint.f-t80 .recu-montant{font-size:22px}#cmprint.f-t80 .recu-t th,#cmprint.f-t80 .recu-t td{font-size:10.5px}#cmprint.f-t80 .recu-tete b{font-size:12px}
  #cmprint .plaque{break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;margin:0 auto}#cmprint .plaque:last-child{break-after:auto;page-break-after:auto}
 }
+@media(max-width:600px){.stack td[data-l=""]{padding-inline-start:0}.stack td[data-l=""]::before{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){const t=c.closest('table');if(!t.tHead){c.dataset.l='';continue}let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=t.tHead.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="wrap">
@@ -2255,7 +2256,7 @@ function rappelsHtml(p){
   return`<div class="card c-rappel" style="margin-top:24px"><h2 style="margin-top:0">Rappels : ${R.length} tâche${R.length>1?'s':''} à traiter</h2><ul style="padding-inline-start:18px">${R.sort((a,b)=>String(a.ech).localeCompare(String(b.ech))).slice(0,8).map(t=>`<li>${coulTag(t.k)} <b>${esc(t.e.ref)}</b> ${esc(tacheTxt(t.r,t.e).slice(0,100))} · échéance ${esc(fmtD(t.ech))}</li>`).join('')}</ul><a class="btn pri" href="#taches">Renseigner mes tâches</a></div>`;
 }
 /* ---------- dossier administratif du personnel ---------- */
-const RH={statut:['Fonctionnaire','Contractuel','Journalier','Stagiaire','Volontaire','Détaché'],contrat:['CDI','CDD','Contrat de prestation','Sans contrat écrit','Non applicable'],
+const RH={statut:['Fonctionnaire','Non Fonctionnaire','Contractuel','Stagiaire','Volontaire','Détaché'],contrat:['CDI','CDD','Contrat de prestation','Sans contrat écrit','Non applicable'],
   position:['En activité','En congé','Suspendu','Détaché','En disponibilité','Sorti des effectifs'],
   postes:['Secrétaire municipal','Chef de Cabinet','Assistant du Maire','Secrétaire permanent du COS','Chef de la DAGF','Chef du Bureau des Finances et du Budget','Comptable des matières','Chef du Bureau des recettes','Agent de recouvrement','Régisseur de recettes','Chef du Bureau du personnel','Responsable de la Cellule de passation des marchés','Chef de la Division des Services techniques',"Chef de la Division de l'État civil",'Chef du Bureau du courrier, des archives et de la documentation','Responsable informatique','Responsable du BDL et du suivi évaluation du PDC','Agent administratif','Secrétaire de service',"Agent d'état civil",'Agent technique','Chauffeur','Gardien ou agent de sécurité',"Agent d'entretien",'Planton ou agent de liaison','Autre poste']};
 const RHF=[['sexe','Sexe','select',[['F','Femme'],['H','Homme']]],['naissance','Date de naissance','date'],['statut','Statut','select',RH.statut],['categorie','Catégorie ou hiérarchie'],['grade','Grade ou emploi'],
@@ -2419,7 +2420,7 @@ const dlg=$('#dlg'),df=$('#dform');
 function field(f,v){
   if(f.t==='h')return`<h3 style="grid-column:1/-1;margin:14px 0 0">${f.l}</h3>`;
   const val=v[f.k];
-  const inner=f.t==='select'?`<select name="${f.k}"${f.req?' required':''}>${sel(f.o,val,f.e)}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(val)}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(val)}"${f.req?' required':''}>`;
+  const inner=f.t==='select'?`<select name="${f.k}"${f.req?' required':''}>${sel(val!=null&&val!==''&&Array.isArray(f.o)&&!f.o.some(o=>String(o[0])===String(val))?[...f.o,[val,val+' (ancienne valeur)']]:f.o,val,f.e)}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(val)}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(val)}"${f.req?' required':''}>`;
   return`<label${f.w?' style="grid-column:1/-1"':''}${f.si?` data-sik="${esc(f.si.k)}" data-siv="${esc(f.si.v)}"`:''}><span>${f.l}${f.req?' *':''}</span>${inner}</label>`;
 }
 let onSave=null;
