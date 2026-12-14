@@ -990,7 +990,7 @@ function vLogin(){
 }
 const loginDe=u=>String(`${u?.prenom||''}.${u?.nom||''}`).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,30)||'agent';
 const mdpAuHasard=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint8Array(10));return[...r].map(x=>a[x%a.length]).join('')};
-const errCompte=e=>{const m=String(e?.message||'');return /existe déjà|invalide|trop court|Non autoris|propres droits|propre compte|Seul le/.test(m)?m.replace(/^.*?:\s*(?=[A-Z])/,''):'Opération impossible. Vérifiez la connexion internet et réessayez.'};
+const errCompte=e=>{const m=String(e?.message||'');return /existe déjà|invalide|trop court|Non autoris|propres droits|propre compte|Seul le|super administrateur|appartient|ne peut/.test(m)?m.replace(/^.*?:\s*(?=[A-Z])/,''):'Opération impossible. Vérifiez la connexion internet et réessayez.'};
 function vMonCompte(p){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inst=matchMedia('(display-mode: standalone)').matches;
   return`<section class="band"><div class="wrap" style="max-width:760px"><h1>Mon compte</h1>
@@ -1015,7 +1015,7 @@ function vComptes(p){
   if(S.comptes==null){chargeComptes();return`<section class="band"><div class="wrap"><h1>Comptes et mots de passe</h1><p>Chargement…</p></div></section>`}
   const C=S.comptes,byAgent=new Map(C.filter(c=>c.agent_id).map(c=>[c.agent_id,c]));
   const sans=S.users.filter(u=>u.statut!=='suspendu'&&!byAgent.has(u.id)).sort((a,b)=>(lvl(a)-lvl(b))||fullName(a).localeCompare(fullName(b)));
-  const row=c=>{const u=S.users.find(x=>x.id===c.agent_id);return`<tr><td><b>${esc(c.login)}</b>${c.admin?' <span class="tag">Administrateur</span>':''}</td><td>${u?esc(fullName(u))+'<br><span class="muted" style="font-size:13px">'+esc(u.fonction||ROLES[u.roleCode]?.l||'')+'</span>':'<span class="muted">Aucune fiche reliée</span>'}</td><td>${c.actif?'<span class="tag c-vert">Actif</span>':'<span class="tag c-rouge">Suspendu</span>'}</td><td class="row" style="gap:6px"><button class="sm" type="button" data-cm="cpte" data-id="${esc(c.uid)}">Modifier</button><button class="sm" type="button" data-cm="mdp" data-id="${esc(c.uid)}">Nouveau mot de passe</button>${c.uid!==S.meId?`<button class="sm" type="button" data-cm="actif" data-id="${esc(c.uid)}">${c.actif?'Suspendre':'Réactiver'}</button><button class="sm del" type="button" data-cm="supp" data-id="${esc(c.uid)}">Supprimer</button>`:''}</td></tr>`};
+  const row=c=>{const u=S.users.find(x=>x.id===c.agent_id);return`<tr><td><b>${esc(c.login)}</b>${c.proprio?' <span class="tag c-bleu">Super administrateur</span>':c.admin?' <span class="tag">Administrateur</span>':''}</td><td>${u?esc(fullName(u))+'<br><span class="muted" style="font-size:13px">'+esc(u.fonction||ROLES[u.roleCode]?.l||'')+'</span>':'<span class="muted">Aucune fiche reliée</span>'}</td><td>${c.actif?'<span class="tag c-vert">Actif</span>':'<span class="tag c-rouge">Suspendu</span>'}</td><td class="row" style="gap:6px">${c.proprio&&!S.compte?.proprio?'<span class="muted" style="font-size:13px">Compte protégé</span>':`<button class="sm" type="button" data-cm="cpte" data-id="${esc(c.uid)}">Modifier</button><button class="sm" type="button" data-cm="mdp" data-id="${esc(c.uid)}">Nouveau mot de passe</button>${c.uid!==S.meId&&!c.proprio?`<button class="sm" type="button" data-cm="actif" data-id="${esc(c.uid)}">${c.actif?'Suspendre':'Réactiver'}</button><button class="sm del" type="button" data-cm="supp" data-id="${esc(c.uid)}">Supprimer</button>`:''}`}</td></tr>`};
   return`<section class="band"><div class="wrap">
    <div class="row between"><div><h1>Comptes et mots de passe</h1><p class="muted">Vous créez l'identifiant et le mot de passe de chaque agent. Ses droits suivent le rôle, la division et le bureau de sa fiche dans Personnel. ${C.length} compte${C.length>1?'s':''}, ${C.filter(c=>c.actif).length} actif${C.filter(c=>c.actif).length>1?'s':''}.</p></div><button class="pri" type="button" data-cm="new">Créer un compte</button></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Identifiant</th><th>Agent</th><th>État</th><th>Actions</th></tr></thead><tbody>${C.map(row).join('')||'<tr><td colspan="4" class="muted">Aucun compte.</td></tr>'}</tbody></table></div>
@@ -1033,7 +1033,7 @@ function montreIdentifiants(login,mdp,titre){
 }
 function formCompte(agentId){
   const u=S.users.find(x=>x.id===agentId),mdp=mdpAuHasard();
-  openForm('Créer un compte',[{k:'login',l:'Identifiant (lettres minuscules, chiffres, points)'},{k:'mdp',l:'Mot de passe (8 caractères au moins)'},{k:'agent',l:'Fiche de l\'agent',t:'select',o:agentOpts(agentId),e:'Choisir'},{k:'admin',l:'Administrateur (droits du SP)',t:'select',o:[['non','Non'],['oui','Oui']]}],
+  openForm('Créer un compte',[{k:'login',l:'Identifiant (lettres minuscules, chiffres, points)'},{k:'mdp',l:'Mot de passe (8 caractères au moins)'},{k:'agent',l:'Fiche de l\'agent',t:'select',o:agentOpts(agentId),e:'Choisir'},...(S.compte?.proprio?[{k:'admin',l:'Administrateur (droits du SP)',t:'select',o:[['non','Non'],['oui','Oui']]}]:[])],
    {login:u?loginDe(u):'',mdp,agent:agentId||'',admin:'non'},async v=>{
     const login=String(v.login||'').trim().toLowerCase();
     if(!/^[a-z0-9][a-z0-9._]{2,30}$/.test(login))return'Identifiant : 3 à 31 caractères, lettres minuscules sans accent, chiffres ou points.';
@@ -1053,11 +1053,11 @@ function formMdp(uid){
 }
 function formCpte(uid){
   const c=S.comptes.find(x=>x.uid===uid);if(!c)return;
-  openForm('Modifier le compte '+esc(c.login),[{k:'agent',l:'Fiche de l\'agent',t:'select',o:agentOpts(c.agent_id),e:'Aucune'},{k:'admin',l:'Administrateur (droits du SP)',t:'select',o:[['non','Non'],['oui','Oui']]}],
+  openForm('Modifier le compte '+esc(c.login),[{k:'agent',l:'Fiche de l\'agent',t:'select',o:agentOpts(c.agent_id),e:'Aucune'},...(S.compte?.proprio?[{k:'admin',l:'Administrateur (droits du SP)',t:'select',o:[['non','Non'],['oui','Oui']]}]:[])],
    {agent:c.agent_id||'',admin:c.admin?'oui':'non'},async v=>{
     if(v.agent&&S.comptes.some(x=>x.uid!==uid&&x.agent_id===v.agent))return'Cette fiche est déjà reliée à un autre compte.';
-    try{await CM.auth.majCompte(uid,v.agent,c.actif,v.admin==='oui')}catch(e){return errCompte(e)}
-    if(uid===S.meId){S.agentId=v.agent||null;S.compte={...S.compte,agent_id:S.agentId,admin:v.admin==='oui'}}
+    const adm=S.compte?.proprio?v.admin==='oui':!!c.admin;try{await CM.auth.majCompte(uid,v.agent,c.actif,adm)}catch(e){return errCompte(e)}
+    if(uid===S.meId){S.agentId=v.agent||null;S.compte={...S.compte,agent_id:S.agentId,admin:adm}}
     await log('Modification','Compte',c.login);await chargeComptes();toast('Compte enregistré');return true;
   });
 }
