@@ -1804,10 +1804,80 @@ function ctOuvrirLien(){
   if(e){sessionStorage.removeItem('cmCtOuvrir');setTimeout(()=>ctVoir(e.id),300)}else if(S.loaded?.entrees){sessionStorage.removeItem('cmCtOuvrir');toast('Aucun contribuable avec le code '+c)}
 }
 
+/* ---------- lecture d'un fichier Excel (.xlsx) ou CSV joint, sans bibliothèque externe ---------- */
+async function zipFichiers(buf){
+  const d=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('format');
+  const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);const F={},td=new TextDecoder();
+  for(let k=0;k<n;k++){if(d.getUint32(p,true)!==0x02014b50)break;const meth=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true);
+    F[td.decode(u8.subarray(p+46,p+46+nl))]={meth,cs,off};p+=46+nl+xl+cl}
+  return async nom=>{const f=F[nom];if(!f)return null;const ln=d.getUint16(f.off+26,true),lx=d.getUint16(f.off+28,true),dat=u8.subarray(f.off+30+ln+lx,f.off+30+ln+lx+f.cs);
+    if(f.meth===0)return td.decode(dat);if(f.meth!==8)throw new Error('format');
+    return await new Response(new Blob([dat]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+}
+const xmlDoc=t=>new DOMParser().parseFromString(t||'<x/>','application/xml');
+const xmlTous=(n,tag)=>[...n.getElementsByTagNameNS('*',tag)];
+function serialDate(v){const ms=Math.round((+v-25569)*864e5),dt=new Date(ms);if(isNaN(dt))return String(v);return String(dt.getUTCDate()).padStart(2,'0')+'/'+String(dt.getUTCMonth()+1).padStart(2,'0')+'/'+dt.getUTCFullYear()}
+async function lireXlsx(buf){
+  if(typeof DecompressionStream!=='function')throw new Error('navigateur');
+  const lire=await zipFichiers(buf),wb=xmlDoc(await lire('xl/workbook.xml')),rel=xmlDoc(await lire('xl/_rels/workbook.xml.rels'));
+  const cible={};for(const r of xmlTous(rel,'Relationship'))cible[r.getAttribute('Id')]=r.getAttribute('Target');
+  const ss=xmlTous(xmlDoc(await lire('xl/sharedStrings.xml')),'si').map(si=>xmlTous(si,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join(''));
+  const st=xmlDoc(await lire('xl/styles.xml')),fmts={};for(const f of xmlTous(st,'numFmt'))fmts[f.getAttribute('numFmtId')]=f.getAttribute('formatCode')||'';
+  const cx=xmlTous(st,'cellXfs')[0],xfs=cx?[...cx.children].filter(x=>x.localName==='xf').map(x=>x.getAttribute('numFmtId')||'0'):[];
+  const DID=new Set([14,15,16,17,22,27,28,29,30,31,32,33,34,35,36,50,51,52,53,54,55,56,57,58]);
+  const estDate=s=>{const id=+xfs[+s||0]||0;if(DID.has(id))return true;if(id<164)return false;const c=String(fmts[id]||'').replace(/"[^"]*"|\[[^\]]*\]|\\./g,'');return/[dy]/i.test(c)&&!/^[#0.,\s]*$/.test(c)};
+  const col=ref=>{let n=0;for(const ch of String(ref).replace(/\d+/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
+  const feuilles=[];
+  for(const s of xmlTous(wb,'sheet')){const rid=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id');let t=cible[rid]||'';if(!t)continue;
+    t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');const x=await lire(t);if(!x)continue;const doc=xmlDoc(x),L=[];
+    for(const r of xmlTous(doc,'row')){const ri=(+r.getAttribute('r')||L.length+1)-1,ligne=[];let k=0;
+      for(const c of[...r.children].filter(y=>y.localName==='c')){const ref=c.getAttribute('r'),i=ref?col(ref):k;k=i+1;const ty=c.getAttribute('t'),v=xmlTous(c,'v')[0]?.textContent??'';let val='';
+        if(ty==='s')val=ss[+v]??'';else if(ty==='inlineStr')val=xmlTous(c,'t').map(z=>z.textContent).join('');else if(ty==='b')val=v==='1'?'Oui':'Non';else if(ty==='str'||ty==='e')val=v;
+        else if(v!==''){val=estDate(c.getAttribute('s'))?serialDate(v):String(+v===+v?+(+v).toFixed(10):v)}
+        ligne[i]=val}
+      L[ri]=Array.from(ligne,z=>z??'')}
+    feuilles.push({nom:s.getAttribute('name')||'Feuille',lignes:Array.from(L,z=>z||[])})}
+  return feuilles;
+}
+function lireCsv(t){
+  const prem=t.split(/\r?\n/)[0]||'',sep=['\t',';',','].map(c=>[c,prem.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0],L=[];let r=[],v='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=ch}
+    else if(ch==='"')q=true;else if(ch===sep){r.push(v);v=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(v);L.push(r);r=[];v=''}else v+=ch}
+  if(v!==''||r.length){r.push(v);L.push(r)}return[{nom:'CSV',lignes:L}];
+}
+async function lireTableur(f){
+  const nom=String(f.name||'').toLowerCase(),buf=await f.arrayBuffer(),u=new Uint8Array(buf,0,Math.min(8,buf.byteLength));
+  if(u[0]===0x50&&u[1]===0x4b)return lireXlsx(buf);
+  if(u[0]===0xd0&&u[1]===0xcf)throw new Error('xls');
+  if(/\.(xlsx|xlsm)$/.test(nom))throw new Error('format');
+  let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('windows-1252').decode(buf);return lireCsv(t.replace(/^﻿/,''));
+}
+function tableurChamp(nom,o={}){
+  const ta=df.elements[nom];if(!ta)return;const lab=ta.closest('label')||ta;
+  lab.insertAdjacentHTML('beforebegin',`<div class="card" style="grid-column:1/-1;margin:4px 0 8px;padding:12px"><label style="margin:0"><span>Joindre le fichier Excel (.xlsx) ou CSV</span><input type="file" id="tbfic" accept=".xlsx,.xlsm,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+   <label id="tbfl" style="margin:8px 0 0" hidden><span>Feuille du classeur</span><select id="tbfeuille"></select></label><div id="tbapercu" class="muted" style="font-size:14px;margin-top:6px">Ou bien copiez les lignes dans Excel et collez-les dans le cadre ci-dessous.</div></div>`);
+  let F=[];const ap=$('#tbapercu'),fs=$('#tbfeuille');
+  const propre=x=>String(x??'').replace(/[\t\r\n]+/g,' ').trim();
+  const appliquer=()=>{const f=F[+fs.value||0];if(!f)return;let L=f.lignes.map(r=>r.map(propre));
+    let h=-1;for(let i=0;i<Math.min(L.length,20);i++)if(o.entete&&o.entete(L[i])){h=i;break}
+    const ent=h>=0?L[h]:null;L=L.slice(h+1).filter(r=>r.some(Boolean));
+    if(o.filtre)L=L.filter(o.filtre);const w=Math.max(0,...L.map(r=>{let n=r.length;while(n&&!r[n-1])n--;return n}));L=L.map(r=>Array.from({length:w},(_,i)=>r[i]||''));
+    ta.value=L.map(r=>r.join('\t')).join('\n');
+    const nc=Math.min(w,8);ap.innerHTML=L.length?`<b>${L.length} ligne${L.length>1?'s':''} trouvée${L.length>1?'s':''}</b> dans « ${esc(f.nom)} »${ent?' (sous la ligne d\'en-tête)':''}. Vérifiez l'ordre des colonnes, puis cliquez sur Enregistrer. Aperçu :
+      <div class="scroll" style="margin-top:6px"><table style="font-size:12px">${ent?`<thead><tr>${ent.slice(0,nc).map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead>`:''}<tbody>${L.slice(0,5).map(r=>`<tr>${r.slice(0,nc).map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${w>nc?`<small>Aperçu limité aux ${nc} premières colonnes sur ${w}.</small>`:''}`:'<b style="color:var(--red)">Aucune ligne trouvée dans cette feuille.</b>'};
+  fs.addEventListener('change',appliquer);
+  $('#tbfic').addEventListener('change',async ev=>{const f=ev.target.files?.[0];if(!f)return;ap.textContent='Lecture du fichier…';
+    try{F=(await lireTableur(f)).filter(x=>x.lignes.some(r=>r.some(c=>String(c).trim())));if(!F.length)throw new Error('vide');
+      let i=o.feuille?F.findIndex(x=>o.feuille.test(x.nom)):-1;if(i<0)i=0;fs.innerHTML=F.map((x,k)=>`<option value="${k}"${k===i?' selected':''}>${esc(x.nom)}</option>`).join('');$('#tbfl').hidden=F.length<2;appliquer()}
+    catch(x){F=[];ap.innerHTML=`<b style="color:var(--red)">${x.message==='xls'?'Ce fichier est au format Excel ancien (.xls). Ouvrez-le dans Excel, faites Fichier > Enregistrer sous, choisissez « Classeur Excel (.xlsx) » ou « CSV », puis joignez le nouveau fichier.':x.message==='navigateur'?'Ce navigateur est trop ancien pour lire un fichier Excel : mettez-le à jour, ou utilisez le copier-coller.':x.message==='vide'?'Le fichier ne contient aucune donnée.':'Fichier illisible : joignez un classeur Excel (.xlsx) ou un fichier CSV.'}</b>`}});
+}
+
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
-  openForm('Importer une liste de contribuables',[{k:'taxe',l:'Taxe',t:'select',o:taxes.map(x=>[x,x]),req:1},{k:'txt',l:'Lignes copiées depuis Excel (une ligne par contribuable)',t:'area',w:1}],{taxe:t},async f=>{
+  openForm('Importer une liste de contribuables',[{k:'taxe',l:'Taxe',t:'select',o:taxes.map(x=>[x,x]),req:1},{k:'txt',l:'Lignes du recensement (une ligne par contribuable), remplies par le fichier joint ou collées depuis Excel',t:'area',w:1}],{taxe:t},async f=>{
     const lignes=String(f.txt||'').split(/\r?\n/).map(l=>l.split('\t').map(x=>x.trim())).filter(c=>c.some(Boolean));
     if(!lignes.length)return'Collez au moins une ligne.';
     const now=new Date().toISOString(),qui=fullName(realProfile()),svc=(r.services||[])[0]||'',p=profile(),pre=(r.prefixe||'CTB')+'-'+todayStr().slice(0,4)+'-';
@@ -1817,7 +1887,8 @@ function ctImport(){
       const adm=isAdmin(realProfile()),v={taxe:f.taxe,numero:adm&&c[0]?c[0]:'',nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',ninea:c[7]||'',observations:c[8]||'',zone:c[9]||''};v.code=ctCodeSuiv(f.taxe,pris);if(!v.numero)v.numero=String(ctSeq(f.taxe,pris));pris.push(v.code);
       await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(++max).padStart(4,'0'),serviceId:svc,bureauId:p?.bureauId||'',v,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Import'}]});n++}
     await log('Création','Contribuables',`${n} contribuables ${f.taxe} importés`);toast(`${n} contribuables importés`);return true;
-  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N° (ignoré, le code est attribué automatiquement), Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations, Zone (quartier ou secteur, facultatif). Chaque contribuable reçoit automatiquement son code. Dans Excel, sélectionnez les lignes, copiez, puis collez ici.</p>`);
+  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N° (ignoré, le code est attribué automatiquement), Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations, Zone (quartier ou secteur, facultatif). Chaque contribuable reçoit automatiquement son code. Vous pouvez aussi joindre directement le fichier Excel ou CSV du recensement (une ligne d'en-tête est reconnue et ignorée).</p>`);
+  tableurChamp('txt',{entete:r=>r.filter(x=>/^(n°|no\b|num|nature|nom|pr[ée]nom|responsable|adresse|contact|t[ée]l|taxe|montant|ninea|zone|observ)/i.test(x)).length>=2});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct,id=b.dataset.id;
@@ -2214,7 +2285,7 @@ function matchAffect(txt){const t=normTxt(txt);if(!t)return{};
   return d?{divisionId:d.id,bureauId:''}:{}}
 const pDate=x=>{x=String(x||'').trim();let m=x.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;m=x.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:''};
 function formImportRH(){
-  openForm('Importer le fichier du personnel',[{k:'txt',l:'Lignes copiées depuis l\'onglet « Personnel » du classeur RH (colonnes A à U, sans l\'en-tête)',t:'area',w:1,req:1}],{},async v=>{
+  openForm('Importer le fichier du personnel',[{k:'txt',l:'Lignes de l\'onglet « Personnel » du classeur RH (colonnes A à U, sans l\'en-tête), remplies par le fichier joint ou collées',t:'area',w:1,req:1}],{},async v=>{
     const rows=String(v.txt).split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c.length>=3&&c[0].trim()&&c[0].trim()!=='Matricule');
     if(!rows.length)return'Aucune ligne reconnue : copiez les cellules directement depuis le classeur (séparées par des tabulations).';
     let cr=0,mj=0,sa=[];const now=new Date().toISOString();
@@ -2228,7 +2299,8 @@ function formImportRH(){
       else{await S.db.collection('utilisateurs').add({...o,rh,roleCode:'AGENT',niveau:5,statut:(rh.position==='Sorti des effectifs'||rh.position==='Suspendu')?'suspendu':'actif',provisoire:false,creeLe:now});cr++}}
     await log('Import','Personnel',`${cr} fiches créées, ${mj} mises à jour`);toast(`${cr} fiche(s) créée(s), ${mj} mise(s) à jour`);
     if(sa.length){$('#ferr').textContent='Affectation à compléter à la main : '+sa.slice(0,8).join(' ; ');return false}return true;
-  },`<p class="muted">Ouvrez le classeur « COM TSM RH Gestion du personnel », onglet Personnel, sélectionnez les lignes des agents (de la colonne Matricule à Observations), copiez, puis collez ici. Une fiche existante (même matricule) est mise à jour, sinon elle est créée avec le niveau Agent. Les rôles et les comptes de connexion se règlent ensuite fiche par fiche.</p>`);
+  },`<p class="muted">Ouvrez le classeur « COM TSM RH Gestion du personnel », onglet Personnel, sélectionnez les lignes des agents (de la colonne Matricule à Observations), copiez, puis collez ici. Une fiche existante (même matricule) est mise à jour, sinon elle est créée avec le niveau Agent. Vous pouvez aussi joindre directement le classeur RH : l'onglet Personnel est choisi d'office et les lignes au-dessus de l'en-tête (titre, exemple) sont ignorées. Les rôles et les comptes de connexion se règlent ensuite fiche par fiche.</p>`);
+  tableurChamp('txt',{feuille:/personnel/i,entete:r=>/^matricule$/i.test(r[0]||''),filtre:r=>!!r[0]});
 }
 /* ---------- présentation de l'administration ---------- */
 const GRP0=[['bureau','Le Bureau municipal','Le Maire et ses adjoints'],['cabinet','Cabinet du Maire',''],['sm','Secrétariat municipal et COS','Secrétaire municipal et Secrétaire permanent du COS'],['dagf','Division administrative et financière (DAGF)','Finances, comptabilité des matières, recettes et recouvrement'],['dst','Division des Services techniques',''],['dec',"Division de l'État civil",''],['rattaches','Services rattachés','Bureau du courrier, Bureau informatique, Bureau des archives et de la documentation'],['bdl','Bureau de Développement Local (BDL)','Suivi et Évaluation du PDC, Économie locale et Coopération, Maison de la Jeunesse'],['mjsc','MJSC (Maison de la jeunesse)','Rattachée au Bureau de Développement Local (BDL)'],['autres','Autres services','']];
