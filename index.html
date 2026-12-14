@@ -265,7 +265,37 @@ td .row .sm{white-space:nowrap}
 .ctm{display:flex;gap:2px;margin-bottom:4px}.ctm span{width:18px;height:20px;border-radius:4px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:#fff}.ctm .ok{background:#2e9d63}.ctm .co{background:#e08a1e}.ctm .ko{background:#c62828}.ctm .fu{background:#e4e4e4;color:#777}.ctm .na{background:#f3f3f3;color:#bbb}
 .catb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:34px 0 14px;padding:14px 18px;border-radius:12px;border-left:6px solid var(--k);background:linear-gradient(90deg,color-mix(in srgb,var(--k) 16%,#fff),color-mix(in srgb,var(--k) 4%,#fff) 70%,#fff)}.catb h2{margin:0;color:var(--k);font-size:1.35rem}.catb p{margin:4px 0 0;color:#444;font-size:14px;font-style:italic}
 .tlist-sn{position:relative}.tlist-sn::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.07;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2090%2060%22%3E%3Crect%20width%3D%2230%22%20height%3D%2260%22%20fill%3D%22%2300853F%22/%3E%3Crect%20x%3D%2230%22%20width%3D%2230%22%20height%3D%2260%22%20fill%3D%22%23FDEF42%22/%3E%3Crect%20x%3D%2260%22%20width%3D%2230%22%20height%3D%2260%22%20fill%3D%22%23E31B23%22/%3E%3Cpolygon%20fill%3D%22%2300853F%22%20points%3D%2245%2C19%2047.6%2C26.9%2055.9%2C26.9%2049.2%2C31.8%2051.7%2C39.7%2045%2C34.8%2038.3%2C39.7%2040.8%2C31.8%2034.1%2C26.9%2042.4%2C26.9%22/%3E%3C/svg%3E") center 60px/420px 280px no-repeat;z-index:0}.tlist-sn>*{position:relative;z-index:1}
-footer .auteur{display:flex;align-items:center;gap:10px;font-size:13px;text-align:left}footer .auteur img{height:40px;background:#fff;border-radius:6px;padding:3px 6px;flex:none}</style>
+footer .auteur{display:flex;align-items:center;gap:10px;font-size:13px;text-align:left}footer .auteur img{height:40px;background:#fff;border-radius:6px;padding:3px 6px;flex:none}
+/* reçus et plaques */
+.recu-ecran{background:#e9edf0;padding:12px;border-radius:8px;overflow:auto}
+.recu{position:relative;max-width:520px;margin:0 auto;background:#fff;color:#111;border:1px solid #cfd8dc;border-radius:6px;padding:14px 18px;font:14px/1.4 Inter,system-ui,sans-serif}
+.recu-dup{position:absolute;top:44%;left:0;right:0;text-align:center;font-size:54px;font-weight:800;color:rgba(198,40,40,.13);transform:rotate(-18deg);pointer-events:none;letter-spacing:4px}
+.recu-tete{display:flex;gap:10px;align-items:center;border-bottom:3px solid #0b4f6c;padding-bottom:8px}.recu-tete img{flex:none}.recu-tete div{display:flex;flex-direction:column}.recu-tete b{font-size:16px;color:#0b4f6c;letter-spacing:.3px}.recu-tete small{font-size:11px;color:#555}
+.recu-titre{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:10px 0 4px;flex-wrap:wrap}.recu-titre b{font-size:17px}.recu-titre span{font-family:ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;color:#0b4f6c}
+.recu-montant{text-align:center;font-size:30px;font-weight:800;margin-top:6px}.recu-lettres{text-align:center;font-size:12px;color:#444;font-style:italic}
+.recu-ok{display:block;width:max-content;margin:6px auto 8px;padding:2px 14px;border-radius:99px;background:#e3f3e6;color:#1b6b2a;font-weight:700}
+.recu-t{width:100%;border-collapse:collapse}.recu-t tr th,.recu-t tr td{background:none!important;padding:4px 0;border-bottom:1px dotted #c9d1d5;vertical-align:top;font-size:13.5px;color:#111}.recu-t th{text-align:start;font-weight:500;color:#555;width:44%;padding-inline-end:8px}.recu-t td{text-align:end}
+.recu-pied{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px}.recu-qr{width:84px;flex:none}.recu-qr svg{width:84px;height:84px;display:block}
+.recu-sign{flex:1;border:1px dashed #9aa6ac;border-radius:4px;height:70px;font-size:11px;color:#666;padding:4px 6px}
+.recu-note{font-size:10.5px;color:#555;text-align:center;margin:8px 0 0}
+.plaque{width:277mm;height:188mm;background:#fff;color:#111;border:3px solid #0b4f6c;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;margin:0 auto}
+.recu-ecran .plaque{zoom:.42}
+.pl-bande{display:flex;height:14px;flex:none}.pl-bande span{flex:1}.pl-bande span:nth-child(1){background:#00853f}.pl-bande span:nth-child(2){background:#fdef42}.pl-bande span:nth-child(3){background:#e31b23}
+.pl-haut{display:flex;gap:14px;align-items:center;padding:12px 22px 8px;border-bottom:2px solid #0b4f6c}.pl-haut>div:nth-child(2){flex:1;display:flex;flex-direction:column}.pl-haut b{font-size:34px;color:#0b4f6c;letter-spacing:.5px}.pl-haut small{font-size:14px;color:#555}
+.pl-num{text-align:center;border:2px solid #0b4f6c;border-radius:8px;padding:4px 14px;display:flex;flex-direction:column}.pl-num small{font-size:13px;color:#555;text-transform:uppercase;letter-spacing:1px}.pl-num b{font-family:ui-monospace,Menlo,monospace;font-size:44px;color:#111}.pl-num i{font-size:13px;font-weight:400;color:#777}
+.pl-corps{flex:1;display:flex;flex-direction:column;padding:10px 22px 12px;min-height:0}.pl-bas{flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.pl-taxe{font-size:30px;font-weight:700;color:#333}.pl-lib{font-size:15px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-top:8px}
+.pl-code{font-family:ui-monospace,Menlo,monospace;font-weight:800;line-height:1.05;color:#0b4f6c;white-space:nowrap;margin:2px 0 6px}
+.pl-info{font-size:26px;color:#333;align-self:center}.pl-qr{width:52mm;flex:none}.pl-qr svg{width:52mm;height:52mm;display:block}
+.pl-pied{background:#0b4f6c;color:#fff;font-size:15px;text-align:center;padding:6px;flex:none}
+#cmprint{display:none}
+@media print{
+ body.cmimp>*:not(#cmprint){display:none!important}body.cmimp #cmprint{display:block}body.cmimp{background:#fff!important}
+ #cmprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #cmprint .recu{border:0;max-width:none;padding:0;font-size:12px}#cmprint .recu-t tr th,#cmprint .recu-t tr td{padding:2px 0;font-size:12px}#cmprint .recu-montant{font-size:24px;margin-top:2px}#cmprint .recu-ok{margin:3px auto 4px}#cmprint .recu-titre{margin:6px 0 2px}#cmprint .recu-qr,#cmprint .recu-qr svg{width:64px;height:64px}#cmprint .recu-sign{height:58px}#cmprint .recu-pied{margin-top:6px}#cmprint .recu-note{margin-top:5px;font-size:9.5px}#cmprint.f-t80 .recu{width:72mm;font-size:11px;padding:0}#cmprint.f-t80 .recu-montant{font-size:22px}#cmprint.f-t80 .recu-t th,#cmprint.f-t80 .recu-t td{font-size:10.5px}#cmprint.f-t80 .recu-tete b{font-size:12px}
+ #cmprint .plaque{break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;margin:0 auto}#cmprint .plaque:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -284,10 +314,12 @@ footer .auteur{display:flex;align-items:center;gap:10px;font-size:13px;text-alig
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 <div id="toast"></div>
 <script src="js/purify.min.js"></script>
+<script src="js/qrcode.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/cm-db.js"></script>
 <script>
 {
+{const q=new URLSearchParams(location.search).get('ct');if(q){sessionStorage.setItem('cmCtOuvrir',q);history.replaceState(null,'',location.pathname+'#contribuables')}}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROLES={MAIRE:{l:'Maire',n:1},SM:{l:'Secrétaire municipal',n:2},SP_COS:{l:'Secrétariat permanent du COS',n:2},CHEF_DIV:{l:'Chef de division ou de service',n:3},CHEF_BUR:{l:'Chef de bureau',n:4},AGENT:{l:'Agent',n:5}};
@@ -1157,7 +1189,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrAuto();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1554,15 +1586,15 @@ async function ctCodesManquants(){
 }
 function ctNum(t){return String(ctSeq(t))}
 function vContribuables(p){
-  const r=ctReg();if(r&&ctPeut(p))setTimeout(ctCodesManquants,500);
+  const r=ctReg();if(r&&ctPeut(p)){setTimeout(ctCodesManquants,500);setTimeout(ctOuvrirLien,200)}
   if(!r)return`<section class="band"><div class="wrap"><h1>Contribuables</h1><p class="note">Le registre des contribuables sera créé automatiquement à la prochaine connexion du Secrétaire permanent.</p></div></section>`;
   if(!ctPeut(p))return`<section class="band"><div class="wrap"><h1>Contribuables</h1><p class="note">Rubrique réservée à la DAGF et au Bureau des recettes.</p></div></section>`;
   S.ct=S.ct||{taxe:'OVP',q:'',f:''};
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES),an=ctAn(),y=+todayStr().slice(0,4);
   return`<section class="band"><div class="wrap">
    <div class="row between"><div><h1>Contribuables et recouvrements</h1><p class="muted">Liste des contribuables recensés par taxe, paiements de l'année, relances et retards. ${S.ct.taxe&&S.ct.taxe!=='Toutes'?esc(ctRegleTxt(S.ct.taxe)):'Les échéances de chaque taxe se règlent avec le bouton « Échéances des taxes ».'}</p></div></div>
-   <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap"><button class="pri" type="button" data-ct="new">+ Nouveau contribuable</button>${isAdmin(p)?'<button class="pri" type="button" data-ct="newtaxe">+ Nouvelle taxe</button>':''}<button type="button" data-ct="import">Importer une liste (copier-coller)</button>${isAdmin(p)?'<button type="button" data-ct="regles">Échéances des taxes</button>':''}${isAdmin(p)?`<button type="button" data-a="editreg" data-id="${esc(r.id)}">Adapter les colonnes</button>`:''}</div>
-   <div class="card" style="margin:10px 0;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label style="flex:1;min-width:220px;margin:0"><span>Retrouver un contribuable par son code</span><input id="ctcode" placeholder="Ex. OVP 0012" autocomplete="off"></label><button type="button" class="pri" data-ct="code">Afficher la fiche</button><span id="ctcodemsg" class="muted"></span></div>
+   <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap"><button class="pri" type="button" data-ct="new">+ Nouveau contribuable</button>${isAdmin(p)?'<button class="pri" type="button" data-ct="newtaxe">+ Nouvelle taxe</button>':''}<button type="button" data-ct="import">Importer une liste (copier-coller)</button><button type="button" data-ct="plaques">Plaques en PDF (${S.ct.taxe&&S.ct.taxe!=='Toutes'?esc(S.ct.taxe):'toutes les taxes'})</button>${isAdmin(p)?'<button type="button" data-ct="regles">Échéances des taxes</button>':''}${isAdmin(p)?`<button type="button" data-a="editreg" data-id="${esc(r.id)}">Adapter les colonnes</button>`:''}</div>
+   <div class="card" style="margin:10px 0;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label style="flex:1;min-width:220px;margin:0"><span>Retrouver un contribuable par son code, ou un reçu par son numéro</span><input id="ctcode" placeholder="Ex. OVP 0012 ou 0045/2026" autocomplete="off"></label><button type="button" class="pri" data-ct="code">Afficher la fiche</button><span id="ctcodemsg" class="muted"></span></div>
    <nav class="subnav" aria-label="Taxes">${[...taxes,'Toutes'].map(t=>`<a href="#contribuables" data-ct="tx" data-id="${esc(t)}"${S.ct.taxe===t?' aria-current="page"':''}>${esc(t)} <span class="muted">(${t==='Toutes'?ctListe().length:ctListe().filter(e=>e.v?.taxe===t).length})</span></a>`).join('')}</nav>
    <div class="filters" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)"><label><span>Année</span><select id="ctan">${sel([y-1,y,y+1].map(a=>[a,a]),an)}</select></label><label><span>Rechercher</span><input id="ctq" type="search" value="${esc(S.ct.q)}" placeholder="Nom, nature, adresse, contact, numéro"></label><label><span>Situation</span><select id="ctf">${sel([['retard','En retard ou à relancer'],['ok','À jour ou payé'],['justif','Quittance à renseigner']],S.ct.f,'Toutes')}</select></label></div>
    <div id="ctbody">${ctBody(p)}</div></div></section>`;
@@ -1588,7 +1620,7 @@ function ctBody(p){
   const rows=L.map(({e,c})=>{const v=e.v||{};return`<tr><td style="white-space:nowrap"><a href="#contribuables" data-ct="voir" data-id="${esc(e.id)}"><b>${esc(v.code||'')}</b></a></td><td style="white-space:nowrap">${v.telephone?`<a href="tel:${esc(String(v.telephone).replace(/\s/g,''))}">${esc(v.telephone)}</a>`:''}</td><td><b>${esc(v.nature||'')}</b></td><td>${esc(v.personne||'')}${v.ninea?`<br><span class="muted" style="font-size:12px">NINEA ${esc(v.ninea)}</span>`:''}</td><td>${esc(v.responsable||'')}</td><td>${esc(v.adresse||'')}</td><td class="num">${nf(c.m)}</td>${extra.map(f=>`<td>${valHtml(f,v[f.k])}</td>`).join('')}
     ${cf.mens?`<td>${mois(c)}<span class="muted" style="font-size:12px">${nf(c.enc)} encaissés${c.reste?', reste '+nf(c.reste):''}</span></td>`:`<td class="num">${nf(c.enc)}${c.der?`<br><span class="muted" style="font-size:12px">le ${fmtD(c.der)}</span>`:''}</td><td class="num"><b>${nf(c.reste)}</b></td>`}
     <td><span class="tag ${c.et[1]}">${esc(c.et[0])}</span></td><td class="num">${c.R.length}${c.derR?`<br><span class="muted" style="font-size:12px">${fmtD(c.derR)}</span>`:''}</td>
-    <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="sm pri" type="button" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button class="sm" type="button" data-ct="rel" data-id="${esc(e.id)}">Relancer</button><button class="sm" type="button" data-ct="voir" data-id="${esc(e.id)}">Fiche</button></div></td></tr>`}).join('');
+    <td><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="sm pri" type="button" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button class="sm" type="button" data-ct="rel" data-id="${esc(e.id)}">Relancer</button><button class="sm" type="button" data-ct="plaque" data-id="${esc(e.id)}" title="${e.plaqueLe?'Plaque imprimée le '+fmtD(String(e.plaqueLe).slice(0,10)):'Plaque pas encore imprimée'}">Plaque${e.plaqueLe?' ✓':''}</button><button class="sm" type="button" data-ct="voir" data-id="${esc(e.id)}">Fiche</button></div></td></tr>`}).join('');
   return kp+(L.length?`<div class="scroll"><table class="stack"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="note">${all.length?'Aucun contribuable ne correspond à la recherche.':`Aucun contribuable ${esc(t)} enregistré. Ajoutez-les un par un ou importez votre liste.`}</p>`)+
    `<p class="muted" style="font-size:14px">${cf.mens?`Carrés : vert = mois payé, rouge = mois échu impayé, orange = mois en cours${cf.jour?' à payer avant le '+cf.jour:''}, gris = à venir. `:''}${ctRegleTxt(t)} Chaque encaissement peut être inscrit en même temps dans les recouvrements quotidiens, qui alimentent Finances et le tableau de bord.</p>`;
 }
@@ -1620,12 +1652,12 @@ function ctPayer(id){
     if(f.mode==='Chèque'&&!f.cheque)return'Indiquez le numéro du chèque.';if(f.mode==='Dépôt direct au Trésor'&&!f.depot)return'Indiquez le numéro de dépôt ou de quittance du Trésor.';
     const mois=c.cf.mens?[...df.querySelectorAll('.ctmois:checked:not(:disabled)')].map(x=>+x.value):[];if(c.cf.mens&&!mois.length)return'Cochez le ou les mois payés.';if(c.cf.mens&&c.m&&montant!==c.m*mois.length)return`Chaque mois se paie en entier : pour ${mois.length} mois, le montant est de ${nf(c.m*mois.length)} FCFA.`;
     let piece='';const fi=df.querySelector('[name=piece]')?.files?.[0];if(fi){try{piece=(await CM.assets.upload(fi)).id}catch(x){return'Justificatif refusé par le serveur : '+(x?.message||'erreur')}}
-    const now=new Date().toISOString(),qui=fullName(realProfile());
-    const pay=[...(e.pay||[]),{d:f.d,annee:an,mois,montant,mode:f.mode,cheque:f.mode==='Chèque'?f.cheque||'':'',depot:f.mode==='Dépôt direct au Trésor'?f.depot||'':'',quittance:f.quittance||'',ref:f.quittance||(f.mode==='Dépôt direct au Trésor'?f.depot||'':''),piece,par:qui,le:now}];
-    const h=(Array.isArray(e.hist)?e.hist:[]).slice(-29);h.push({d:now,qui,txt:`Paiement ${nf(montant)} FCFA${mois.length?' ('+mois.map(n=>CT_MOIS[n-1]).join(', ')+' '+an+')':''}`});
+    const now=new Date().toISOString(),qui=fullName(realProfile()),ticket=await recuNumero(),du=c.cf.mens?c.m*mois.length:(c.reste||c.m||montant);
+    const pay=[...(e.pay||[]),{ticket,du,d:f.d,annee:an,mois,montant,mode:f.mode,cheque:f.mode==='Chèque'?f.cheque||'':'',depot:f.mode==='Dépôt direct au Trésor'?f.depot||'':'',quittance:f.quittance||'',ref:f.quittance||(f.mode==='Dépôt direct au Trésor'?f.depot||'':''),piece,par:qui,le:now}];pay[pay.length-1].resteApres=ctCalc({...e,pay},an).reste;
+    const h=(Array.isArray(e.hist)?e.hist:[]).slice(-29);h.push({d:now,qui,txt:`Reçu n° ${ticket} : paiement ${nf(montant)} FCFA${mois.length?' ('+mois.map(n=>CT_MOIS[n-1]).join(', ')+' '+an+')':''}`});
     await S.db.doc('entrees/'+e.id).update({pay,hist:h,majLe:now,majPar:qui});
-    if(df.querySelector('#ctrec')?.checked){try{await ctRecouv(e,f.d,montant,`${v.code||v.taxe+' n° '+(v.numero||'')} · ${v.responsable||v.nature||''}${f.quittance?' · quittance '+f.quittance:''}${f.mode==='Chèque'&&f.cheque?' · chèque '+f.cheque:''}${f.mode==='Dépôt direct au Trésor'&&f.depot?' · dépôt '+f.depot:''}`)}catch(x){toast('Paiement enregistré, mais l\'inscription aux recouvrements a été refusée.');return true}}
-    toast('Paiement enregistré');return true;
+    if(df.querySelector('#ctrec')?.checked){try{await ctRecouv(e,f.d,montant,`${v.code||v.taxe+' n° '+(v.numero||'')} · ${v.responsable||v.nature||''} · reçu n° ${ticket}${f.quittance?' · quittance '+f.quittance:''}${f.mode==='Chèque'&&f.cheque?' · chèque '+f.cheque:''}${f.mode==='Dépôt direct au Trésor'&&f.depot?' · dépôt '+f.depot:''}`)}catch(x){toast('Paiement enregistré, mais l\'inscription aux recouvrements a été refusée.');setTimeout(()=>ctRecuVoir({...e,pay},pay[pay.length-1],false),80);return true}}
+    toast('Paiement enregistré, reçu n° '+ticket);setTimeout(()=>ctRecuVoir({...e,pay},pay[pay.length-1],false),80);return true;
   },moisH+`<label class="row" style="font-weight:500;gap:6px"><input type="checkbox" id="ctrec" style="width:auto;min-height:0"${ligne?' checked':''}> Inscrire aussi dans les recouvrements quotidiens${ligne?' (ligne '+esc(ligne)+')':' (aucune ligne du budget trouvée pour cette taxe)'}</label>`);df.dataset.ctid=id;if(!c.cf.mens&&c.m&&df.elements.montant){df.elements.montant.value=c.reste;df.elements.montant.readOnly=true;df.elements.montant.insertAdjacentHTML('afterend','<small class="muted">Paiement en une seule fois : montant de la taxe due.</small>')}else if(c.cf.mens&&c.m&&df.elements.montant){df.elements.montant.readOnly=true;df.elements.montant.insertAdjacentHTML('afterend','<small class="muted">Taxe due × nombre de mois cochés.</small>')}
 }
 document.addEventListener('change',e=>{if(!e.target.classList?.contains('ctmois'))return;const id=df.dataset.ctid,x=S.entrees.find(y=>y.id===id);if(!x)return;const n=df.querySelectorAll('.ctmois:checked:not(:disabled)').length,m=+x.v?.montant||0;if(m&&df.elements.montant)df.elements.montant.value=n*m||''});
@@ -1640,11 +1672,138 @@ function ctVoir(id){
   const e=S.entrees.find(x=>x.id===id),r=ctReg();if(!e||!r)return;const v=e.v||{},an=ctAn(),c=ctCalc(e,an);onSave=null;
   df.innerHTML=`<h2>${v.code?`<span class="tag" style="font-size:16px">${esc(v.code)}</span> `:''}${esc(v.responsable||v.nature||'')}</h2><p class="muted" style="margin-top:-6px">${esc(v.taxe||'')}${v.ninea?' · NINEA '+esc(v.ninea):''}</p><p class="row"><span class="tag ${c.et[1]}">${esc(c.et[0])}</span><span class="muted">${esc(e.ref||'')}</span></p>
    <table class="stack"><tbody>${champs(r).filter(f=>f.k!=='numero').map(f=>`<tr><th style="width:38%">${esc(f.l)}</th><td>${valHtml(f,v[f.k])}</td></tr>`).join('')}<tr><th>Encaissé en ${an}</th><td>${nf(c.enc)} FCFA</td></tr><tr><th>Reste dû à ce jour</th><td><b>${nf(c.reste)} FCFA</b></td></tr></tbody></table>
-   <h3 style="margin-top:18px">Paiements</h3>${(e.pay||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Montant</th><th>Mois</th><th>Mode</th><th>Quittance</th><th>Saisi par</th></tr></thead><tbody>${(e.pay||[]).slice().sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<tr><td>${fmtD(x.d)}</td><td class="num">${nf(x.montant)}</td><td>${(x.mois||[]).map(n=>CT_MOIS[n-1]).join(', ')||'Année '+x.annee}</td><td>${esc(x.mode||'')}${x.cheque?'<br><span class="muted" style="font-size:12px">chèque n° '+esc(x.cheque)+'</span>':''}${x.depot?'<br><span class="muted" style="font-size:12px">dépôt n° '+esc(x.depot)+'</span>':''}</td><td>${x.quittance?'n° '+esc(x.quittance):x.ref&&!x.depot?esc((x.justif||'')+' n° '+x.ref):'<span class="tag c-orange">À renseigner</span>'}${x.piece?` <a href="${blobUrl(x.piece)}" target="_blank" rel="noopener">📎 Voir</a>`:''}</td><td>${esc(x.par||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement enregistré.</p>'}
+   <h3 style="margin-top:18px">Paiements</h3>${(e.pay||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Montant</th><th>Mois</th><th>Mode</th><th>Quittance</th><th>Saisi par</th><th>Reçu</th></tr></thead><tbody>${(e.pay||[]).slice().sort((a,b)=>String(b.d).localeCompare(a.d)).map(x=>`<tr><td>${fmtD(x.d)}</td><td class="num">${nf(x.montant)}</td><td>${(x.mois||[]).map(n=>CT_MOIS[n-1]).join(', ')||'Année '+x.annee}</td><td>${esc(x.mode||'')}${x.cheque?'<br><span class="muted" style="font-size:12px">chèque n° '+esc(x.cheque)+'</span>':''}${x.depot?'<br><span class="muted" style="font-size:12px">dépôt n° '+esc(x.depot)+'</span>':''}</td><td>${x.quittance?'n° '+esc(x.quittance):x.ref&&!x.depot?esc((x.justif||'')+' n° '+x.ref):'<span class="tag c-orange">À renseigner</span>'}${x.piece?` <a href="${blobUrl(x.piece)}" target="_blank" rel="noopener">📎 Voir</a>`:''}</td><td>${esc(x.par||'')}</td><td style="white-space:nowrap">${x.ticket?'n° '+esc(x.ticket)+'<br>':''}<button class="sm" type="button" data-ct="recu" data-id="${esc(e.id)}" data-le="${esc(x.le||'')}">${x.ticket?'Réimprimer':'Éditer le reçu'}</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement enregistré.</p>'}
    <h3 style="margin-top:18px">Relances</h3>${(e.rel||[]).length?`<ul style="padding-inline-start:18px">${(e.rel||[]).slice().reverse().map(x=>`<li>${fmtD(x.d)} · ${esc(x.moyen)} · ${esc(x.par||'')}${x.obs?' : '+esc(x.obs):''}${x.prochaine?` · prochaine relance le ${fmtD(x.prochaine)}`:''}</li>`).join('')}</ul>`:'<p class="muted">Aucune relance.</p>'}
-   <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" data-ct="edit" data-id="${esc(e.id)}">Modifier le contribuable</button><button type="button" class="pri" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button type="button" data-a="close">Fermer</button></div>`;
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><span class="muted" style="margin-inline-end:auto;font-size:14px">${e.plaqueLe?'Plaque '+(e.plaqueNum?'n° '+esc(e.plaqueNum)+' ':'')+'imprimée le '+fmtD(String(e.plaqueLe).slice(0,10)):'Plaque pas encore imprimée'}</span><button type="button" data-ct="plaque" data-id="${esc(e.id)}">Plaque</button><button type="button" data-ct="edit" data-id="${esc(e.id)}">Modifier le contribuable</button><button type="button" class="pri" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button><button type="button" data-a="close">Fermer</button></div>`;
   if(!dlg.open)dlg.showModal();
 }
+/* ---------- reçus de paiement et plaques des contribuables ---------- */
+const CT_MOIS_L=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const CT_TAXE_L={'OVP':'Occupation de la voie publique (OVP)','ODP':'Occupation du domaine public (ODP)','PUB':'Publicité (PUB)','Petite PUB':'Petite publicité','PUB quitus':'Publicité (quitus)','PUB occasionnelle':'Publicité occasionnelle','Hall et marché':'Hall et marché (droits de place)'};
+const ctTaxeL=t=>CT_TAXE_L[t]||String(t||'');
+const majPrem=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function enLettres(n){
+  n=Math.round(Math.abs(+n||0));if(!n)return'zéro';
+  const U=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'],D=['','dix','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+  const dz=(x,fin)=>{if(x<20)return U[x];const d=Math.floor(x/10),u=x%10;if(d===7||d===9)return D[d]+(d===7&&u===1?' et ':'-')+U[10+u];if(!u)return D[d]+(d===8&&fin?'s':'');return D[d]+(u===1&&d<8?' et un':'-'+U[u])};
+  const ct=(x,fin)=>{const c=Math.floor(x/100),r=x%100;let s='';if(c)s=(c>1?U[c]+' cent':'cent')+(c>1&&!r&&fin?'s':'');if(r)s+=(s?' ':'')+dz(r,fin);return s};
+  const G=[[1e9,'milliard'],[1e6,'million'],[1e3,'mille']];let s='',r=n;
+  for(const[v,nom]of G){const q=Math.floor(r/v);r%=v;if(!q)continue;if(nom==='mille')s+=(s?' ':'')+(q===1?'mille':ct(q,false)+' mille');else s+=(s?' ':'')+ct(q,true)+' '+nom+(q>1?'s':'')}
+  if(r)s+=(s?' ':'')+ct(r,true);return s;
+}
+function ctPeriode(p){
+  const an=p.annee||String(p.d||'').slice(0,4),M=(p.mois||[]).map(Number).filter(Boolean).sort((a,b)=>a-b);
+  if(!M.length)return'Année '+an;
+  const g=[];for(const m of M){const l=g[g.length-1];if(l&&m===l[1]+1)l[1]=m;else g.push([m,m])}
+  const t=g.map(([a,b])=>a===b?CT_MOIS_L[a-1]:b===a+1?CT_MOIS_L[a-1]+' et '+CT_MOIS_L[b-1]:CT_MOIS_L[a-1]+' à '+CT_MOIS_L[b-1]).join(', ');
+  return majPrem(t)+' '+an+(M.length>1?` (${M.length} mois)`:'');
+}
+function ctAvance(p){
+  const M=(p.mois||[]).map(Number);if(!M.length)return[];const d=String(p.d||todayStr()),y=+d.slice(0,4),m=+d.slice(5,7),an=+p.annee||y;
+  return M.filter(n=>an>y||(an===y&&n>m)).sort((a,b)=>a-b);
+}
+function heureDakar(iso){try{return iso?new Date(iso).toLocaleTimeString('fr-FR',{timeZone:'Africa/Dakar',hour:'2-digit',minute:'2-digit'}):''}catch(x){return''}}
+const ctLienQr=code=>location.origin+location.pathname+'?ct='+encodeURIComponent(String(code||'').replace(/\s+/g,''));
+function qrSvg(txt){try{if(typeof qrcode!=='function')return'';const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){return''}}
+const COMMUNE_L='COMMUNE DE THIAROYE SUR MER';
+function recuHtml(e,p,dup){
+  const v=e.v||{},cf=ctCfg(v.taxe),m=+v.montant||0,nm=(p.mois||[]).length,du=p.du!=null?+p.du:cf.mens?m*nm:m,av=ctAvance(p),an=p.annee||'';
+  const L=[['Date',`${fmtD(p.d)}${heureDakar(p.le)?' à '+heureDakar(p.le):''}`],['Code contribuable',`<b>${esc(v.code||'')}</b>`],['Prénom et nom',esc(v.responsable||'')],['Zone',esc(v.zone||v.adresse||'')],['Taxe',esc(ctTaxeL(v.taxe))],['Activité',esc(v.nature||'')],['Période couverte',esc(ctPeriode(p))],
+    [cf.mens?'Taxe due par mois':'Montant de la taxe due',m?nf(m)+' FCFA':''],...(cf.mens?[['Montant dû pour la période',nf(du)+' FCFA']]:[]),['Montant payé',`<b>${nf(p.montant)} FCFA</b>`],
+    ...(av.length?[['Payé d\'avance',`${av.length} mois (${esc(av.map(n=>CT_MOIS_L[n-1]).join(', '))} ${an})`]]:[]),...(p.resteApres!=null?[[`Reste à payer (${an})`,+p.resteApres?nf(p.resteApres)+' FCFA':'Rien, à jour']]:[]),
+    ['Mode de paiement',p.cheque?'Chèque n° '+esc(p.cheque):p.depot?'Dépôt direct au Trésor, n° '+esc(p.depot):esc(p.mode||'')],...(p.quittance?[['Quittance n°',esc(p.quittance)]]:[]),['Agent encaisseur',esc(p.par||'')]];
+  const qr=qrSvg(ctLienQr(v.code));
+  return`<div class="recu">${dup?'<div class="recu-dup">DUPLICATA</div>':''}
+   <div class="recu-tete">${logoHtml(54)}<div><small>République du Sénégal</small><b>${COMMUNE_L}</b><small>Région de Dakar · Département de Pikine</small></div></div>
+   <div class="recu-titre"><b>REÇU DE PAIEMENT</b><span>N° ${esc(p.ticket||'')}</span></div>
+   <div class="recu-montant">${nf(p.montant)} FCFA</div><div class="recu-lettres">${esc(majPrem(enLettres(p.montant)))} francs CFA</div><div class="recu-ok">✓ Payé</div>
+   <table class="recu-t"><tbody>${L.filter(x=>x[1]).map(([k,x])=>`<tr><th>${k}</th><td>${x}</td></tr>`).join('')}</tbody></table>
+   <div class="recu-pied">${qr?`<div class="recu-qr">${qr}</div>`:''}<div class="recu-sign">Cachet et signature de l'agent</div></div>
+   <p class="recu-note">Ce reçu atteste le paiement ci-dessus au profit de la Commune de Thiaroye sur Mer. Conservez-le et présentez-le à tout contrôle. Seul le reçu numéroté édité par la plateforme fait foi.${dup?' Duplicata édité le '+fmtD(todayStr())+'.':''}</p>
+  </div>`;
+}
+function cmImprimer(html,fmt){
+  let b=$('#cmprint');if(!b){b=document.createElement('div');b.id='cmprint';document.body.appendChild(b)}
+  let s=$('#cmpage');if(!s){s=document.createElement('style');s.id='cmpage';document.head.appendChild(s)}
+  s.textContent=fmt==='t80'?'@page{margin:2mm}':fmt==='a4'?'@page{size:A4 portrait;margin:8mm}':fmt==='a4l'?'@page{size:A4 landscape;margin:8mm}':'@page{size:A5 portrait;margin:7mm}';
+  b.className='f-'+(fmt||'a5');b.innerHTML=html;document.body.classList.add('cmimp');
+  const fin=()=>{document.body.classList.remove('cmimp');removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
+  setTimeout(()=>window.print(),120);
+}
+async function recuNumero(){
+  const Y=todayStr().slice(0,4);let mx=0;
+  for(const e of S.entrees){if(e.registreId!=='contribuables')continue;for(const p of e.pay||[]){const x=String(p.ticket||'').match(/^0*(\d+)\/(\d{4})$/);if(x&&x[2]===Y)mx=Math.max(mx,+x[1])}}
+  let n=0;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:'recu',p_annee:+Y,p_min:mx+1,p_nombre:1});if(error)throw error;n=+data}catch(x){console.warn('numéro de reçu (compteur serveur absent, numéro calculé sur l\'appareil)',x);n=mx+1}
+  return String(n).padStart(4,'0')+'/'+Y;
+}
+function ctRecuVoir(e,p,dup){
+  onSave=null;S.recuEnc={e,p,dup};const fmt=localStorage.getItem('cmRecuFmt')||'a5';
+  df.innerHTML=`<h2>Reçu de paiement</h2><div class="recu-ecran">${recuHtml(e,p,dup)}</div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;align-items:flex-end"><label style="margin:0;min-width:220px"><span>Format d'impression</span><select id="recufmt">${sel([['a5','Feuille A5 (imprimante de bureau)'],['a4','Feuille A4'],['t80','Ticket 80 mm (imprimante thermique)']],fmt)}</select></label>
+   <button type="button" class="pri" data-ct="recuimp">Imprimer ou enregistrer en PDF</button><button type="button" data-a="close">Fermer</button></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+async function ctRecuDe(id,le){
+  const e=S.entrees.find(x=>x.id===id);if(!e)return;const pay=(e.pay||[]).slice(),i=pay.findIndex(x=>x.le===le);if(i<0)return;let p=pay[i];
+  if(!p.ticket){try{const t=await recuNumero();p={...p,ticket:t};pay[i]=p;await S.db.doc('entrees/'+e.id).update({pay})}catch(x){toast('Numéro de reçu non enregistré : '+(x?.message||'droits insuffisants'));return}}
+  ctRecuVoir({...e,pay},p,true);
+}
+function plaqueHtml(e){
+  const v=e.v||{},qr=qrSvg(ctLienQr(v.code));
+  return`<div class="plaque"><div class="pl-bande"><span></span><span></span><span></span></div>
+   <div class="pl-haut">${logoHtml(96)}<div><small>République du Sénégal · Région de Dakar · Département de Pikine</small><b>${COMMUNE_L}</b></div><div class="pl-num"><small>Plaque n°</small><b>${e.plaqueNum?esc(e.plaqueNum):'<i>attribué à l\'impression</i>'}</b></div></div>
+   <div class="pl-corps"><div class="pl-taxe">${esc(ctTaxeL(v.taxe))}</div><small class="pl-lib">Code contribuable</small><div class="pl-code" style="font-size:${Math.min(120,Math.floor(1450/Math.max(8,String(v.code||'Code à attribuer').length)))}px">${esc(v.code||'Code à attribuer')}</div>
+    <div class="pl-bas"><div class="pl-info">${v.nature?esc(v.nature):''}${v.zone||v.adresse?`<br>${esc(v.zone||v.adresse)}`:''}</div>${qr?`<div class="pl-qr">${qr}</div>`:''}</div></div>
+   <div class="pl-pied">Plaque à afficher de façon visible devant la place. Exigez un reçu numéroté pour tout paiement.</div></div>`;
+}
+async function plaqueNumeros(L){
+  const sans=L.filter(e=>!e.plaqueNum);if(!sans.length)return;const Y=todayStr().slice(0,4);let mx=0;
+  for(const e of S.entrees){const x=String(e.plaqueNum||'').match(/^0*(\d+)\/(\d{4})$/);if(x&&x[2]===Y)mx=Math.max(mx,+x[1])}
+  let d=mx+1;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:'plaque',p_annee:+Y,p_min:mx+sans.length,p_nombre:sans.length});if(error)throw error;d=+data-sans.length+1}catch(x){console.warn('numéros de plaque (compteur serveur absent, numéros calculés sur l\'appareil)',x)}
+  for(const e of sans){e.plaqueNum=String(d++).padStart(4,'0')+'/'+Y;try{await S.db.doc('entrees/'+e.id).update({plaqueNum:e.plaqueNum})}catch(x){console.warn('plaque',x)}}
+}
+function ctPlaques(ids){
+  const L=ids.map(id=>S.entrees.find(x=>x.id===id)).filter(Boolean);if(!L.length){toast('Aucun contribuable à imprimer.');return}
+  onSave=null;S.plaqTous=L.map(e=>e.id);const sans=L.filter(e=>!e.plaqueLe);S.plaqIds=(L.length>1&&sans.length?sans:L).map(e=>e.id);
+  const info=n=>`${n} plaque${n>1?'s':''}, une par feuille A4 en paysage.`;
+  df.innerHTML=`<h2>${L.length>1?'Plaques des contribuables':'Plaque du contribuable'}</h2>
+   ${L.length>1?`<label class="row" style="font-weight:500;gap:6px"><input type="checkbox" id="plaqsans" style="width:auto;min-height:0"${sans.length&&sans.length<L.length?' checked':''}${!sans.length||sans.length===L.length?' disabled':''}> Seulement les contribuables qui n'ont pas encore reçu de plaque (${sans.length} sur ${L.length})</label>`:L[0].plaqueLe?`<p class="note">Plaque déjà imprimée le ${fmtD(String(L[0].plaqueLe).slice(0,10))}. Réimprimez seulement en cas de perte ou de dégradation.</p>`:''}
+   <p class="muted" id="plaqinfo">${info(S.plaqIds.length)} Aperçu :</p>
+   <div class="recu-ecran">${plaqueHtml(L[0])}</div><p class="muted" style="font-size:14px">La plaque s'imprime une seule fois, à l'enregistrement du contribuable, et s'affiche devant sa place. Le QR code ouvre sa fiche dans la plateforme (agents connectés). Conseil : papier épais ou autocollant, puis plastification.</p>
+   <div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="pri" data-ct="plaqimp">Imprimer ou enregistrer en PDF</button><button type="button" data-a="close">Fermer</button></div>`;
+  const cb=$('#plaqsans');if(cb)cb.addEventListener('change',()=>{S.plaqIds=cb.checked?S.plaqTous.filter(id=>!S.entrees.find(x=>x.id===id)?.plaqueLe):S.plaqTous.slice();$('#plaqinfo').textContent=info(S.plaqIds.length)+' Aperçu :'});
+  if(!dlg.open)dlg.showModal();
+}
+async function plaquesMarquer(L){const now=new Date().toISOString(),qui=fullName(realProfile());for(const e of L){if(e.plaqueLe)continue;try{await S.db.doc('entrees/'+e.id).update({plaqueLe:now,plaquePar:qui})}catch(x){console.warn('plaque',x);return}}}
+function ctPlaquesListe(){
+  const t=S.ct?.taxe||'Toutes',q=(S.ct?.q||'').toLowerCase(),nq=ctNorm(q);
+  let L=ctListe().filter(e=>t==='Toutes'||e.v?.taxe===t);if(q)L=L.filter(e=>[e.ref,...Object.values(e.v||{})].join(' ').toLowerCase().includes(q)||(nq&&ctNorm(e.v?.code).includes(nq)));
+  L.sort((a,b)=>String(a.v?.code||'').localeCompare(String(b.v?.code||''),'fr',{numeric:true}));ctPlaques(L.map(e=>e.id));
+}
+function ctTrouveRecu(s){const n=String(s||'').replace(/\s+/g,'').replace(/^(re[çc]u|n°|no|r)+/i,''),x=n.match(/^0*(\d+)\/(\d{4})$/);if(!x)return null;
+  for(const e of S.entrees){if(e.registreId!=='contribuables')continue;const p=(e.pay||[]).find(y=>{const z=String(y.ticket||'').match(/^0*(\d+)\/(\d{4})$/);return z&&z[1]===x[1]&&z[2]===x[2]});if(p)return{e,p}}return null}
+document.addEventListener('change',ev=>{if(ev.target.id==='recufmt')localStorage.setItem('cmRecuFmt',ev.target.value)});
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct;
+  if(a==='recuimp'&&S.recuEnc){const fmt=$('#recufmt')?.value||'a5';cmImprimer(recuHtml(S.recuEnc.e,S.recuEnc.p,S.recuEnc.dup),fmt)}
+  else if(a==='recu')ctRecuDe(b.dataset.id,b.dataset.le);
+  else if(a==='plaque')ctPlaques([b.dataset.id]);
+  else if(a==='plaques')ctPlaquesListe();
+  else if(a==='plaqimp'&&S.plaqIds){const L=S.plaqIds.map(id=>S.entrees.find(x=>x.id===id)).filter(Boolean).map(e=>({...e}));b.disabled=true;b.textContent='Attribution des numéros de plaque…';
+    plaqueNumeros(L).then(()=>{b.disabled=false;b.textContent='Imprimer ou enregistrer en PDF';cmImprimer(L.map(plaqueHtml).join(''),'a4l');plaquesMarquer(L)})}
+});
+async function migrCtb5(){
+  const r=reg('contribuables');if(S.migrCt5||S.params.migrCtb5||!S.params.migrCtb4||!S.paramsOk||!isAdmin(realProfile())||!r)return;S.migrCt5=true;
+  try{const ch=champs(r).map(f=>({...f}));
+    if(ch.some(f=>f.k==='zone'))await S.db.doc('parametres/commune').update({migrCtb5:new Date().toISOString()});
+    else{const i=ch.findIndex(f=>f.k==='adresse');ch.splice(i<0?ch.length:i+1,0,{k:'zone',l:'Zone (quartier ou secteur de collecte)',t:'texte',req:0,tab:0});await S.db.doc('registres/contribuables').update({champs:ch,majLe:new Date().toISOString()})}
+  }catch(x){console.warn('migration contribuables 5',x)}setTimeout(()=>{S.migrCt5=false},3000);
+}
+function ctOuvrirLien(){
+  const c=sessionStorage.getItem('cmCtOuvrir');if(!c||!S.entrees)return;const e=ctTrouve(c);
+  if(e){sessionStorage.removeItem('cmCtOuvrir');setTimeout(()=>ctVoir(e.id),300)}else if(S.loaded?.entrees){sessionStorage.removeItem('cmCtOuvrir');toast('Aucun contribuable avec le code '+c)}
+}
+
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
@@ -1655,10 +1814,10 @@ function ctImport(){
     let max=S.entrees.filter(x=>x.registreId===r.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0),num=+ctNum(f.taxe)-1,n=0;const pris=[];
     for(const c of lignes){if(/^n[°o•]?$|^num/i.test(c[0]||'')&&/nature/i.test(c[1]||''))continue;
       const mt=+String(c[6]||'').replace(/[^\d]/g,'')||0,pers=/mor/i.test(c[2]||'')?'Morale':/phy/i.test(c[2]||'')?'Physique':(c[2]||'');
-      const adm=isAdmin(realProfile()),v={taxe:f.taxe,numero:adm&&c[0]?c[0]:'',nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',ninea:c[7]||'',observations:c[8]||''};v.code=ctCodeSuiv(f.taxe,pris);if(!v.numero)v.numero=String(ctSeq(f.taxe,pris));pris.push(v.code);
+      const adm=isAdmin(realProfile()),v={taxe:f.taxe,numero:adm&&c[0]?c[0]:'',nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',ninea:c[7]||'',observations:c[8]||'',zone:c[9]||''};v.code=ctCodeSuiv(f.taxe,pris);if(!v.numero)v.numero=String(ctSeq(f.taxe,pris));pris.push(v.code);
       await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(++max).padStart(4,'0'),serviceId:svc,bureauId:p?.bureauId||'',v,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Import'}]});n++}
     await log('Création','Contribuables',`${n} contribuables ${f.taxe} importés`);toast(`${n} contribuables importés`);return true;
-  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N° (ignoré, le code est attribué automatiquement), Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations. Chaque contribuable reçoit automatiquement son code. Dans Excel, sélectionnez les lignes, copiez, puis collez ici.</p>`);
+  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N° (ignoré, le code est attribué automatiquement), Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations, Zone (quartier ou secteur, facultatif). Chaque contribuable reçoit automatiquement son code. Dans Excel, sélectionnez les lignes, copiez, puis collez ici.</p>`);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ct]');if(!b)return;const a=b.dataset.ct,id=b.dataset.id;
@@ -1732,7 +1891,7 @@ function ctNouvelleTaxe(){
     await log('Création','Contribuables','Nouvelle taxe : '+nom);S.ct.taxe=nom;toast('Taxe ajoutée');setTimeout(render,300);return true});
 }
 
-function ctCherche(){const i=$('#ctcode'),m=$('#ctcodemsg');if(!i)return;const e=ctTrouve(i.value);if(e){m.textContent='';ctVoir(e.id)}else m.textContent=i.value.trim()?'Aucun contribuable avec ce code.':'Saisissez un code.'}
+function ctCherche(){const i=$('#ctcode'),m=$('#ctcodemsg');if(!i)return;const rc=/^\s*(re[çc]u|n°)?\s*\d+\s*\/\s*\d{4}\s*$/i.test(i.value)&&ctTrouveRecu(i.value);if(rc){m.textContent='';ctRecuVoir(rc.e,rc.p,true);return}const e=ctTrouve(i.value);if(e){m.textContent='';ctVoir(e.id)}else m.textContent=i.value.trim()?'Aucun contribuable ni reçu avec ce numéro.':'Saisissez un code.'}
 document.addEventListener('keydown',e=>{if(e.target.id==='ctcode'&&e.key==='Enter'){e.preventDefault();ctCherche()}});
 async function migrCtb4(){
   const r=reg('contribuables');if(S.migrCt4||S.params.migrCtb4||!S.paramsOk||!isAdmin(realProfile())||!r)return;S.migrCt4=true;
