@@ -757,7 +757,7 @@ const inSvc=(e,svc)=>!!svc&&(e.serviceId===svc||(!!reg(e.registreId)?.partage&&(
 const regsFor=svc=>regsActifs().filter(r=>r.portee==='central'||!(r.services||[]).length||(r.services||[]).includes(svc));
 const champs=r=>Array.isArray(r?.champs)?r.champs:[];
 const isClos=(r,e)=>!!(r?.statut&&(r.clos||[]).includes(e.v?.[r.statut]));
-function alerte(r,e){if(!r||!r.echeance||isClos(r,e))return'';const d=e.v?.[r.echeance];if(!d||typeof d!=='string')return'';const t=todayStr();if(d<t)return'retard';if(d<=addDays(t,+(r.seuil??3)))return'proche';return''}
+function alerte(r,e){const _x=alerteCahier(r,e);if(_x!==undefined)return _x;if(!r||!r.echeance||isClos(r,e))return'';const d=e.v?.[r.echeance];if(!d||typeof d!=='string')return'';const t=todayStr();if(d<t)return'retard';if(d<=addDays(t,+(r.seuil??3)))return'proche';return''}
 const agentOf=(e,p)=>{const r=reg(e.registreId);return!!(r?.agent&&p?.id&&e.v?.[r.agent]===p.id)};
 function scopeEntrees(p){const n=lvl(p);if(n<=2)return S.entrees;const sr=new Set(S.registres.filter(r=>saisit(p,r)).map(r=>r.id));if(sr.size)return S.entrees.filter(e=>sr.has(e.registreId)||scopeBase(p,n,e));return S.entrees.filter(e=>scopeBase(p,n,e))}
 function scopeBase(p,n,e){if(n===3)return inSvc(e,p.divisionId)||agentOf(e,p)||(!!p.divisionId&&champs(reg(e.registreId)).some(f=>f.t==='service'&&e.v?.[f.k]===p.divisionId));
@@ -918,7 +918,7 @@ function finRecRows(){
 function finRec(p){
   const q=S.fin.q.toLowerCase(),R=finRecRows().filter(o=>!q||(o.l.c+' '+o.l.l+' '+(o.l.g||'')).toLowerCase().includes(q));
   const ed=canFinEdit(p),tp=R.reduce((a,o)=>a+o.l.p,0),tr=R.reduce((a,o)=>a+o.r,0),s26=fdoc('sit-2026');
-  return`<div class="grid">${kpi(nf(tp),'Prévisions 2027 (FCFA)')}${kpi(nf(tr),'Recouvré 2027 (FCFA)')}${kpi(ftx(tx(tr,tp))||'0 %','Taux de mobilisation')}${kpi(nf(tp-tr),'Reste à recouvrer')}</div>
+  return recSemaine()+`<div class="grid">${kpi(nf(tp),'Prévisions 2027 (FCFA)')}${kpi(nf(tr),'Recouvré 2027 (FCFA)')}${kpi(ftx(tx(tr,tp))||'0 %','Taux de mobilisation')}${kpi(nf(tp-tr),'Reste à recouvrer')}</div>
    <div class="filters" style="grid-template-columns:minmax(0,1fr)"><label><span>Rechercher une ligne</span><input id="fnq" type="search" value="${esc(S.fin.q)}" placeholder="Compte, libellé, chapitre"></label></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Compte</th><th>Ligne budgétaire</th><th>Réalisé 2024</th><th>Réalisé 2025</th><th>Réalisé 2026${s26?' (au '+fmtD(s26.situation)+')':''}</th><th>Prévision 2027</th><th>Saisies quotidiennes 2027</th><th>Recouvré 2027 retenu</th><th>Taux 2027</th>${ed?'<th></th>':''}</tr></thead><tbody>
    ${R.map(o=>`<tr><td>${esc(o.l.c)}</td><td><b>${esc(o.l.l)}</b><br><span class="muted" style="font-size:13px">${esc(o.l.g||'')}</span></td><td class="num">${nf(o.h[2])}</td><td class="num">${nf(o.h[3])}</td><td class="num">${nf(o.h[4])}</td><td class="num"><b>${nf(o.l.p)}</b></td><td class="num">${nf(o.j)}</td><td class="num">${nf(o.r)}${o.x?.dateSit?`<br><span class="muted" style="font-size:12px">au ${fmtD(o.x.dateSit)}</span>`:''}</td><td>${ftx(o.t)}${bar(o.t)}</td>${ed?`<td><button class="sm" data-a="finsaisie" data-id="${esc(exId(o.l))}">Saisir</button></td>`:''}</tr>`).join('')}
@@ -1210,7 +1210,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1377,6 +1377,7 @@ function vSvcTdb(p,i){
     for(const m of f.filter(x=>x.t==='montant').slice(0,1)){const s=a=>a.reduce((z,e)=>z+(+e.v?.[m.k]||0),0);k+=kpiCard(m.l+' '+an,nf(s(Ea))+' F','Cette semaine : '+nf(s(Es))+' F','#e08a00','Σ')}
     for(const m of f.filter(x=>x.t==='pourcent').slice(0,1)){const v=E.map(e=>+e.v?.[m.k]).filter(z=>!isNaN(z));k+=kpiCard(m.l+' moyen',v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+' %':'—',v.length+' ligne(s) renseignée(s)','#2370cd','◔')}
     if(!f.some(x=>x.t==='montant'))for(const m of f.filter(x=>x.t==='nombre').slice(0,2)){const s=a=>a.reduce((z,e)=>z+(+e.v?.[m.k]||0),0);k+=kpiCard(m.l,nf(s(Ea)),an+' · cette semaine : '+nf(s(Es)),'#5e35b1','#')}
+    k+=cahierKpi(r,E,sem,an);
     h+=`<h2 style="margin:26px 0 10px;font-size:18px">${esc(r.nom)} <button class="sm" type="button" data-sv="reg" data-d="${esc(d.id)}" data-id="${esc(r.id)}">Ouvrir</button></h2><div class="kpis">${k}</div>`}
   const dif=reg('difficultes');if(dif){const D=S.entrees.filter(e=>e.registreId==='difficultes'&&sv(e));h+=sec('Difficultés et arbitrages',kpiCard('En attente de décision',String(D.filter(e=>!isClos(dif,e)).length),'Demandes d\'arbitrage','#c62828','?')+kpiCard('Décisions obtenues',String(D.filter(e=>isClos(dif,e)).length),'Arbitrages rendus','#2e9d63','✓'))}
   return`<button type="button" data-sv="tdb" data-id="">← Tous les services</button><h1 style="margin-top:16px">Tableau de bord · ${esc(c.t)}</h1><p class="muted">${esc(b?(b.responsableLibelle||'Responsable')+' : '+(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||'à désigner'):(d.chefLibelle||'Responsable')+' : '+(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'à désigner'))} · Situation au ${fmtD(td)}. Calculé automatiquement à partir des cahiers de bord.</p>${h}`;
@@ -2526,6 +2527,76 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pa
 });
 document.addEventListener('change',ev=>{if(ev.target.id==='pamois'){S.pa.mois=ev.target.value;render()}});
 
+/* ---------- compléments des cahiers de bord (principes des classeurs Cabinet, DST, SM et DAGF) ----------
+   Alertes calculées, échéance automatique du courrier, indicateurs des tableaux de bord de service,
+   et tableau de bord hebdomadaire des recettes. Aucune donnée des classeurs n'est reprise. */
+const cbJours=d=>{d=mpD(d);return d?mpJ(d,todayStr()):null};
+function alerteCahier(r,e){
+  if(!r||!e)return undefined;const v=e.v||{},t=todayStr(),seuil=+(r.seuil??3);
+  const ech=d=>d<t?'retard':d<=addDays(t,seuil)?'proche':'';
+  switch(r.id){
+    case 'chantiers':if(+v.avancement>=100)return'';return undefined;
+    case 'interventions':if(isClos(r,e)||v.date_intervention||!v.date)return'';return cbJours(v.date)>7?'retard':'';
+    case 'actes':if(v.date_transmission||!v.date_acte)return'';{const j=cbJours(v.date_acte);return j>8?'retard':j>=6?'proche':''}
+    case 'audiences':if(v.date_reponse)return'';if(isClos(r,e))return'';if(v.delai_reponse&&mpD(v.delai_reponse))return ech(mpD(v.delai_reponse));return undefined;
+    case 'courrier':if(v.date_traitement||isClos(r,e))return'';if(!v.echeance&&mpD(v.date))return ech(mpAdd(v.date,v.urgent==='Oui'?3:15));return undefined;
+    case 'depenses':if(v.etape==='Payé'||v.date_paiement)return'';if(v.date_mandat&&cbJours(v.date_mandat)>45)return'retard';if(v.date_engagement&&cbJours(v.date_engagement)>30)return'retard';return'';
+  }
+  return undefined;
+}
+/* à l'enregistrement : échéance du courrier = date + 3 jours si urgent, sinon 15 jours (si non saisie) */
+function cahierFix(r,e,nv){try{if(r?.id==='courrier'&&!nv.echeance&&mpD(nv.date)&&champs(r).some(f=>f.k==='echeance'))nv.echeance=mpAdd(nv.date,nv.urgent==='Oui'?3:15)}catch(x){}}
+/* migration unique : délai et date de réponse des demandes (Cabinet), seuil de 15 jours des chantiers */
+async function migrCahiers2(){
+  if(S.migrCb2||S.params.migrCahiers2||!S.paramsOk||!isAdmin(realProfile())||!(reg('audiences')||reg('chantiers')))return;S.migrCb2=true;
+  try{const now=new Date().toISOString(),a=reg('audiences');
+    if(a){const ch=champs(a).map(f=>({...f}));let mod=false;
+      if(!ch.some(f=>f.k==='delai_reponse'||/d[ée]lai de r[ée]ponse/i.test(f.l||''))){const i=ch.findIndex(f=>f.k==='orientation');ch.splice(i<0?ch.length:i+1,0,{k:'delai_reponse',l:'Délai de réponse',t:'date',req:0,tab:1});mod=true}
+      if(!ch.some(f=>f.k==='date_reponse'||/date de r[ée]ponse/i.test(f.l||''))){const i=ch.findIndex(f=>f.k==='suite');ch.splice(i<0?ch.length:i+1,0,{k:'date_reponse',l:'Date de réponse',t:'date',req:0,tab:1});mod=true}
+      if(mod)await S.db.doc('registres/'+a.id).update({champs:ch,majLe:now})}
+    const c=reg('chantiers');if(c&&(c.seuil==null||+c.seuil===3))await S.db.doc('registres/chantiers').update({seuil:15,majLe:now});
+    if(a)await S.db.doc('parametres/commune').update({migrCahiers2:now});
+  }catch(x){console.warn('migration cahiers 2',x)}setTimeout(()=>{S.migrCb2=false},3000);
+}
+/* indicateurs propres à chaque registre dans le tableau de bord d'un service */
+function cahierKpi(r,E,sem,an){
+  const t=todayStr(),cl=e=>isClos(r,e),sum=(L,k)=>L.reduce((a,e)=>a+(+e.v?.[k]||0),0),pc=(a,n)=>n?Math.round(a*100/n)+' %':'—';
+  switch(r.id){
+    case 'interventions':{const att=E.filter(e=>!cl(e)&&!e.v?.date_intervention&&cbJours(e.v?.date)>7).length,D=E.filter(e=>mpD(e.v?.date)&&mpD(e.v?.date_intervention)).map(e=>mpJ(e.v.date,e.v.date_intervention));
+      return kpiCard('En attente depuis plus de 7 jours',String(att),'Interventions non réalisées',att?'#c62828':'#2e9d63','!')+kpiCard('Délai moyen d\'intervention',D.length?(Math.round(D.reduce((a,b)=>a+b,0)/D.length*10)/10).toString().replace('.',',')+' j':'—',D.length+' intervention(s) réalisée(s)','#2370cd','⏱')}
+    case 'actes':{const at=E.filter(e=>!e.v?.date_transmission),rt=at.filter(e=>cbJours(e.v?.date_acte)>8).length;
+      return kpiCard('En attente de transmission',String(at.length),rt+' en retard (plus de 8 jours)',rt?'#c62828':'#e08a00','✉')+kpiCard('Classés aux archives',String(E.filter(e=>e.v?.classe==='Oui').length),'Actes clôturés','#2e9d63','✓')}
+    case 'agenda':{const pv=E.filter(e=>/pr[ée]vu/i.test(e.v?.statut||'')||!e.v?.statut),sept=pv.filter(e=>mpD(e.v?.date)&&e.v.date>=t&&e.v.date<=addDays(t,7)).length,maj=pv.filter(e=>mpD(e.v?.date)&&e.v.date<t).length;
+      return kpiCard('Engagements dans les 7 prochains jours',String(sept),'Agenda du Maire','#2370cd','◷')+kpiCard('Engagements passés à mettre à jour',String(maj),'Statut encore « Prévu »',maj?'#e08a00':'#2e9d63','✎')}
+    case 'audiences':{const tr=E.filter(e=>e.v?.date_reponse||cl(e)).length,rt=E.filter(e=>alerte(r,e)==='retard').length;
+      return kpiCard('Demandes traitées',String(tr),pc(tr,E.length)+' des demandes','#2e9d63','✓')+kpiCard('En retard de réponse',String(rt),'Délai de réponse dépassé',rt?'#c62828':'#2e9d63','!')}
+    case 'courrier':{const u=E.filter(e=>e.v?.urgent==='Oui'&&!cl(e)&&!e.v?.date_traitement).length;return kpiCard('Urgents en cours',String(u),'Traitement attendu sous 3 jours',u?'#e08a00':'#2e9d63','⚡')}
+    case 'depenses':{const np=E.filter(e=>e.v?.etape!=='Payé'&&!e.v?.date_paiement),rt=E.filter(e=>alerte(r,e)==='retard').length;
+      return kpiCard('Engagements non payés',String(np.length),nf(sum(np,'montant'))+' FCFA','#e08a00','◔')+kpiCard('En retard ou paiement au delà de 45 jours',String(rt),'Engagement de plus de 30 jours ou mandat de plus de 45 jours',rt?'#c62828':'#2e9d63','!')}
+    case 'recettes':{const W=E.filter(e=>lundi(String(e.v?.semaine||'1970-01-01'))===sem),A=E.filter(e=>String(e.v?.semaine||'').startsWith(an));
+      return kpiCard('Titres émis cette semaine',nf(sum(W,'titres_montant'))+' F','Encaissé : '+nf(sum(W,'encaisse'))+' F','#5e35b1','▤')+kpiCard('Taux d\'encaissement '+an,pc(sum(A,'encaisse'),sum(A,'titres_montant')),'Encaissé ÷ titres émis','#2e9d63','%')}
+    case 'personnel_mensuel':{const L=E.filter(e=>mpD(e.v?.mois)).sort((a,b)=>String(b.v.mois).localeCompare(String(a.v.mois))),d=L[0];
+      return kpiCard('Taux de présence régulière',d&&+d.v.effectif?pc(+d.v.presents||0,+d.v.effectif):'—',d?'Mois de '+paieMoisL(String(d.v.mois).slice(0,7)):'Aucun mois saisi','#2370cd','◔')}
+    case 'recouvrements':{const nv=E.filter(e=>String(e.v?.date||'').startsWith(an)&&e.v?.versement!=='Oui');return kpiCard('Encaissé non versé au receveur',nf(sum(nv,'montant'))+' F',nv.length+' saisie(s) en '+an,nv.length?'#c62828':'#2e9d63','!')}
+  }
+  return'';
+}
+/* tableau de bord hebdomadaire des recettes (Finances > Recettes) */
+function recSemaine(){
+  const t=todayStr(),sem=lundi(t),an=t.slice(0,4),mo=t.slice(0,7),R=S.entrees.filter(e=>e.registreId==='recouvrements'&&mpD(e.v?.date)),m=e=>+e.v?.montant||0,S0=L=>L.reduce((a,e)=>a+m(e),0);
+  const jour=R.filter(e=>e.v.date===t),semL=R.filter(e=>lundi(e.v.date)===sem),semP=R.filter(e=>lundi(e.v.date)===addDays(sem,-7)),mois=R.filter(e=>e.v.date.startsWith(mo)),annee=R.filter(e=>e.v.date.startsWith(an)),nv=annee.filter(e=>e.v?.versement!=='Oui');
+  const var_=S0(semP)?(S0(semL)-S0(semP))/S0(semP):null;
+  const sems=[];for(let i=7;i>=0;i--){const s=addDays(sem,-7*i),L=R.filter(e=>lundi(e.v.date)===s);sems.push({s,v:S0(L),n:L.length})}const mx=Math.max(1,...sems.map(x=>x.v));
+  const parL={};for(const e of semL){const k=String(e.v?.ligne||'Non précisée');parL[k]=(parL[k]||0)+m(e)}
+  const RT=S.entrees.filter(e=>e.registreId==='recettes'&&String(e.v?.semaine||'').startsWith(an)),cats={};for(const e of RT){const k=e.v?.categorie||'Non précisée';const c=cats[k]=cats[k]||{nb:0,em:0,en:0,sem:{em:0,en:0}};c.nb+=+e.v?.titres_nb||0;c.em+=+e.v?.titres_montant||0;c.en+=+e.v?.encaisse||0;if(lundi(String(e.v?.semaine||'1970-01-01'))===sem){c.sem.em+=+e.v?.titres_montant||0;c.sem.en+=+e.v?.encaisse||0}}
+  return`<h2>Recettes de la semaine</h2><p class="muted" style="font-size:14px">Semaine du ${fmtD(sem)}, à partir des recouvrements quotidiens et du registre des recettes émises et encaissées (principes du cahier de bord de la DAGF).</p>
+   <div class="kpis">${kpiCard('Encaissé aujourd\'hui',nf(S0(jour))+' F',jour.length+' saisie(s)','#2370cd','◷')}${kpiCard('Encaissé cette semaine',nf(S0(semL))+' F',var_==null?'Semaine précédente : '+nf(S0(semP)):`${var_>=0?'+':''}${mpPct(var_)} par rapport à la semaine précédente`,'#2e9d63','✓')}${kpiCard('Encaissé ce mois',nf(S0(mois))+' F',paieMoisL(mo),'#5e35b1','▤')}${kpiCard('Encaissé depuis le 1er janvier',nf(S0(annee))+' F','Saisies quotidiennes '+an,'#e08a00','Σ')}${kpiCard('Non versé au receveur',nf(S0(nv))+' F',nv.length+' saisie(s) à régulariser',nv.length?'#c62828':'#2e9d63','!')}</div>
+   <div class="two" style="gap:18px;margin-top:14px"><div class="card"><h3 style="margin-top:0">Encaissements des 8 dernières semaines</h3><table class="stack"><thead><tr><th>Semaine du</th><th>Encaissé (FCFA)</th><th>Saisies</th><th></th></tr></thead><tbody>${sems.map(x=>`<tr><td>${fmtD(x.s)}</td><td class="num">${nf(x.v)}</td><td class="num">${x.n}</td><td>${bar(x.v/mx*100)}</td></tr>`).join('')}</tbody></table></div>
+   <div class="card"><h3 style="margin-top:0">Par ligne cette semaine</h3>${Object.keys(parL).length?`<table class="stack"><thead><tr><th>Ligne de recette</th><th>Encaissé (FCFA)</th></tr></thead><tbody>${Object.entries(parL).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${nf(v)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Aucun encaissement saisi cette semaine.</p>'}</div></div>
+   ${Object.keys(cats).length?`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Titres émis et encaissés par catégorie (${an})</h3><div class="scroll"><table class="stack"><thead><tr><th>Catégorie de recette</th><th>Titres émis (nombre)</th><th>Titres émis (FCFA)</th><th>Encaissé (FCFA)</th><th>Taux d'encaissement</th><th>Cette semaine : émis / encaissé</th></tr></thead><tbody>${Object.entries(cats).map(([k,c])=>`<tr><td>${esc(k)}</td><td class="num">${nf(c.nb)}</td><td class="num">${nf(c.em)}</td><td class="num">${nf(c.en)}</td><td>${ftx(tx(c.en,c.em))}${bar(tx(c.en,c.em))}</td><td class="num">${nf(c.sem.em)} / ${nf(c.sem.en)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+   <h2>Mobilisation des recettes sur l'année</h2>`;
+}
+
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
@@ -2637,6 +2708,7 @@ function autoNext(r,f,v,pris){
 }
 const autoOk=(f,v)=>!f.si?.k||String(v[f.si.k]??'')===String(f.si.v);
 function autoFix(r,e,nv){
+  cahierFix(r,e,nv);
   const adm=isAdmin(realProfile());
   for(const f of champs(r)){if(!f.auto)continue;if(!autoOk(f,nv)){nv[f.k]='';continue}
     if(e&&!adm){nv[f.k]=e.v?.[f.k]||autoNext(r,f,nv)}else if(!e&&!adm){nv[f.k]=autoNext(r,f,nv)}else if(!nv[f.k])nv[f.k]=autoNext(r,f,nv)}
