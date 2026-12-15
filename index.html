@@ -41,6 +41,16 @@ pre,.scroll{overflow-x:auto}/* couleurs de suivi */.c-rouge{--k:#c62828}.c-orang
 .motmaire-s{font-weight:700;text-align:right;margin-top:14px!important}
 @media(max-width:640px){.motmaire-c{flex-direction:column}.motmaire-c img{width:90px;height:90px}}
 
+.svcal{width:100%;border-collapse:collapse;table-layout:fixed;min-width:640px}
+.svcal th{padding:6px;font-size:13px;text-align:left;color:var(--muted,#666)}
+.svcal td{border:1px solid var(--line);vertical-align:top;height:86px;padding:4px}
+.svcal-v{background:color-mix(in srgb,var(--line) 30%,transparent)}
+.svcal-auj{outline:2px solid #1a86c8;outline-offset:-2px}
+.svcal-n{font-size:12px;font-weight:700;margin-bottom:2px}
+.svcal-e{display:block;font-size:12px;line-height:1.25;border-radius:6px;padding:2px 5px;margin:2px 0;text-decoration:none;color:#123;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svcal-e.ag{background:#dbeafe}
+.svcal-e.au{background:#fde7c8}
+
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}.pcard img,.pph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}.pph{display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:700;font-size:26px}td.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.fbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}.fbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}html{scroll-padding-top:72px}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
@@ -453,7 +463,7 @@ const burOpts=dv=>S.burs.filter(b=>!dv||b.divisionId===dv).map(b=>[b.id,b.nom||b
 const prov=x=>x&&x.provisoire?' <span class="tag prov">Provisoire</span>':'';
 
 const DOCV=[];
-const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['recettes','Recettes',p=>recPeut(p)],['dst','DST',p=>dstPeut(p)],['contribuables','Contribuables',p=>ctPeut(p)],['marches','Marchés publics',p=>mpPeut(p)],['matieres','Comptabilité des matières',p=>cmxPeut(p)],['paie','Paie',p=>paiePeut(p)],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
+const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['recettes','Recettes',p=>recPeut(p)],['dst','DST',p=>dstPeut(p)],['svc-cabinet','Cabinet du Maire',p=>svpPeut(p,'svc-cabinet')],['svc-sm','Secrétariat municipal',p=>svpPeut(p,'svc-sm')],['svc-courrier','Bureau du courrier',p=>svpPeut(p,'svc-courrier')],['contribuables','Contribuables',p=>ctPeut(p)],['marches','Marchés publics',p=>mpPeut(p)],['matieres','Comptabilité des matières',p=>cmxPeut(p)],['paie','Paie',p=>paiePeut(p)],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
 function header(){
   $('#logo').innerHTML=logoHtml(42);
   const p=profile(),h=S.v;
@@ -648,7 +658,7 @@ function render(){
   else{
     const ok=NAV.find(n=>n[0]===S.v);
     if(!ok||!ok[2](p))S.v='espace';
-    const V={recettes:vRecettes,dst:vDst,contribuables:vContribuables,marches:vMarches,matieres:vMatieres,paie:vPaie,services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
+    const V={recettes:vRecettes,dst:vDst,'svc-cabinet':p=>vSvcPage('svc-cabinet',p),'svc-sm':p=>vSvcPage('svc-sm',p),'svc-courrier':p=>vSvcPage('svc-courrier',p),contribuables:vContribuables,marches:vMarches,matieres:vMatieres,paie:vPaie,services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
     if(!V[S.v])S.v='espace';
     h=V[S.v](p);
   }
@@ -3017,6 +3027,57 @@ function formMotMaire(){openForm('Mot du Maire',[{k:'txt',l:'Texte (une ligne vi
   if(df.elements.txt)df.elements.txt.rows=16}
 document.addEventListener('toggle',ev=>{if(ev.target.classList?.contains('motmaire'))localStorage.setItem('cmMotMaire',ev.target.open?'ouvert':'ferme')},true);
 
+/* ---------- rubriques de suivi « Cabinet du Maire », « Secrétariat municipal » et « Bureau du courrier » ----------
+   Chaque rubrique réunit, pour le service : les boutons de saisie de ses registres, ses dossiers imputés (à renseigner),
+   ses registres récents, le calendrier (Cabinet) et le tableau de bord du service. Registres existants, aucune double saisie. */
+const SVCP={
+ 'svc-cabinet':{t:'Cabinet du Maire',i:3,intro:'Instructions et dossiers imputés au Cabinet, demandes d\'audience et visites, agenda et rendez-vous du Maire, correspondances adressées au Maire.',
+   nouv:[['audiences','+ Demande d\'audience, visite ou sollicitation'],['agenda','+ Rendez-vous à l\'agenda du Maire'],['correspondances_maire','+ Correspondance adressée au Maire']],cal:1,listes:['audiences','correspondances_maire']},
+ 'svc-sm':{t:'Secrétariat municipal',i:5,intro:'Dossiers imputés au Secrétaire municipal et à ses services, décisions des réunions, actes administratifs et leur transmission.',
+   nouv:[['reunions','+ Décision de réunion'],['actes','+ Acte administratif']],listes:['actes','reunions']},
+ 'svc-courrier':{t:'Bureau du courrier',i:6,intro:'Enregistrement quotidien du courrier arrivée et départ, imputation et suivi du traitement jusqu\'à la réponse.',
+   nouv:[['courrier','+ Enregistrer un courrier']],listes:['courrier']}};
+function svpCtx(k){const c=SVC_SUIVI[SVCP[k].i];if(!c)return null;const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;return{c,d,b}}
+function svpPeut(p,k){if(!p)return false;if(lvl(p)<=2||isAdmin(p))return true;const x=svpCtx(k);if(!x)return false;
+  if(k==='svc-courrier'){const r=reg('courrier');return(!!x.b&&p.bureauId===x.b.id)||!!(r&&saisit(p,r))}
+  if(k==='svc-sm'){const bc=svpCtx('svc-courrier');if(bc&&bc.b&&p.bureauId===bc.b.id)return false}
+  return p.divisionId===x.d.id}
+function svpTaches(p,x){const tk=svcCtx(x.c,p)?.tk||[],ids=new Set(tk.map(t=>t.e.id));for(const t of tachesScope(p))if(agentOf(t.e,p)&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}return tk}
+function svpCal(p){S.svp=S.svp||{};const t=todayStr(),mo=S.svp.mois||t.slice(0,7),[Y,M]=mo.split('-').map(Number),prem=new Date(Y,M-1,1),dec=(prem.getDay()+6)%7,nbj=new Date(Y,M,0).getDate();
+  const ev=[];const ag=reg('agenda'),au=reg('audiences');
+  if(ag)for(const e of S.entrees.filter(e=>e.registreId==='agenda'))if(mpD(e.v?.date))ev.push({d:e.v.date,h:e.v.heure||'',t:e.v.evenement||e.v.type||'Rendez-vous',l:e.v.lieu||'',k:'ag',e,st:e.v.statut||''});
+  if(au)for(const e of S.entrees.filter(e=>e.registreId==='audiences'))if(mpD(e.v?.date_rdv))ev.push({d:e.v.date_rdv,h:e.v.heure_rdv||'',t:(e.v.nature?e.v.nature+' · ':'')+(e.v.expediteur||''),l:e.v.lieu||'',k:'au',e,st:e.v.statut||''});
+  ev.sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
+  const cell=j=>{const ds=`${mo}-${String(j).padStart(2,'0')}`,E=ev.filter(x=>x.d===ds);return`<td class="svcal-j${ds===t?' svcal-auj':''}"><div class="svcal-n">${j}</div>${E.map(x=>`<a href="#" data-a="voirentree" data-id="${esc(x.e.id)}" class="svcal-e ${x.k}" title="${esc(x.t+(x.l?' · '+x.l:''))}">${x.h?esc(x.h)+' ':''}${esc(x.t.slice(0,40))}</a>`).join('')}</td>`};
+  let rows='',j=1-dec;while(j<=nbj){rows+='<tr>';for(let k=0;k<7;k++,j++)rows+=j<1||j>nbj?'<td class="svcal-v"></td>':cell(j);rows+='</tr>'}
+  const pro=ev.filter(x=>x.d>=t&&x.d<=addDays(t,14));
+  const prec=new Date(Y,M-2,1),suiv=new Date(Y,M,1),f=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  return`<h2 style="margin:26px 0 10px;font-size:18px">Calendrier des audiences et rendez-vous du Maire</h2>
+   <div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><button class="sm" type="button" data-svp="mois" data-id="${f(prec)}">← Mois précédent</button><b style="min-width:150px;text-align:center">${esc(paieMoisL(mo))}</b><button class="sm" type="button" data-svp="mois" data-id="${f(suiv)}">Mois suivant →</button>${mo!==t.slice(0,7)?`<button class="sm" type="button" data-svp="mois" data-id="${t.slice(0,7)}">Aujourd'hui</button>`:''}<span class="muted" style="font-size:13px"><span class="svcal-e ag" style="display:inline">Agenda</span> <span class="svcal-e au" style="display:inline">Audience ou visite</span></span></div>
+   <div class="scroll"><table class="svcal"><thead><tr>${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+   <h3>Les 15 prochains jours</h3>${pro.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Heure</th><th>Objet</th><th>Lieu</th><th>Statut</th><th></th></tr></thead><tbody>${pro.map(x=>`<tr><td>${fmtD(x.d)}</td><td>${esc(x.h)}</td><td>${x.k==='au'?'<span class="tag">Audience</span> ':''}${esc(x.t)}</td><td>${esc(x.l)}</td><td>${esc(x.st)}</td><td><button class="sm" data-a="voirentree" data-id="${esc(x.e.id)}">Voir</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun rendez-vous ni audience prévus.</p>'}`}
+function svpListe(p,rid,d){const r=reg(rid);if(!r)return'';const F=champs(r).filter(f=>f.tab!==0&&!['area','texte_long','fichier'].includes(f.t)).slice(0,7),E=S.entrees.filter(e=>e.registreId===rid).sort((a,b)=>String(b.creeLe||'').localeCompare(String(a.creeLe||''))).slice(0,15);
+  const val=(f,e)=>{const v=e.v?.[f.k];if(v==null||v==='')return'';if(f.t==='date')return fmtD(v);if(f.t==='agent'){const u=S.users.find(x=>x.id===v);return u?fullName(u):''}if(f.t==='service')return div(v)?.nom||'';if(f.t==='montant')return nf(v);return String(v)};
+  return`<h2 style="margin:26px 0 10px;font-size:18px">${esc(r.nom)} : dernières entrées <button class="sm" type="button" data-sv="reg" data-d="${esc(d.id)}" data-id="${esc(rid)}">Ouvrir le registre complet</button></h2>
+   ${E.length?`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th>${F.map(f=>`<th>${esc(f.l)}</th>`).join('')}<th>Alerte</th><th></th></tr></thead><tbody>${E.map(e=>{const a=alerte(r,e);return`<tr><td><b>${esc(e.ref||'')}</b></td>${F.map(f=>`<td>${esc(val(f,e).slice(0,80))}</td>`).join('')}<td>${a==='retard'?'<span class="tag c-rouge">En retard</span>':a==='proche'?'<span class="tag c-orange">Échéance proche</span>':''}</td><td><div class="row" style="gap:4px"><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${canEditE(p,e)?`<button class="sm" data-a="editentree" data-r="${esc(rid)}" data-id="${esc(e.id)}">Modifier</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Aucune entrée enregistrée.</p>'}`}
+function vSvcPage(k,p){const C=SVCP[k],x=svpCtx(k);
+  if(!svpPeut(p,k))return`<section class="band"><div class="wrap"><h1>${esc(C.t)}</h1><p class="note">Rubrique réservée au Maire, au SM, au SP et au service concerné.</p></div></section>`;
+  if(!x)return`<section class="band"><div class="wrap"><h1>${esc(C.t)}</h1><p class="note">Ce service n'existe pas dans l'organigramme.</p></div></section>`;
+  const{d,b}=x,t=todayStr();
+  const btn=C.nouv.filter(([rid])=>reg(rid)&&canCreate(p,reg(rid),d.id)).map(([rid,l],i)=>`<button class="${i?'':'pri'}" type="button" data-svp="new" data-r="${rid}" data-d="${esc(d.id)}">${esc(l)}</button>`).join('');
+  const T=svpTaches(p,x),act=T.filter(t=>t.k!=='fait').sort((a,b)=>COUL_ORD.indexOf(a.k)-COUL_ORD.indexOf(b.k)||String(a.ech||'9').localeCompare(String(b.ech||'9'))),cnt=k=>T.filter(t=>t.k===k).length;
+  let h=`<h2 style="margin:26px 0 10px;font-size:18px">Dossiers et tâches imputés à suivre (${act.length}) <button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Tout le suivi des tâches</button></h2>
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${['retard','proche','difficulte','cours','fait'].map(k=>`<span class="tag ${COUL[k][1]}">${COUL[k][0]} : <b>${cnt(k)}</b></span>`).join('')}</div>
+   ${act.length?`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th><th>Tâche</th><th>Origine</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Situation</th><th></th></tr></thead><tbody>${act.map(t=>{const u=S.users.find(y=>y.id===t.resp);return`<tr><td><b>${esc(t.e.ref||'')}</b></td><td>${esc(tacheTxt(t.r,t.e).slice(0,140))}</td><td>${esc(t.r.nom)}</td><td>${u?esc(fullName(u)):'<span class="muted">À désigner</span>'}</td><td>${fmtD(t.ech)}</td><td>${t.e.avancement!=null&&t.e.avancement!==''?`${+t.e.avancement} %${bar(+t.e.avancement)}`:''}</td><td>${coulTag(t.k)}</td><td><div class="row" style="gap:4px">${canSuivi(p,t.e)?`<button class="sm pri" data-a="suivi" data-id="${esc(t.e.id)}">Renseigner</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(t.e.id)}">Voir</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Aucun dossier en cours.</p>'}`;
+  if(C.cal)h+=svpCal(p);
+  for(const rid of C.listes)h+=svpListe(p,rid,d);
+  let g='';try{g=vSvcTdb(p,C.i);const i=g.indexOf('</p>');g=i>=0?g.slice(i+4):''}catch(e){g=''}
+  const resp=b?(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||''):(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'');
+  return`<section class="band"><div class="wrap"><h1>${esc(C.t)}</h1><p class="muted">${resp?esc(resp)+' · ':''}${esc(C.intro)} Situation au ${fmtD(t)}.</p>
+   ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-svp]');if(!b)return;ev.preventDefault();const a=b.dataset.svp;
+  if(a==='new'){S.cb.svc=b.dataset.d;formEntree(b.dataset.r)}else if(a==='mois'){S.svp=S.svp||{};S.svp.mois=b.dataset.id;render()}});
+
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
@@ -3262,9 +3323,9 @@ function vPilotage(p){
 const VISION0='BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF';
 function sideCal(p){const sc=$('#sidecal');if(!sc)return;try{if(!p||!ready()){sc.innerHTML='';return}const E=evenements(p),t=todayStr(),[y,m]=t.split('-').map(Number),nx=E.filter(e=>e.d>=t).slice(0,3);
  sc.innerHTML=`<div class="sch"><span>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</span><a href="#cahiers">Agenda</a></div>${calHtmlMini(E)}${nx.map(e=>`<div class="sev"><b>${esc(fmtD(e.d).slice(0,5))}${e.h?' '+esc(e.h):''}</b> ${esc(String(e.t).slice(0,48))}</div>`).join('')}`}catch(x){sc.innerHTML=''}}
-const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',contribuables:'Suivi',recettes:'Suivi',dst:'Suivi',finances:'Suivi',marches:'Suivi',matieres:'Suivi',paie:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
+const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',contribuables:'Suivi',recettes:'Suivi',dst:'Suivi','svc-cabinet':'Suivi','svc-sm':'Suivi','svc-courrier':'Suivi',finances:'Suivi',marches:'Suivi',matieres:'Suivi',paie:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
 const SECO=['Accueil','Suivi','Documentation','Administration'];
-const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','finances','recettes','dst','paie','marches','matieres','contribuables','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
+const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','svc-cabinet','svc-sm','svc-courrier','finances','recettes','dst','paie','marches','matieres','contribuables','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
 const navTrie=L=>L.map((n,i)=>[n,NAVORD.includes(n[0])?NAVORD.indexOf(n[0]):100+i]).sort((a,b)=>(SECO.indexOf(SECN[a[0][0]])-SECO.indexOf(SECN[b[0][0]]))||a[1]-b[1]).map(x=>x[0]);
 
 /* ---------- tableau de bord d'accueil ---------- */
