@@ -3157,7 +3157,7 @@ async function migrAuto(){
 /* ---------- listes d'agents limitées au service concerné ---------- */
 function agentsFiltres(r){
   const el=df.elements,AG=champs(r).filter(f=>f.t==='agent');if(!AG.length)return;
-  const sf=champs(r).find(f=>f.t==='service'),sp=r.saisiePar||[],actifs=S.users.filter(u=>u.statut!=='suspendu'),spc=r.imputation||r.portee==='central'?actifs.filter(u=>u.roleCode==='SP_COS'):[];
+  const sf=champs(r).find(f=>f.t==='service'),sp=r.saisiePar||[],actifs=S.users.filter(u=>u.statut!=='suspendu'),spc=r.imputation||r.portee==='central'?actifs.filter(u=>u.roleCode==='SP_COS'||u.roleCode==='SM'):[];
   const lab=u=>fullName(u)+(u.fonction?' · '+u.fonction:'');
   const liste=tous=>{if(tous)return actifs;const sv=sf&&el['v_'+sf.k]?.value;
     const L=actifs.filter(u=>sv?u.divisionId===sv:((r.services||[]).includes(u.divisionId)||sp.includes(u.bureauId)||sp.includes(u.divisionId)||sp.includes(u.id)||(S.cb?.svc&&u.divisionId===S.cb.svc)));
