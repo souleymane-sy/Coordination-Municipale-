@@ -2789,7 +2789,7 @@ function cmxBonForm(kind,depuis){
   const svc=`<label><span>${kind==='BS'?'Service destinataire':'Service demandeur'}</span><select name="service" required><option value="">Choisir</option>${sel(cmxServices(),v.service)}</select></label>`;
   df.innerHTML=`<h2>${kind==='BS'?'Nouveau bon de sortie matériel':'Nouveau bon de commande interne'}${bci?' · d\'après '+esc(bci.numero):''}</h2>
    <div class="two"><label><span>Date</span><input name="date" type="date" required value="${t}"></label>${svc}
-   <label style="grid-column:1/-1"><span>Objet</span><input name="objet" value="${bonEsc(v.objet)}"></label>
+   <label style="grid-column:1/-1"><span>Objet (ex. distribution de lampes LED, extension du réseau d'éclairage public)</span><input name="objet" value="${bonEsc(v.objet)}"></label>
    ${kind==='BS'?`<label><span>Zone ou quartier</span><input name="zone"></label><label><span>Prénom et nom du bénéficiaire</span><input name="beneficiaire" value="${bonEsc(v.beneficiaire)}"></label><label><span>N° CNI du bénéficiaire</span><input name="cni"></label>`:`<label><span>Responsable bénéficiaire (prénom et nom)</span><input name="responsable" required></label>`}
    <label><span>Qualité du signataire</span><input name="qualite" value="Le Chef de Bureau"></label></div>
    <p class="muted" style="font-size:14px">Signataire du bon : <b>${esc(moi)}</b> (l'agent qui enregistre le bon).</p>
