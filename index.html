@@ -289,6 +289,31 @@ footer .auteur{display:flex;align-items:center;gap:10px;font-size:13px;text-alig
 .pl-info{font-size:26px;color:#333;align-self:center}.pl-qr{width:52mm;flex:none}.pl-qr svg{width:52mm;height:52mm;display:block}
 .pl-pied{background:#0b4f6c;color:#fff;font-size:15px;text-align:center;padding:6px;flex:none}
 #cmprint{display:none}
+#cmprint .bon-page{font-family:Calibri,Arial,sans-serif;color:#111}
+#cmprint .bon-saut{page-break-before:always}
+#cmprint .bon{height:136mm;overflow:hidden;padding:2mm 4mm;box-sizing:border-box}
+#cmprint .bon-coupe{border-top:4px solid #777;margin:2mm 8mm}
+#cmprint .bon-tete{display:grid;grid-template-columns:auto 1fr auto;gap:4mm;align-items:start}
+#cmprint .bon-tete img{width:22mm;height:auto}
+#cmprint .bon-adm b{display:block;font-size:10.5pt;line-height:1.45}
+#cmprint .bon-lieu{font-weight:700;font-size:10.5pt;white-space:nowrap}
+#cmprint .bon-titre{text-align:center;font-weight:700;font-size:12pt;margin:3mm auto 1mm}
+#cmprint .bon-cadre{border:2px solid #111;width:75%;padding:1mm}
+#cmprint .bon-objet{text-align:center;font-weight:700;font-style:italic;font-size:9.5pt;margin:1mm 0 2mm}
+#cmprint .bon-t{width:100%;border-collapse:collapse;font-size:10pt;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+#cmprint .bon-t th{color:#111!important;background:#fff!important;text-align:center!important;border-radius:0!important;text-transform:none;letter-spacing:0;font-size:10.5pt}
+#cmprint .bon-t td{color:#111;background:#fff!important;border-radius:0!important}
+#cmprint .bon-t th{border:2px solid #111;padding:1.2mm;font-weight:700}
+#cmprint .bon-t td{border:1px solid #111;padding:0 1.5mm;height:5.6mm}
+#cmprint .bon-t td.c{text-align:center}
+#cmprint .bon-pied{display:grid;grid-template-columns:1fr auto;gap:6mm;margin-top:2mm;font-size:10pt}
+#cmprint .bon-info p{margin:0 0 1mm}
+#cmprint .bon-info span{display:inline-block;min-width:60mm;border-bottom:1px dotted #333}
+#cmprint .bon-sig-g{margin-top:3mm!important;padding-left:12mm}
+#cmprint .bon-sign{text-align:center;padding-top:6mm}
+#cmprint .bon-sign u{display:block;font-weight:700}
+#cmprint .bon-sign i{display:block;margin-top:1mm}
+
 @media print{
  body.cmimp>*:not(#cmprint){display:none!important}body.cmimp #cmprint{display:block}body.cmimp{background:#fff!important}
  #cmprint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -2337,15 +2362,15 @@ async function cmxNumero(sens,an){const pre=sens==='E'?'BE':'BS',re=new RegExp(`
   return`${pre} ${String(n).padStart(4,'0')}/${an}`}
 const cmxServices=()=>{const L=[];for(const d of S.divs.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom)))){L.push([d.nom,d.nom]);for(const b of S.burs.filter(x=>x.divisionId===d.id).sort((a,b)=>String(a.nom).localeCompare(String(b.nom))))L.push([b.nom,' · '+b.nom])}return L};
 
-const CMX_TABS=[['stock','Articles et état du stock'],['fiche','Fiche de stock'],['mvts','Journal des mouvements'],['inv','Inventaire']];
+const CMX_TABS=[['stock','Articles et état du stock'],['fiche','Fiche de stock'],['mvts','Journal des mouvements'],['bons','Bons de sortie et de commande'],['inv','Inventaire']];
 function vMatieres(p){
   S.cmx=S.cmx||{tab:'stock',art:'',q:'',inv:''};const ed=cmxEcrit(p);
   if(!cmxPeut(p))return`<section class="band"><div class="wrap"><h1>Comptabilité des matières</h1><p class="note">Rubrique réservée au Maire, au SM, au SP, au chef de la DAGF et au Bureau des Finances et du Budget (comptable des matières).</p></div></section>`;
   return`<section class="band"><div class="wrap"><div class="row between"><div><h1>Comptabilité des matières</h1><p class="muted">Entrées et sorties du magasin par bon numéroté, fiche de stock au coût moyen pondéré et inventaire avec régularisation des écarts.</p></div></div>
-   ${ed?`<div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><button class="pri" type="button" data-cmx="mvt" data-sens="E">+ Bon d'entrée</button><button class="pri" type="button" data-cmx="mvt" data-sens="S">+ Bon de sortie</button><button type="button" data-cmx="art">+ Nouvel article</button><button type="button" data-cmx="artimp">Importer des articles (Excel ou CSV)</button><button type="button" data-cmx="invnew">+ Nouvel inventaire</button><button type="button" data-cmx="invimport">Importer un inventaire (Excel ou CSV)</button></div>`:''}
+   ${ed?`<div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><button class="pri" type="button" data-cmx="mvt" data-sens="E">+ Bon d'entrée</button><button class="pri" type="button" data-cmx="bonbs">+ Bon de sortie</button><button type="button" data-cmx="bonbci">+ Bon de commande interne</button><button type="button" data-cmx="art">+ Nouvel article</button><button type="button" data-cmx="artimp">Importer des articles (Excel ou CSV)</button><button type="button" data-cmx="invnew">+ Nouvel inventaire</button><button type="button" data-cmx="invimport">Importer un inventaire (Excel ou CSV)</button></div>`:''}
    <nav class="subnav" aria-label="Comptabilité des matières">${CMX_TABS.map(([k,l])=>`<a href="#matieres" data-cmx="tab" data-id="${k}"${S.cmx.tab===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>
    <div id="cmxbody">${cmxBody(p)}</div></div></section>`}
-function cmxBody(p){const t=S.cmx.tab;return t==='fiche'?cmxTabFiche(p):t==='mvts'?cmxTabMvts(p):t==='inv'?cmxTabInv(p):cmxTabStock(p)}
+function cmxBody(p){const t=S.cmx.tab;return t==='fiche'?cmxTabFiche(p):t==='mvts'?cmxTabMvts(p):t==='inv'?cmxTabInv(p):t==='bons'?cmxTabBons(p):cmxTabStock(p)}
 function cmxTabStock(p){const ed=cmxEcrit(p),q=String(S.cmx.q||'').toLowerCase(),L=cmxArt().filter(a=>!q||[a.code,a.designation,a.nature,a.categorie].join(' ').toLowerCase().includes(q)).map(a=>({a,f:cmxFiche(a.id)}));
   const tot=L.reduce((s,x)=>s+x.f.val,0),bas=L.filter(x=>+x.a.mini&&x.f.st<=+x.a.mini).length;
   return`<div class="kpis">${kpiCard('Articles',String(cmxArt().length),'Consommables et durables','#2370cd','▤')}${kpiCard('Valeur du stock',nf(tot),'FCFA au coût moyen pondéré','#2e9d63','✓')}${kpiCard('Sous le stock minimum',String(bas),'Articles à réapprovisionner',bas?'#c62828':'#2e9d63','!')}</div>
@@ -2362,7 +2387,7 @@ function cmxFicheTable(a,f,ed){return`<div class="scroll"><table class="stack mp
   ${f.R.map(r=>`<tr><td>${fmtD(r.m.date)}</td><td>${esc(r.m.numero||'')}</td><td>${esc(cmxMvtL(r.m))}${r.m.origine?`<br><span class="muted" style="font-size:12px">${esc(r.m.origine)}</span>`:''}</td><td class="num">${nq(r.qe)}</td><td class="num">${nf(r.pu)}</td><td class="num">${nq(r.qs)}</td><td>${esc(r.m.service||'')}</td><td class="num"><b>${nq(r.st)}</b></td><td class="num">${nf(r.cmp)}</td><td class="num">${nf(r.ve)}</td><td class="num">${nf(r.vs)}</td><td class="num"><b>${nf(r.val)}</b></td>${ed?`<td><button class="sm" type="button" data-cmx="mvtedit" data-id="${esc(r.m.id)}">Modifier</button></td>`:''}</tr>`).join('')||`<tr><td colspan="${ed?13:12}" class="muted">Aucun mouvement.</td></tr>`}
   <tr><td colspan="3"><b>Totaux</b></td><td class="num"><b>${nq(f.T.qe)}</b></td><td></td><td class="num"><b>${nq(f.T.qs)}</b></td><td></td><td class="num"><b>${nq(f.st)}</b></td><td class="num"><b>${nf(f.cmp)}</b></td><td class="num"><b>${nf(f.T.ve)}</b></td><td class="num"><b>${nf(f.T.vs)}</b></td><td class="num"><b>${nf(f.val)}</b></td>${ed?'<td></td>':''}</tr></tbody></table></div>`}
 function cmxTabMvts(p){const ed=cmxEcrit(p),A=new Map(cmxArt().map(a=>[a.id,a])),L=cmxMvts().slice().reverse();
-  return L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Numéro</th><th>Mouvement</th><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Service destinataire ou origine</th><th>Saisi par</th>${ed?'<th></th>':''}</tr></thead><tbody>${L.map(m=>{const a=A.get(m.articleId);return`<tr><td>${fmtD(m.date)}</td><td><b>${esc(m.numero||'')}</b></td><td>${mpTag(cmxMvtL(m),m.sens==='E'?'c-vert':'c-orange')}</td><td>${esc(a?`${a.code||''} · ${a.designation||''}`:'Article supprimé')}</td><td class="num">${nq(m.qte)}</td><td class="num">${m.sens==='E'?nf(m.pu):''}</td><td>${esc(m.service||m.origine||'')}</td><td>${esc(m.creePar||'')}</td>${ed?`<td><button class="sm" type="button" data-cmx="mvtedit" data-id="${esc(m.id)}">Modifier</button></td>`:''}</tr>`}).join('')}</tbody></table></div>`:'<p class="note">Aucun mouvement enregistré.</p>'}
+  return L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Numéro</th><th>Mouvement</th><th>Article</th><th>Quantité</th><th>Prix unitaire</th><th>Service destinataire ou origine</th><th>Saisi par</th><th></th></tr></thead><tbody>${L.map(m=>{const a=A.get(m.articleId);return`<tr><td>${fmtD(m.date)}</td><td><b>${esc(m.numero||'')}</b></td><td>${mpTag(cmxMvtL(m),m.sens==='E'?'c-vert':'c-orange')}</td><td>${esc(a?`${a.code||''} · ${a.designation||''}`:'Article supprimé')}</td><td class="num">${nq(m.qte)}</td><td class="num">${m.sens==='E'?nf(m.pu):''}</td><td>${esc(m.service||m.origine||'')}</td><td>${esc(m.creePar||'')}</td><td style="white-space:nowrap">${m.sens==='S'&&m.mouvement!=='Régularisation d\'inventaire'?`<button class="sm" type="button" data-cmx="mvtbon" data-id="${esc(m.id)}">Imprimer le bon</button> `:''}${ed?`<button class="sm" type="button" data-cmx="mvtedit" data-id="${esc(m.id)}">Modifier</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Aucun mouvement enregistré.</p>'}
 /* inventaire */
 function cmxInvCalc(inv){const L=(inv.lignes||[]).map(l=>{const a=S.matieres.find(x=>x.id===l.articleId)||{},f=cmxFiche(l.articleId,inv.date,inv.id),th=f.st,ph=l.physique===''||l.physique==null?null:+l.physique,eq=ph==null?null:cmxQ(ph-th),vu=f.cmp||0;return{l,a,th,ph,eq,vu,ev:eq==null?null:eq*vu}});
   return{L,T:{th:L.reduce((s,x)=>s+x.th,0),ph:L.reduce((s,x)=>s+(x.ph||0),0),eq:L.reduce((s,x)=>s+(x.eq||0),0),ev:L.reduce((s,x)=>s+(x.ev||0),0),vth:L.reduce((s,x)=>s+x.th*x.vu,0)}}}
@@ -2419,7 +2444,11 @@ document.addEventListener('click',async ev=>{
   if(a==='voir'){S.cmx.art=id;S.cmx.tab='fiche';render();return}
   if(a==='ficheimp'){const ar=S.matieres.find(x=>x.id===S.cmx.art);if(ar)cmImprimer(`<div class="mpi mpi-pays">${mpEntete('FICHE DE STOCK')}<p><b>${esc(ar.code||'')} · ${esc(ar.designation||'')}</b> · ${esc(ar.nature||'')}${ar.unite?' · unité : '+esc(ar.unite):''} · édition du ${fmtD(todayStr())}</p>${cmxFicheTable(ar,cmxFiche(ar.id),false)}</div>`,'a4l');return}
   if(a==='invimp'){const inv=S.matieres.find(x=>x.id===id);if(inv)cmImprimer(`<div class="mpi mpi-pays">${mpEntete('TABLEAU D\'INVENTAIRE DES MATIÈRES')}<p>${esc(inv.libelle||'')} · date : ${fmtD(inv.date)} · ${esc(inv.statut||'En cours')}</p>${cmxInvTable(inv)}${inv.commission?`<p class="mpi-petit">Commission d'inventaire : ${esc(inv.commission)}</p>`:''}<div class="mpi-sign"><div>Le comptable des matières</div><div>Le chef de la DAGF</div><div>Le Maire (ordonnateur)</div></div></div>`,'a4l');return}
+  if(a==='bonimp'){cmxBonImprimer(id);return}
+  if(a==='mvtbon'){const m=S.matieres.find(x=>x.id===id);if(!m)return;if(m.bonId&&S.matieres.some(x=>x.id===m.bonId)){cmxBonImprimer(m.bonId);return}const h=cmxBonHtml(cmxMvtBon(m));cmImprimer(`<div class="bon-page">${h}<div class="bon-coupe"></div>${h}</div>`,'a4');return}
   if(!cmxEcrit(realProfile())){toast('Consultation seulement.');return}
+  if(a==='bonbs'){cmxBonForm('BS');return}if(a==='bonbci'){cmxBonForm('BCI');return}if(a==='bonservir'){cmxBonForm('BS',id);return}
+  if(a==='bonsup'){const x=S.matieres.find(y=>y.id===id);if(x)ask(`Supprimer le bon de commande interne ${esc(x.numero||'')} ?`,async()=>{await S.db.doc('matieres/'+x.id).delete();await log('Suppression','Comptabilité des matières','Bon '+x.numero)});return}
   if(a==='invimport')cmxInvImport();else if(a==='artimp')cmxImport();else if(a==='art')cmxArtForm(id);else if(a==='mvt')cmxMvtForm(b.dataset.sens,null);else if(a==='mvtedit')cmxMvtForm(null,id);else if(a==='invnew')cmxInvNew();else if(a==='invsaisie')cmxInvSaisie(id);else if(a==='invregul')cmxInvRegul(id);
   else if(a==='artsup'){const x=S.matieres.find(y=>y.id===id);if(x)ask(`Supprimer l'article ${esc(x.code||'')} ?`,async()=>{await S.db.doc('matieres/'+x.id).delete()})}
   else if(a==='mvtsup'){const x=S.matieres.find(y=>y.id===id);if(x)ask(`Supprimer le mouvement ${esc(x.numero||'')} ? Les stocks et coûts moyens seront recalculés.`,async()=>{await S.db.doc('matieres/'+x.id).delete();await log('Suppression','Comptabilité des matières',x.numero||'')})}
@@ -2737,6 +2766,75 @@ function cmxInvImport(){
   invEnt=null;tableurChamp('txt',{feuille:/inventaire/i,entete:r=>invEstEnt(r)&&(invEnt=r.slice(),true),filtre:r=>!/^tota(l|ux)/i.test(r[0]||'')});
   df.elements.txt?.addEventListener('input',()=>{invEnt=null});
 }
+
+/* ---------- bons de sortie matériel et bons de commande internes (comptabilité des matières) ----------
+   Modèles de la commune : en-tête République du Sénégal, Ville de Pikine, Commune, DGAF, Bureau des finances,
+   tableau N°, Désignations, Quantité, Motif ; deux exemplaires par page A4. Le signataire est l'agent connecté
+   qui enregistre le bon (comptable des matières), jamais un nom fixe. */
+const BON_LIG=8;
+const cmxBons=k=>S.matieres.filter(d=>d.type==='bon'&&(!k||d.kind===k)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.numero||'').localeCompare(String(a.numero||''),'fr',{numeric:true}));
+async function cmxNumeroBci(an){const re=new RegExp(`^BCI 0*(\\d+)/${an}$`),mx=cmxBons('BCI').reduce((a,m)=>{const x=String(m.numero||'').match(re);return x?Math.max(a,+x[1]):a},0);
+  let n=0;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:'bon-commande-interne',p_annee:+an,p_min:mx+1,p_nombre:1});if(error)throw error;n=+data}catch(x){n=mx+1}
+  return`BCI ${String(n).padStart(4,'0')}/${an}`}
+/* contrôle : une sortie ne doit jamais rendre le stock négatif, à sa date ni après */
+function cmxSortieOk(aid,date,qte){let st=0,mini=Infinity;for(const x of [...cmxMvts(aid),{id:'_n',date,qte,sens:'S'}].sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.id==='_n')-(b.id==='_n'))){st=cmxQ(st+(x.sens==='E'?1:-1)*(+x.qte||0));mini=Math.min(mini,st)}return mini>=0}
+const bonEsc=s=>esc(String(s??''));
+function cmxBonForm(kind,depuis){
+  const A=cmxArt();if(kind==='BS'&&!A.length){toast('Créez d\'abord un article.');return}
+  const bci=depuis?S.matieres.find(x=>x.id===depuis):null,moi=fullName(realProfile()),t=todayStr();
+  const v=bci?{objet:bci.objet||'',service:bci.service||'',beneficiaire:bci.responsable||'',lignes:(bci.lignes||[])}:{lignes:[]};
+  const optA=sel(A.map(a=>[a.id,`${a.code||''} · ${a.designation||''}${kind==='BS'?' (stock '+nq(cmxFiche(a.id).st)+')':''}`]),'');
+  const n=Math.max(BON_LIG,v.lignes.length);
+  const ligne=i=>{const l=v.lignes[i]||{};return`<tr><td class="num">${i+1}</td><td><select name="a${i}"><option value="">${kind==='BS'?'Choisir un article':'Article du magasin (facultatif)'}</option>${optA.replace(`value="${esc(l.articleId||'')}"`,`value="${esc(l.articleId||'')}" selected`)}</select>${kind==='BCI'?`<input name="d${i}" placeholder="ou désignation libre" value="${bonEsc(l.articleId?'':l.designation)}" style="margin-top:4px">`:''}</td><td><input name="q${i}" type="number" step="any" min="0" value="${bonEsc(l.qte)}" style="max-width:100px"></td><td><input name="m${i}" value="${bonEsc(l.motif)}"></td></tr>`};
+  const svc=`<label><span>${kind==='BS'?'Service destinataire':'Service demandeur'}</span><select name="service" required><option value="">Choisir</option>${sel(cmxServices(),v.service)}</select></label>`;
+  df.innerHTML=`<h2>${kind==='BS'?'Nouveau bon de sortie matériel':'Nouveau bon de commande interne'}${bci?' · d\'après '+esc(bci.numero):''}</h2>
+   <div class="two"><label><span>Date</span><input name="date" type="date" required value="${t}"></label>${svc}
+   <label style="grid-column:1/-1"><span>Objet (ex. distribution de lampes LED, extension du réseau d'éclairage public)</span><input name="objet" value="${bonEsc(v.objet)}"></label>
+   ${kind==='BS'?`<label><span>Zone ou quartier</span><input name="zone"></label><label><span>Prénom et nom du bénéficiaire</span><input name="beneficiaire" value="${bonEsc(v.beneficiaire)}"></label><label><span>N° CNI du bénéficiaire</span><input name="cni"></label>`:`<label><span>Responsable bénéficiaire (prénom et nom)</span><input name="responsable" required></label>`}
+   <label><span>Qualité du signataire</span><input name="qualite" value="Le Chef de Bureau"></label></div>
+   <p class="muted" style="font-size:14px">Signataire du bon : <b>${esc(moi)}</b> (l'agent qui enregistre le bon).</p>
+   <div class="scroll" style="max-height:42vh"><table class="stack"><thead><tr><th>N°</th><th>Désignation</th><th>Quantité</th><th>Motif</th></tr></thead><tbody>${Array.from({length:n},(_,i)=>ligne(i)).join('')}</tbody></table></div>
+   ${kind==='BS'?'<p class="muted" style="font-size:14px">Chaque ligne devient une sortie dans la fiche de stock de l\'article, au coût moyen pondéré, sous le même numéro de bon. Une sortie qui rendrait le stock négatif est refusée.</p>':'<p class="muted" style="font-size:14px">Le bon de commande interne ne fait pas bouger le stock : la sortie se fait ensuite avec « Établir le bon de sortie ».</p>'}
+   <p class="muted" id="ferr" style="color:var(--red)"></p><div class="row" style="justify-content:flex-end"><button type="button" data-a="close">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
+  onSave=async f=>{
+    const L=[];for(let i=0;i<n;i++){const aid=f['a'+i]||'',d=f['d'+i]||'',q=f['q'+i];if(!aid&&!d&&!q)continue;const a=A.find(x=>x.id===aid);
+      if(!a&&(kind==='BS'||!d))return`Ligne ${i+1} : choisissez ${kind==='BS'?'un article':'un article ou écrivez la désignation'}.`;if(!(+q>0))return`Ligne ${i+1} : indiquez une quantité supérieure à zéro.`;
+      L.push({articleId:aid,designation:a?a.designation||'':d,code:a?a.code||'':'',unite:a?a.unite||'':'',qte:+q,motif:f['m'+i]||''})}
+    if(!L.length)return'Ajoutez au moins une ligne.';
+    if(kind==='BS'){const ids=L.map(l=>l.articleId);if(new Set(ids).size!==ids.length)return'Un même article figure deux fois : regroupez la quantité sur une seule ligne.';
+      for(const l of L)if(!cmxSortieOk(l.articleId,f.date,l.qte))return`Sortie impossible pour ${l.code} · ${l.designation} : le stock deviendrait négatif (stock ${nq(cmxFiche(l.articleId,f.date).st)} au ${fmtD(f.date)}).`}
+    const now=new Date().toISOString(),an=String(f.date).slice(0,4),base={creeLe:now,creePar:moi,creeParId:S.meId,majLe:now,majPar:moi};
+    const numero=kind==='BS'?await cmxNumero('S',an):await cmxNumeroBci(an);
+    const bon={type:'bon',kind,numero,date:f.date,objet:f.objet||'',service:f.service||'',qualite:f.qualite||'Le Chef de Bureau',signataire:moi,signataireId:S.meId,lignes:L,...base};
+    if(kind==='BS')Object.assign(bon,{zone:f.zone||'',beneficiaire:f.beneficiaire||'',cni:f.cni||'',bciId:bci?.id||''});else Object.assign(bon,{responsable:f.responsable||'',statut:'Demandé'});
+    const r=await S.db.collection('matieres').add(bon);
+    if(kind==='BS'){for(const l of L)await S.db.collection('matieres').add({type:'mvt',date:f.date,articleId:l.articleId,qte:l.qte,sens:'S',mouvement:'Sortie',service:f.service||'',obs:[f.objet,l.motif,f.beneficiaire].filter(Boolean).join(' · '),numero,bonId:r.id,...base});
+      if(bci)await S.db.doc('matieres/'+bci.id).update({statut:'Servi',bsId:r.id,bsNumero:numero,majLe:now,majPar:moi})}
+    await log('Création','Comptabilité des matières',(kind==='BS'?'Bon de sortie ':'Bon de commande interne ')+numero);
+    S.cmx.tab='bons';toast(`${kind==='BS'?'Bon de sortie':'Bon de commande interne'} ${numero} enregistré`);
+    setTimeout(()=>cmxBonImprimer(r.id),400);return true};
+  if(!dlg.open)dlg.showModal()}
+/* impression : deux exemplaires par page A4 (un seul par page au delà de 10 lignes) */
+function cmxBonHtml(b){
+  const BS=b.kind==='BS',L=b.lignes||[],nb=Math.max(BS?6:9,L.length),d=b.date?fmtD(b.date):'';
+  const tete=`<div class="bon-tete">${logoHtml(70)}<div class="bon-adm"><b>RÉPUBLIQUE DU SÉNÉGAL</b><b>VILLE DE PIKINE</b><b>COMMUNE DE THIAROYE SUR MER</b><b>DGAF</b><b>BUREAU DES FINANCES, BUDGET ET COMPTABILITÉ DES MATIÈRES</b></div><div class="bon-lieu">Thiaroye sur Mer, le ${esc(d)}</div></div>`;
+  const titre=BS?`<div class="bon-titre">BON DE SORTIE N° ${esc(b.numero||'')}</div>`:`<div class="bon-titre bon-cadre">BON DE COMMANDE N° ${esc(b.numero||'')}</div>`;
+  const rows=Array.from({length:nb},(_,i)=>{const l=L[i];return`<tr><td class="c">${l?i+1:''}</td><td>${l?esc(l.designation||'')+(l.unite?` <small>(${esc(l.unite)})</small>`:''):''}</td><td class="c">${l?nq(l.qte):''}</td><td>${l?esc(l.motif||''):''}</td></tr>`}).join('');
+  const sig=`<div class="bon-sign"><u>${esc(b.qualite||'Le Chef de Bureau')}</u><i>${esc(b.signataire||fullName(realProfile()))}</i></div>`;
+  const pied=BS?`<div class="bon-pied"><div class="bon-info"><p>ZONE / QUARTIER : <span>${esc(b.zone||'')}</span></p><p>Prénom et nom du bénéficiaire : <span>${esc(b.beneficiaire||'')}</span></p><p>N° CNI : <span>${esc(b.cni||'')}</span></p><p class="bon-sig-g"><u>Signature</u></p></div>${sig}</div>`
+    :`<div class="bon-pied"><div class="bon-info"><p>SERVICE : <span>${esc(b.service||'')}</span></p><p class="bon-sig-g"><u>Responsable bénéficiaire</u><br><i>${esc(b.responsable||'')}</i></p></div>${sig}</div>`;
+  return`<div class="bon">${tete}${titre}${b.objet?`<div class="bon-objet">${esc(String(b.objet).toUpperCase())}</div>`:''}<table class="bon-t"><thead><tr><th style="width:9%">N°</th><th>DÉSIGNATIONS</th><th style="width:18%">QUANTITÉ</th><th style="width:26%">MOTIF</th></tr></thead><tbody>${rows}</tbody></table>${BS?'':`<p class="bon-serv-mini"></p>`}${pied}</div>`}
+function cmxBonImprimer(id){const b=S.matieres.find(x=>x.id===id);if(!b)return;const h=cmxBonHtml(b),deux=(b.lignes||[]).length<=10;
+  cmImprimer(deux?`<div class="bon-page">${h}<div class="bon-coupe"></div>${h}</div>`:`<div class="bon-page">${h}</div><div class="bon-page bon-saut">${h}</div>`,'a4')}
+/* un mouvement de sortie saisi seul (ancien formulaire) peut aussi s'imprimer comme bon */
+function cmxMvtBon(m){const a=S.matieres.find(x=>x.id===m.articleId)||{};return{kind:'BS',numero:m.numero,date:m.date,objet:'',service:m.service||'',qualite:'Le Chef de Bureau',signataire:m.creePar||fullName(realProfile()),lignes:[{designation:a.designation||'',unite:a.unite||'',qte:m.qte,motif:m.obs||''}],beneficiaire:'',zone:'',cni:''}}
+function cmxTabBons(p){const ed=cmxEcrit(p),B=cmxBons();
+  return`${ed?`<div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><button class="pri sm" type="button" data-cmx="bonbs">+ Bon de sortie matériel</button><button class="sm" type="button" data-cmx="bonbci">+ Bon de commande interne</button></div>`:''}
+   ${B.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Numéro</th><th>Type</th><th>Objet</th><th>Service</th><th>Bénéficiaire</th><th>Lignes</th><th>Signataire</th><th>Suite</th><th></th></tr></thead><tbody>
+   ${B.map(b=>`<tr><td>${fmtD(b.date)}</td><td><b>${esc(b.numero||'')}</b></td><td>${b.kind==='BS'?mpTag('Bon de sortie','c-orange'):mpTag('Commande interne','')}</td><td>${esc(b.objet||'')}</td><td>${esc(b.service||'')}</td><td>${esc(b.kind==='BS'?b.beneficiaire||'':b.responsable||'')}</td><td class="num">${(b.lignes||[]).length}</td><td>${esc(b.signataire||'')}</td>
+     <td>${b.kind==='BCI'?(b.statut==='Servi'?mpTag('Servi · '+(b.bsNumero||''),'c-vert'):mpTag('À servir','c-orange')):(b.bciId?esc((S.matieres.find(x=>x.id===b.bciId)||{}).numero||''):'')}</td>
+     <td style="white-space:nowrap"><button class="sm" type="button" data-cmx="bonimp" data-id="${esc(b.id)}">Imprimer</button>${ed&&b.kind==='BCI'&&b.statut!=='Servi'?` <button class="sm pri" type="button" data-cmx="bonservir" data-id="${esc(b.id)}">Établir le bon de sortie</button>`:''}${ed&&b.kind==='BCI'&&b.statut!=='Servi'&&(isAdmin(p)||b.creeParId===S.meId)?` <button class="sm" type="button" data-cmx="bonsup" data-id="${esc(b.id)}">Supprimer</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Aucun bon enregistré.</p>'}
+   <p class="muted" style="font-size:14px">Impression sur A4 en deux exemplaires par page, d'après le modèle de la commune. Le signataire est l'agent qui a enregistré le bon. Un bon de sortie se corrige ligne par ligne dans le journal des mouvements (bouton Modifier).</p>`}
 
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
