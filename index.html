@@ -2342,7 +2342,7 @@ function vMatieres(p){
   S.cmx=S.cmx||{tab:'stock',art:'',q:'',inv:''};const ed=cmxEcrit(p);
   if(!cmxPeut(p))return`<section class="band"><div class="wrap"><h1>Comptabilité des matières</h1><p class="note">Rubrique réservée au Maire, au SM, au SP, au chef de la DAGF et au Bureau des Finances et du Budget (comptable des matières).</p></div></section>`;
   return`<section class="band"><div class="wrap"><div class="row between"><div><h1>Comptabilité des matières</h1><p class="muted">Entrées et sorties du magasin par bon numéroté, fiche de stock au coût moyen pondéré et inventaire avec régularisation des écarts.</p></div></div>
-   ${ed?`<div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><button class="pri" type="button" data-cmx="mvt" data-sens="E">+ Bon d'entrée</button><button class="pri" type="button" data-cmx="mvt" data-sens="S">+ Bon de sortie</button><button type="button" data-cmx="art">+ Nouvel article</button><button type="button" data-cmx="invnew">+ Nouvel inventaire</button></div>`:''}
+   ${ed?`<div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><button class="pri" type="button" data-cmx="mvt" data-sens="E">+ Bon d'entrée</button><button class="pri" type="button" data-cmx="mvt" data-sens="S">+ Bon de sortie</button><button type="button" data-cmx="art">+ Nouvel article</button><button type="button" data-cmx="artimp">Importer des articles (Excel ou CSV)</button><button type="button" data-cmx="invnew">+ Nouvel inventaire</button><button type="button" data-cmx="invimport">Importer un inventaire (Excel ou CSV)</button></div>`:''}
    <nav class="subnav" aria-label="Comptabilité des matières">${CMX_TABS.map(([k,l])=>`<a href="#matieres" data-cmx="tab" data-id="${k}"${S.cmx.tab===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>
    <div id="cmxbody">${cmxBody(p)}</div></div></section>`}
 function cmxBody(p){const t=S.cmx.tab;return t==='fiche'?cmxTabFiche(p):t==='mvts'?cmxTabMvts(p):t==='inv'?cmxTabInv(p):cmxTabStock(p)}
@@ -2370,7 +2370,7 @@ function cmxTabInv(p){const ed=cmxEcrit(p),I=S.matieres.filter(d=>d.type==='inve
   if(!I.length)return`<p class="note">Aucun inventaire.${ed?' Cliquez sur « + Nouvel inventaire » : la liste des articles et leur existant théorique à la date choisie se remplissent seuls.':''}</p>`;
   if(!S.cmx.inv||!I.some(x=>x.id===S.cmx.inv))S.cmx.inv=I[0].id;const inv=I.find(x=>x.id===S.cmx.inv);
   return`<div class="filters" style="grid-template-columns:minmax(0,1fr)"><label><span>Inventaire</span><select id="cmxinv">${sel(I.map(x=>[x.id,`${fmtD(x.date)} · ${x.libelle||'Inventaire'} (${x.statut||'En cours'})`]),inv.id)}</select></label></div>
-   <div class="row" style="gap:6px;justify-content:flex-end;margin-bottom:6px">${ed&&inv.statut!=='Clôturé'?`<button class="sm pri" type="button" data-cmx="invsaisie" data-id="${esc(inv.id)}">Saisir l'existant physique</button><button class="sm" type="button" data-cmx="invregul" data-id="${esc(inv.id)}">Régulariser les écarts et clôturer</button>`:''}<button class="sm" type="button" data-cmx="invimp" data-id="${esc(inv.id)}">Imprimer (A4 paysage)</button>${ed&&(isAdmin(p)||inv.creeParId===S.meId)?`<button class="sm" type="button" data-cmx="invsup" data-id="${esc(inv.id)}">Supprimer</button>`:''}</div>
+   <div class="row" style="gap:6px;justify-content:flex-end;margin-bottom:6px">${ed&&inv.statut!=='Clôturé'?`<button class="sm pri" type="button" data-cmx="invsaisie" data-id="${esc(inv.id)}">Saisir l'existant physique</button><button class="sm" type="button" data-cmx="invimport">Importer (Excel ou CSV)</button><button class="sm" type="button" data-cmx="invregul" data-id="${esc(inv.id)}">Régulariser les écarts et clôturer</button>`:''}<button class="sm" type="button" data-cmx="invimp" data-id="${esc(inv.id)}">Imprimer (A4 paysage)</button>${ed&&(isAdmin(p)||inv.creeParId===S.meId)?`<button class="sm" type="button" data-cmx="invsup" data-id="${esc(inv.id)}">Supprimer</button>`:''}</div>
    ${cmxInvTable(inv)}<p class="muted" style="font-size:14px">Existant théorique = stock de la fiche de stock à la date de l'inventaire. Valeur unitaire = coût moyen pondéré à cette date. Écart = existant physique moins existant théorique. ${inv.statut==='Clôturé'?'Inventaire clôturé le '+fmtD(String(inv.clotureLe||'').slice(0,10))+' : les écarts ont été passés en régularisation dans les fiches de stock.':'À la clôture, chaque écart devient un mouvement « Régularisation d\'inventaire » dans la fiche de stock.'}</p>`}
 function cmxInvTable(inv){const c=cmxInvCalc(inv);return`<div class="scroll"><table class="stack mpi-l"><thead><tr><th>Code</th><th>Désignation</th><th>Nature (durable ou consommable)</th><th>Existant théorique</th><th>Existant physique</th><th>Écart (quantité)</th><th>Valeur unitaire</th><th>Écart (valeur)</th><th>Cause</th><th>Régularisation proposée</th></tr></thead><tbody>
   ${c.L.map(x=>`<tr><td><b>${esc(x.a.code||'')}</b></td><td>${esc(x.a.designation||'')}</td><td>${esc(x.a.nature||'')}</td><td class="num">${nq(x.th)}</td><td class="num">${x.ph==null?'<span class="muted">À compter</span>':nq(x.ph)}</td><td class="num">${x.eq==null?'':`<b${x.eq?' style="color:var(--red)"':''}>${x.eq>0?'+':''}${nq(x.eq)}</b>`}</td><td class="num">${nf(x.vu)}</td><td class="num">${x.ev==null?'':(x.ev>0?'+':'')+nf(x.ev)}</td><td>${esc(x.l.cause||'')}</td><td>${esc(x.l.regul||'')}</td></tr>`).join('')}
@@ -2420,7 +2420,7 @@ document.addEventListener('click',async ev=>{
   if(a==='ficheimp'){const ar=S.matieres.find(x=>x.id===S.cmx.art);if(ar)cmImprimer(`<div class="mpi mpi-pays">${mpEntete('FICHE DE STOCK')}<p><b>${esc(ar.code||'')} · ${esc(ar.designation||'')}</b> · ${esc(ar.nature||'')}${ar.unite?' · unité : '+esc(ar.unite):''} · édition du ${fmtD(todayStr())}</p>${cmxFicheTable(ar,cmxFiche(ar.id),false)}</div>`,'a4l');return}
   if(a==='invimp'){const inv=S.matieres.find(x=>x.id===id);if(inv)cmImprimer(`<div class="mpi mpi-pays">${mpEntete('TABLEAU D\'INVENTAIRE DES MATIÈRES')}<p>${esc(inv.libelle||'')} · date : ${fmtD(inv.date)} · ${esc(inv.statut||'En cours')}</p>${cmxInvTable(inv)}${inv.commission?`<p class="mpi-petit">Commission d'inventaire : ${esc(inv.commission)}</p>`:''}<div class="mpi-sign"><div>Le comptable des matières</div><div>Le chef de la DAGF</div><div>Le Maire (ordonnateur)</div></div></div>`,'a4l');return}
   if(!cmxEcrit(realProfile())){toast('Consultation seulement.');return}
-  if(a==='art')cmxArtForm(id);else if(a==='mvt')cmxMvtForm(b.dataset.sens,null);else if(a==='mvtedit')cmxMvtForm(null,id);else if(a==='invnew')cmxInvNew();else if(a==='invsaisie')cmxInvSaisie(id);else if(a==='invregul')cmxInvRegul(id);
+  if(a==='invimport')cmxInvImport();else if(a==='artimp')cmxImport();else if(a==='art')cmxArtForm(id);else if(a==='mvt')cmxMvtForm(b.dataset.sens,null);else if(a==='mvtedit')cmxMvtForm(null,id);else if(a==='invnew')cmxInvNew();else if(a==='invsaisie')cmxInvSaisie(id);else if(a==='invregul')cmxInvRegul(id);
   else if(a==='artsup'){const x=S.matieres.find(y=>y.id===id);if(x)ask(`Supprimer l'article ${esc(x.code||'')} ?`,async()=>{await S.db.doc('matieres/'+x.id).delete()})}
   else if(a==='mvtsup'){const x=S.matieres.find(y=>y.id===id);if(x)ask(`Supprimer le mouvement ${esc(x.numero||'')} ? Les stocks et coûts moyens seront recalculés.`,async()=>{await S.db.doc('matieres/'+x.id).delete();await log('Suppression','Comptabilité des matières',x.numero||'')})}
   else if(a==='invsup'){const x=S.matieres.find(y=>y.id===id);if(x)ask(`Supprimer l'inventaire du ${fmtD(x.date)} ?${x.statut==='Clôturé'?' Les mouvements de régularisation déjà passés restent dans les fiches de stock.':''}`,async()=>{await S.db.doc('matieres/'+x.id).delete();S.cmx.inv=''})}
@@ -2623,7 +2623,7 @@ function paieLireTexte(txt){
   const g=(r,k)=>col[k]!=null?(r[col[k]]??''):'';
   const R=[],ign=[];
   for(const r of lignes){const mat=String(g(r,'matricule')).trim();let nom=String(g(r,'nom')).trim();if(col.prenom!=null&&g(r,'prenom'))nom=(nom+' '+g(r,'prenom')).trim();
-    if(/^total/i.test(mat)||/^total/i.test(nom)){continue}
+    if(/^tota(l|ux)/i.test(mat)||/^tota(l|ux)/i.test(nom)){continue}
     if(!nom&&!mat)continue;const base=paieNb(g(r,'base'));if(base===''&&paieNb(g(r,'indem'))===''){ign.push(mat||nom);continue}
     R.push({matricule:mat,nom:nom||mat,emploi:String(g(r,'emploi')).trim(),statut:String(g(r,'statut')).trim(),cadre:paieOuiNon(g(r,'cadre'))||'Non',delibere:paieOuiNon(g(r,'delibere'))||'Oui',sortie:paieDate(g(r,'sortie')),
       rib:String(g(r,'rib')).replace(/\D/g,'').slice(-5),base,indem:paieNb(g(r,'indem')),brutPrec:paieNb(g(r,'brutPrec')),ir:paieNb(g(r,'ir')),autres:paieNb(g(r,'autres'))})}
@@ -2647,8 +2647,95 @@ function paieImport(){
     toast(`État de ${paieMoisL(mois)} importé : ${aj} ligne(s) ajoutée(s), ${mj} mise(s) à jour${ign.length?', '+ign.length+' ignorée(s) sans salaire':''}${entete?'':' (colonnes prises dans l\'ordre de l\'état)'}`);return true},
   `<p class="muted">Joignez chaque mois le fichier de l'état de paie (Excel .xlsx ou CSV), ou copiez-collez ses lignes <b>avec la ligne d'en-tête</b>. Les colonnes sont reconnues par leur titre : Matricule, Nom et prénom, Emploi, Statut, Cadre, Poste délibéré, Date de sortie, RIB, Salaire de base, Indemnités et primes, Brut du mois précédent, IR et TRIMF, Autres retenues. Les cotisations IPRES et CSS, le net à payer, le coût employeur et les cinq contrôles sont recalculés par l'application, quels que soient les montants du fichier. Si le brut du mois précédent manque, il est repris de l'état du mois précédent.</p>`);
   paieEnt=null;const estEnt=r=>r.some(c=>/^matricule/.test(paieNorm(c)))&&r.some(c=>/nom|agent/.test(paieNorm(c)));
-  tableurChamp('txt',{feuille:/paie/i,entete:r=>estEnt(r)&&(paieEnt=r.slice(),true),filtre:r=>!/^total/i.test(r[0]||'')&&!/^total/i.test(r[1]||'')});
+  tableurChamp('txt',{feuille:/paie/i,entete:r=>estEnt(r)&&(paieEnt=r.slice(),true),filtre:r=>!/^tota(l|ux)/i.test(r[0]||'')&&!/^tota(l|ux)/i.test(r[1]||'')});
   df.elements.txt?.addEventListener('input',()=>{paieEnt=null});
+}
+
+/* ---------- import des articles de la comptabilité des matières (Excel .xlsx, CSV ou copier-coller) ----------
+   Colonnes : Code, Désignation, Nature (durable ou consommable), Unité, Catégorie, Stock minimum.
+   Reconnues par l'en-tête ; sans en-tête, prises dans cet ordre. Un code n'est jamais enregistré deux fois. */
+const CMX_IMP=[['code',/^code|^r[ée]f[ée]rence|^n°\s*article/],['designation',/^d[ée]signation|^libell[ée]|^article$|^intitul/],['nature',/^nature/],['unite',/^unit[ée]/],['categorie',/^cat[ée]gorie|^famille/],['mini',/stock\s*mini|^minimum|seuil/]];
+let cmxEnt=null;
+const cmxNorm=s=>String(s??'').toLowerCase().replace(/\s+/g,' ').trim();
+const cmxEstEnt=r=>r.some(c=>/^code|^r[ée]f[ée]rence/.test(cmxNorm(c)))&&r.some(c=>/d[ée]signation|libell/.test(cmxNorm(c)));
+function cmxLireTexte(txt){
+  let L=String(txt||'').split(/\r?\n/).map(r=>r.split('\t').map(c=>c.trim())).filter(r=>r.some(Boolean));
+  if(cmxEnt&&!L.some(cmxEstEnt))L.unshift(cmxEnt);
+  const h=L.findIndex(cmxEstEnt),col={};
+  if(h>=0){L[h].map(cmxNorm).forEach((c,i)=>{if(!c)return;for(const[k,re]of CMX_IMP)if(col[k]==null&&re.test(c)){col[k]=i;break}});L=L.slice(h+1)}
+  else CMX_IMP.forEach(([k],i)=>col[k]=i);
+  const g=(r,k)=>col[k]!=null?String(r[col[k]]??'').trim():'',R=[],err=[];
+  for(const r of L){const code=g(r,'code'),des=g(r,'designation');if(/^tota(l|ux)/i.test(code)||(!code&&!des))continue;
+    if(!code||!des){err.push(code||des);continue}const n=cmxNorm(g(r,'nature')),m=g(r,'mini').replace(/[\s  ]/g,'').replace(',','.');
+    R.push({code,designation:des,nature:/dur/.test(n)?'Durable':'Consommable',natureVide:!n,unite:g(r,'unite'),categorie:g(r,'categorie'),mini:m===''||isNaN(+m)?'':+m})}
+  return{R,err,entete:h>=0}}
+function cmxImport(){
+  openForm('Importer des articles',[{k:'mode',l:'Si un code est déjà enregistré',t:'select',o:[['maj','Mettre à jour l\'article existant (désignation, nature, unité, catégorie, stock minimum)'],['garder','Garder l\'article existant et ignorer la ligne du fichier']],w:1},{k:'txt',l:'Articles (avec la ligne d\'en-tête)',t:'area',w:1}],{mode:'maj'},async f=>{
+    const{R,err,entete}=cmxLireTexte(f.txt);if(!R.length)return'Aucun article reconnu. Il faut au moins le code et la désignation de chaque article.';
+    const vus=new Map(),dbl=new Set();for(const x of R){const k=x.code.toLowerCase();if(vus.has(k))dbl.add(x.code);vus.set(k,x)}
+    if(dbl.size)return'Code en double dans le fichier : '+[...dbl].slice(0,8).join(', ')+'. Corrigez le fichier : chaque article doit avoir un code unique.';
+    const now=new Date().toISOString(),qui=fullName(realProfile());let cr=0,mj=0,ig=0;
+    for(const x of R){const ex=S.matieres.find(a=>a.type==='article'&&String(a.code||'').trim().toLowerCase()===x.code.toLowerCase());
+      const d={code:x.code,designation:x.designation,nature:x.nature,unite:x.unite,categorie:x.categorie,mini:x.mini};
+      if(ex){if(f.mode==='garder'){ig++;continue}const u={designation:d.designation};if(!x.natureVide)u.nature=d.nature;for(const k of ['unite','categorie','mini'])if(d[k]!=='')u[k]=d[k];
+        await S.db.doc('matieres/'+ex.id).update({...u,majLe:now,majPar:qui});mj++}
+      else{await S.db.collection('matieres').add({type:'article',...d,obs:'',creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui});cr++}}
+    await log('Import','Comptabilité des matières',`Articles : ${cr} créé(s), ${mj} mis à jour, ${ig} ignoré(s)`);
+    toast(`${cr} article(s) créé(s), ${mj} mis à jour${ig?', '+ig+' déjà enregistré(s) ignoré(s)':''}${err.length?', '+err.length+' ligne(s) sans code ou désignation ignorée(s)':''}${entete?'':' (colonnes prises dans l\'ordre)'}`);return true},
+  `<p class="muted">Joignez le fichier Excel (.xlsx) ou CSV déjà rempli, ou copiez-collez les lignes <b>avec la ligne d'en-tête</b>. Colonnes reconnues par leur titre : Code, Désignation, Nature (durable ou consommable), Unité, Catégorie, Stock minimum. Sans en-tête, elles sont lues dans cet ordre. Le code reste unique : un code déjà enregistré met à jour l'article (ou est ignoré, selon votre choix), jamais un doublon. Une nature vide vaut « Consommable » pour un nouvel article. Les quantités en stock s'enregistrent ensuite par bon d'entrée.</p>`);
+  cmxEnt=null;tableurChamp('txt',{feuille:/article|mati[eè]re|stock|nomenclature/i,entete:r=>cmxEstEnt(r)&&(cmxEnt=r.slice(),true),filtre:r=>!/^tota(l|ux)/i.test(r[0]||'')});
+  df.elements.txt?.addEventListener('input',()=>{cmxEnt=null});
+}
+
+/* ---------- import d'un inventaire des matières (Excel .xlsx, CSV ou copier-coller) ----------
+   Colonnes lues : Code, Désignation, Nature, Existant physique, Cause, Régularisation proposée (et Existant théorique pour contrôle).
+   L'existant théorique, la valeur unitaire et les écarts sont toujours recalculés d'après les fiches de stock. */
+const INV_IMP=[['code',/^code|^r[ée]f[ée]rence/],['designation',/^d[ée]signation|^libell/],['nature',/^nature/],['theorique',/th[ée]orique/],['physique',/physique|constat[ée]|compt[ée]|r[ée]el/],['cause',/^cause/],['regul',/r[ée]gularisation/]];
+let invEnt=null;
+const invEstEnt=r=>r.some(c=>/^code|^r[ée]f[ée]rence/.test(cmxNorm(c)))&&r.some(c=>/physique|d[ée]signation/.test(cmxNorm(c)));
+const invNb=x=>{const s=String(x??'').replace(/[\s  ]/g,'').replace(',','.');return s===''||isNaN(+s)?'':+s};
+function invLireTexte(txt){
+  let L=String(txt||'').split(/\r?\n/).map(r=>r.split('\t').map(c=>c.trim())).filter(r=>r.some(Boolean));
+  if(invEnt&&!L.some(invEstEnt))L.unshift(invEnt);
+  const h=L.findIndex(invEstEnt),col={};
+  if(h>=0){L[h].map(cmxNorm).forEach((c,i)=>{if(!c||/^[ée]cart/.test(c))return;for(const[k,re]of INV_IMP)if(col[k]==null&&re.test(c)){col[k]=i;break}});L=L.slice(h+1)}
+  else Object.assign(col,{code:0,designation:1,nature:2,theorique:3,physique:4,cause:8,regul:9});
+  const g=(r,k)=>col[k]!=null?String(r[col[k]]??'').trim():'',R=[];
+  for(const r of L){const code=g(r,'code');if(!code||/^tota(l|ux)/i.test(code)||/^tota(l|ux)/i.test(g(r,'designation')))continue;
+    R.push({code,designation:g(r,'designation'),nature:/dur/i.test(g(r,'nature'))?'Durable':'Consommable',theorique:invNb(g(r,'theorique')),physique:invNb(g(r,'physique')),cause:g(r,'cause'),regul:g(r,'regul')})}
+  return{R,entete:h>=0,aPhys:col.physique!=null}}
+function cmxInvImport(){
+  const ouverts=S.matieres.filter(d=>d.type==='inventaire'&&d.statut!=='Clôturé').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const cur=ouverts.find(x=>x.id===S.cmx?.inv)||ouverts[0];
+  const F=[{k:'cible',l:'Inventaire à remplir',t:'select',o:[...ouverts.map(x=>[x.id,`${fmtD(x.date)} · ${x.libelle||'Inventaire'} (en cours)`]),['_new','Créer un nouvel inventaire']],w:1},
+    {k:'date',l:'Date du nouvel inventaire',t:'date'},{k:'libelle',l:'Libellé du nouvel inventaire (ex. Inventaire de fin d\'année 2026)'},
+    {k:'inconnus',l:'Codes absents de la liste des articles',t:'select',o:[['creer','Créer l\'article (existant théorique 0 : tout le physique sera un excédent)'],['ignorer','Ignorer ces lignes']],w:1},
+    {k:'txt',l:'Lignes de l\'inventaire (avec la ligne d\'en-tête)',t:'area',w:1}];
+  openForm('Importer un inventaire',F,{cible:cur?cur.id:'_new',date:todayStr(),inconnus:'creer'},async f=>{
+    const{R,entete,aPhys}=invLireTexte(f.txt);if(!R.length)return'Aucune ligne reconnue : il faut au moins le code de chaque article.';
+    if(entete&&!aPhys)return'La colonne « Existant physique » est introuvable dans l\'en-tête du fichier.';
+    const vus=new Set(),dbl=new Set();for(const x of R){const k=x.code.toLowerCase();if(vus.has(k))dbl.add(x.code);vus.add(k)}
+    if(dbl.size)return'Code en double dans le fichier : '+[...dbl].slice(0,8).join(', ')+'. Chaque article ne doit figurer qu\'une fois dans l\'inventaire.';
+    const now=new Date().toISOString(),qui=fullName(realProfile());let inv=f.cible!=='_new'?S.matieres.find(x=>x.id===f.cible):null;
+    if(!inv&&!f.date)return'Indiquez la date du nouvel inventaire.';if(inv&&inv.statut==='Clôturé')return'Cet inventaire est clôturé.';
+    const art=c=>S.matieres.find(a=>a.type==='article'&&String(a.code||'').trim().toLowerCase()===c.toLowerCase());
+    let crA=0,ign=[];const ids={};
+    for(const x of R){let a=art(x.code);if(!a){if(f.inconnus!=='creer'){ign.push(x.code);continue}if(!x.designation){ign.push(x.code);continue}
+        const r=await S.db.collection('matieres').add({type:'article',code:x.code,designation:x.designation,nature:x.nature,unite:'',categorie:'',mini:'',obs:'Créé à l\'import de l\'inventaire',creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui});ids[x.code.toLowerCase()]=r.id;crA++}
+      else ids[x.code.toLowerCase()]=a.id}
+    const base=inv?(inv.lignes||[]).map(l=>({...l})):cmxArt().map(a=>({articleId:a.id,physique:'',cause:'',regul:''}));
+    for(const id of Object.values(ids))if(!base.some(l=>l.articleId===id))base.push({articleId:id,physique:'',cause:'',regul:''});
+    let n=0;for(const x of R){const id=ids[x.code.toLowerCase()];if(!id)continue;const l=base.find(o=>o.articleId===id);if(x.physique!=='')l.physique=x.physique;if(x.cause)l.cause=x.cause;if(x.regul)l.regul=x.regul;n++}
+    let invId;if(inv){await S.db.doc('matieres/'+inv.id).update({lignes:base,majLe:now,majPar:qui,importLe:now});invId=inv.id}
+    else{const r=await S.db.collection('matieres').add({type:'inventaire',date:f.date,libelle:f.libelle||'Inventaire',commission:'',statut:'En cours',lignes:base,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,importLe:now});invId=r.id}
+    S.cmx.inv=invId;S.cmx.tab='inv';
+    const dt=inv?inv.date:f.date;let dif=0;for(const x of R){const id=ids[x.code.toLowerCase()];if(id&&x.theorique!==''&&Math.abs(cmxFiche(id,dt,invId).st-x.theorique)>1e-9)dif++}
+    await log('Import','Comptabilité des matières',`Inventaire du ${fmtD(dt)} : ${n} ligne(s) importée(s)`);
+    toast(`${n} ligne(s) importée(s)${crA?', '+crA+' article(s) créé(s)':''}${ign.length?', '+ign.length+' ignorée(s) ('+ign.slice(0,4).join(', ')+')':''}${dif?'. Attention : '+dif+' existant(s) théorique(s) du fichier diffèrent des fiches de stock (les fiches font foi)':''}`);return true},
+  `<p class="muted">Joignez le fichier d'inventaire déjà rempli (Excel .xlsx ou CSV), ou copiez-collez ses lignes <b>avec la ligne d'en-tête</b>. Colonnes lues : Code, Désignation, Nature, Existant physique, Cause, Régularisation proposée. L'existant théorique, la valeur unitaire et les écarts sont recalculés d'après les fiches de stock à la date de l'inventaire ; si le fichier contient un existant théorique différent, l'application vous le signale. Un code présent deux fois bloque l'import. Vérifiez ensuite le tableau, puis « Régulariser les écarts et clôturer ».</p>`);
+  const tg=()=>{const nw=df.elements.cible.value==='_new';for(const k of ['date','libelle'])(df.elements[k].closest('label')||df.elements[k]).style.display=nw?'':'none'};df.elements.cible.addEventListener('change',tg);tg();
+  invEnt=null;tableurChamp('txt',{feuille:/inventaire/i,entete:r=>invEstEnt(r)&&(invEnt=r.slice(),true),filtre:r=>!/^tota(l|ux)/i.test(r[0]||'')});
+  df.elements.txt?.addEventListener('input',()=>{invEnt=null});
 }
 
 function ctImport(){
