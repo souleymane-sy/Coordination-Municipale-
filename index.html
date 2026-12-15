@@ -1282,7 +1282,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -3189,6 +3189,35 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cos]');i
   if(a==='vue')location.hash='pilotage';else if(a==='rapport')cosRapportForm(p);
   else if(a==='imprimer'){const o={dest:$('#cosr-dest').value.trim(),obj:$('#cosr-obj').value.trim(),obs:$('#cosr-obs').value.trim()};df.querySelectorAll('[data-cosr]').forEach(c=>o[c.dataset.cosr]=c.checked);dlg.close();cmImprimer(cosRapportHtml(p,o),'a4')}});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-navoff]');if(!b)return;ev.preventDefault();toast('Rubrique « '+b.dataset.navoff+' » : accès réservé. Demandez l\'habilitation au SP du COS.')});
+
+/* ---------- Cabinet du Maire : Chef de Cabinet Pape Moussa BADIANE, Assistante du Maire Marietou KEBE (migration unique migrCab3, sans doublon) ---------- */
+async function migrCab3(){
+  if(S.migrC3||S.params.migrCab3||!S.params.migrOrg4||!S.paramsOk||!S.loaded.divs||!S.loaded.burs||!S.loaded.users||!S.loaded.presentation||!isAdmin(realProfile())||!S.divs.length)return;
+  const cab=S.divs.find(d=>d.type==='Cabinet'||/cabinet/i.test(d.nom||''));if(!cab)return;
+  if(!S.burs.some(b=>b.divisionId===cab.id&&/assistant/i.test(b.nom||''))||!S.presentation.some(k=>k.groupe==='cabinet'&&/assistant/i.test(k.poste||'')))return;S.migrC3=true;
+  const now=new Date().toISOString(),N=x=>normTxt(x);
+  const P=[{pr:'Pape Moussa',no:'BADIANE',role:'CHEF_DIV',fct:'Chef de Cabinet',rx:/chef de cabinet/i,bur:null},
+           {pr:'Marietou',no:'KEBE',role:'AGENT',fct:'Assistante du Maire',rx:/assistant/i,bur:/assistant/i}];
+  try{
+    for(const x of P){
+      const b=x.bur?S.burs.find(b=>b.divisionId===cab.id&&x.bur.test(b.nom||'')):null;
+      if(b&&!String(b.responsable||'').trim())await S.db.doc('bureaux/'+b.id).update({responsable:x.pr+' '+x.no,responsableLibelle:b.responsableLibelle||x.fct,majLe:now});
+      let u=S.users.find(u=>N(u.nom)===N(x.no)&&N(u.prenom).includes(N(x.pr).split(' ')[0]));
+      if(!u&&x.role==='CHEF_DIV'){const c=S.users.find(u=>u.roleCode==='CHEF_DIV'&&u.divisionId===cab.id);if(c&&!c.prenom&&!c.nom)u=c}
+      if(!u&&b){const c=S.users.find(u=>u.bureauId===b.id&&!u.prenom&&!u.nom);if(c)u=c}
+      if(u){const m={};if(!u.prenom&&!u.nom){m.prenom=x.pr;m.nom=x.no}if(!u.fonction)m.fonction=x.fct;if(!u.divisionId&&!['MAIRE','SM','SP_COS'].includes(u.roleCode)){m.divisionId=cab.id;if(b)m.bureauId=b.id}
+        if(Object.keys(m).length)await S.db.doc('utilisateurs/'+u.id).update({...m,majLe:now})}
+      else if(!(x.role==='CHEF_DIV'&&S.users.some(u=>u.roleCode==='CHEF_DIV'&&u.divisionId===cab.id)))
+        await S.db.collection('utilisateurs').add({rh:{},prenom:x.pr,nom:x.no,matricule:'',fonction:x.fct,roleCode:x.role,niveau:ROLES[x.role].n,divisionId:cab.id,bureauId:b?.id||'',telephone:'',email:'',statut:'actif',provisoire:false,creeLe:now,majLe:now});
+      const k=S.presentation.find(k=>k.groupe==='cabinet'&&x.rx.test(k.poste||''))||S.presentation.find(k=>N(k.nom)===N(x.no)&&N(k.prenom).includes(N(x.pr).split(' ')[0]));
+      if(k){if(!k.prenom&&!k.nom)await S.db.doc('presentation/'+k.id).update({prenom:x.pr,nom:x.no,majLe:now})}
+      else await S.db.collection('presentation').add({poste:x.fct,groupe:'cabinet',ordre:x.role==='CHEF_DIV'?1:2,userId:'',civilite:'',prenom:x.pr,nom:x.no,matricule:'',domaines:'',majLe:now});
+    }
+    if(!String(cab.titulaire||'').trim())await S.db.doc('divisions/'+cab.id).update({titulaire:'Pape Moussa BADIANE',chefLibelle:cab.chefLibelle||'Chef de Cabinet',majLe:now});
+    await S.db.doc('parametres/commune').update({migrCab3:now});
+    await log('Modification','Organigramme','Cabinet du Maire : Pape Moussa BADIANE (Chef de Cabinet), Marietou KEBE (Assistante du Maire)');
+  }catch(e){console.warn('migration noms du Cabinet',e);S.migrC3=false}
+}
 
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
