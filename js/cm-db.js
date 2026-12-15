@@ -178,7 +178,7 @@
       if (error) throw error; return data.session;
     },
     async deconnexion() { try { await sb.removeAllChannels() } catch (e) {} await sb.auth.signOut(); cache.clear(); charge.clear(); canal = null },
-    async monCompte() { const { data } = await sb.from('comptes').select('*').maybeSingle(); return data },
+    async monCompte() { const { data: u } = await sb.auth.getSession(); const id = u?.session?.user?.id; if (!id) return null; const { data } = await sb.from('comptes').select('*').eq('uid', id).maybeSingle(); return data },  // filtré sur son propre compte : un administrateur lit aussi les autres comptes
     async comptes() { const { data, error } = await sb.from('comptes').select('*').order('login'); if (error) throw erreur(error); return data || [] },
     async creer(login, mdp, agent, admin) { const { data, error } = await sb.rpc('cm_creer_compte', { p_login: login, p_mdp: mdp, p_agent: agent || null, p_admin: !!admin }); if (error) throw error; return data },
     async motDePasse(uid, mdp) { const { error } = await sb.rpc('cm_mot_de_passe', { p_uid: uid, p_mdp: mdp }); if (error) throw error },
