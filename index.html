@@ -2465,10 +2465,10 @@ function vPaie(p){S.pa=S.pa||{tab:'etat',mois:''};const mois=paieMois();
    <div id="pabody">${paieBody(p)}</div></div></section>`}
 function paieBody(p){const t=S.pa.tab;return t==='ecriture'?paieTabEcr(p):t==='suivi'?paieTabSuivi(p):t==='param'?paieTabParam(p):paieTabEtat(p)}
 function paieTabEtat(p){const mois=paieMois(),e=paieEtat(mois),ed=paieEcrit(p)&&!(e&&e.statut==='Mandaté'&&!isAdmin(p));
-  if(!e)return`<p class="note">Aucun état de paie pour ${esc(paieMoisL(mois))}.</p>${paieEcrit(p)?`<button class="pri" type="button" data-pa="preparer">Préparer la paie de ${esc(paieMoisL(mois))}</button><p class="muted" style="font-size:14px">L'état reprend les agents du mois précédent (avec leur brut comme base de comparaison) ou, à défaut, les agents du fichier du personnel et leur salaire de base. Les agents sortis avant le mois sont signalés.</p>`:''}`;
+  if(!e)return`<p class="note">Aucun état de paie pour ${esc(paieMoisL(mois))}.</p>${paieEcrit(p)?`<button class="pri" type="button" data-pa="preparer">Préparer la paie de ${esc(paieMoisL(mois))}</button> <button type="button" data-pa="import">Importer l'état de paie (Excel ou CSV)</button><p class="muted" style="font-size:14px">L'état reprend les agents du mois précédent (avec leur brut comme base de comparaison) ou, à défaut, les agents du fichier du personnel et leur salaire de base. Les agents sortis avant le mois sont signalés.</p>`:''}`;
   const c=paieCalc(e);
   return`<div class="kpis">${kpiCard('Agents payés',String(c.nb),paieMoisL(mois),'#2370cd','▤')}${kpiCard('Brut du mois',nf(c.T.K),'FCFA','#7b3fa0','◆')}${kpiCard('Net à payer',nf(c.T.Q),'FCFA','#2e9d63','✓')}${kpiCard('Coût employeur',nf(c.T.U),'FCFA','#e08a1e','≡')}${kpiCard('Lignes en alerte',String(c.nal),c.nal?'À régler avant de mandater':'Contrôles satisfaits',c.nal?'#c62828':'#2e9d63','!')}</div>
-   <div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap">${ed?`<button class="pri sm" type="button" data-pa="ajout">+ Ajouter un agent</button>`:''}<button class="sm" type="button" data-pa="imp">Imprimer l'état (A4 paysage)</button>${paieEcrit(p)?`<button class="sm" type="button" data-pa="statut">${e.statut==='Mandaté'?'État mandaté':'Marquer comme mandaté'}</button>`:''}${paieEcrit(p)&&(isAdmin(p))?'<button class="sm" type="button" data-pa="suppr">Supprimer l\'état</button>':''}<span class="muted">Statut : ${mpTag(e.statut||'Brouillon',e.statut==='Mandaté'?'c-vert':'')}</span></div>
+   <div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap">${ed?`<button class="pri sm" type="button" data-pa="ajout">+ Ajouter un agent</button><button class="sm" type="button" data-pa="import">Importer l'état de paie (Excel ou CSV)</button>`:''}<button class="sm" type="button" data-pa="imp">Imprimer l'état (A4 paysage)</button>${paieEcrit(p)?`<button class="sm" type="button" data-pa="statut">${e.statut==='Mandaté'?'État mandaté':'Marquer comme mandaté'}</button>`:''}${paieEcrit(p)&&(isAdmin(p))?'<button class="sm" type="button" data-pa="suppr">Supprimer l\'état</button>':''}<span class="muted">Statut : ${mpTag(e.statut||'Brouillon',e.statut==='Mandaté'?'c-vert':'')}</span></div>
    ${paieTable(e,c,ed)}<p class="muted" style="font-size:14px">Cinq contrôles avant de mandater la paie : agent sorti encore payé, poste non autorisé par le conseil (RFCT art. 3), compte bancaire partagé par deux agents, variation du brut de plus de ${mpPct(paieP().variation)} sans acte, net anormal. L'IR et la TRIMF se saisissent d'après le barème de la DGID.</p>`}
 function paieTable(e,c,ed){return`<div class="scroll"><table class="stack mpi-l"><thead><tr><th>Matricule</th><th>Nom et prénom</th><th>Emploi</th><th>Statut</th><th>Cadre</th><th>Poste délibéré</th><th>Date de sortie</th><th>RIB (5 derniers chiffres)</th><th>Salaire de base</th><th>Indemnités et primes</th><th>Brut du mois</th><th>Brut du mois précédent</th><th>IPRES RG salarié</th><th>IPRES RCC salarié</th><th>IR et TRIMF retenus</th><th>Autres retenues</th><th>Net à payer</th><th>IPRES RG patronal</th><th>IPRES RCC patronal</th><th>CSS PF et AT</th><th>Coût employeur</th><th>Contrôle</th>${ed?'<th></th>':''}</tr></thead><tbody>
   ${c.R.map(({l,c:x},i)=>`<tr><td>${esc(l.matricule||'')}</td><td><b>${esc(l.nom||'')}</b></td><td>${esc(l.emploi||'')}</td><td>${esc(l.statut||'')}</td><td>${esc(l.cadre||'Non')}</td><td>${esc(l.delibere||'')}</td><td>${fmtD(l.sortie)}</td><td>${esc(l.rib||'')}</td><td class="num">${nf(l.base)}</td><td class="num">${nf(l.indem)}</td><td class="num"><b>${nf(x.K)}</b></td><td class="num">${nf(l.brutPrec)}</td><td class="num">${nf(x.M)}</td><td class="num">${nf(x.N)}</td><td class="num">${nf(x.O)}</td><td class="num">${nf(x.P)}</td><td class="num"><b>${nf(x.Q)}</b></td><td class="num">${nf(x.R)}</td><td class="num">${nf(x.S)}</td><td class="num">${nf(x.T)}</td><td class="num">${nf(x.U)}</td><td>${x.al.map(a=>mpTag(a,'c-rouge')).join(' ')||'<span class="tag c-vert">OK</span>'}</td>${ed?`<td><button class="sm" type="button" data-pa="ligne" data-i="${i}">Modifier</button></td>`:''}</tr>`).join('')}
@@ -2520,7 +2520,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pa
   if(a==='ecrimp'){const e=paieEtat(paieMois());if(e)cmImprimer(`<div class="mpi">${mpEntete('RÉCAPITULATIF DE PAIE, MANDAT ET REVERSEMENTS · '+esc(paieMoisL(e.mois).toUpperCase()))}${paieEcrTable(e,paieCalc(e))}<div class="mpi-sign"><div>Le chef de la DAGF</div><div>Le Maire (ordonnateur)</div></div></div>`,'a4');return}
   if(!paieEcrit(realProfile())){toast('Consultation seulement.');return}
   if(a==='preparer'){b.disabled=true;try{await paiePreparer()}catch(x){toast(errMsg(x));b.disabled=false}return}
-  if(a==='ajout')paieLigneForm(null);else if(a==='ligne')paieLigneForm(+b.dataset.i);else if(a==='pay')paiePayForm(b.dataset.id,b.dataset.k);else if(a==='param')paieParamForm();
+  if(a==='import')paieImport();else if(a==='ajout')paieLigneForm(null);else if(a==='ligne')paieLigneForm(+b.dataset.i);else if(a==='pay')paiePayForm(b.dataset.id,b.dataset.k);else if(a==='param')paieParamForm();
   else if(a==='statut'){const e=paieEtat(paieMois());if(!e)return;if(e.statut==='Mandaté'){if(!isAdmin(realProfile())){toast('Seul le SP peut rouvrir un état mandaté.');return}ask('Rouvrir l\'état de paie (repasser en brouillon) ?',async()=>{await S.db.doc('paie/'+e.id).update({statut:'Brouillon'})});df.querySelector('[type=submit]').textContent='Rouvrir';return}
     const c=paieCalc(e);if(c.nal&&!confirm(`${c.nal} ligne(s) en alerte. Marquer quand même l'état comme mandaté ?`))return;paiePayForm(e.mois,'mandat')}
   else if(a==='suppr'){const e=paieEtat(paieMois());if(e)ask(`Supprimer l'état de paie de ${esc(paieMoisL(e.mois))} ?`,async()=>{await S.db.doc('paie/'+e.id).delete();await log('Suppression','Paie','État de '+paieMoisL(e.mois))})}
@@ -2595,6 +2595,60 @@ function recSemaine(){
    <div class="card"><h3 style="margin-top:0">Par ligne cette semaine</h3>${Object.keys(parL).length?`<table class="stack"><thead><tr><th>Ligne de recette</th><th>Encaissé (FCFA)</th></tr></thead><tbody>${Object.entries(parL).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${nf(v)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Aucun encaissement saisi cette semaine.</p>'}</div></div>
    ${Object.keys(cats).length?`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Titres émis et encaissés par catégorie (${an})</h3><div class="scroll"><table class="stack"><thead><tr><th>Catégorie de recette</th><th>Titres émis (nombre)</th><th>Titres émis (FCFA)</th><th>Encaissé (FCFA)</th><th>Taux d'encaissement</th><th>Cette semaine : émis / encaissé</th></tr></thead><tbody>${Object.entries(cats).map(([k,c])=>`<tr><td>${esc(k)}</td><td class="num">${nf(c.nb)}</td><td class="num">${nf(c.em)}</td><td class="num">${nf(c.en)}</td><td>${ftx(tx(c.en,c.em))}${bar(tx(c.en,c.em))}</td><td class="num">${nf(c.sem.em)} / ${nf(c.sem.en)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
    <h2>Mobilisation des recettes sur l'année</h2>`;
+}
+
+/* ---------- import mensuel de l'état de paie (fichier Excel .xlsx ou CSV, ou copier-coller) ----------
+   Les colonnes sont reconnues d'après l'en-tête (Matricule, Nom et prénom, Emploi, Statut, Cadre, Poste délibéré,
+   Date de sortie, RIB, Salaire de base, Indemnités et primes, Brut du mois précédent, IR et TRIMF, Autres retenues).
+   Les cotisations, le net et les contrôles sont toujours recalculés par l'application. */
+const PAIE_IMP=[['matricule',/^matricule|^mle\b|^n°\s*mle/],['prenom',/^pr[ée]noms?$/],['nom',/^nom(s)?\b(?!.*pr[ée]nom)|^nom et pr[ée]nom|^pr[ée]nom et nom|^nom complet|^agent$/],['emploi',/^emploi|^fonction|^grade|^poste$|^poste occup/],
+  ['statut',/^statut/],['cadre',/^cadre/],['delibere',/d[ée]lib[ée]r/],['sortie',/sortie/],['rib',/^rib|compte bancaire/],['base',/salaire de base|^base\b|traitement de base|^salaire$/],
+  ['indem',/indemnit|prime/],['brutPrec',/brut.*pr[ée]c[ée]dent/],['ir',/^ir\b|imp[ôo]t|trimf/],['autres',/autres? retenue|avance|opposition/]];
+const paieNorm=s=>String(s??'').toLowerCase().replace(/\s+/g,' ').trim();
+const paieNb=x=>{const s=String(x??'').replace(/[\s  ]/g,'').replace(/fcfa|f$/i,'').replace(',','.');if(s==='')return'';const n=+s;return isNaN(n)?'':Math.round(n)};
+const paieDate=x=>{const s=String(x??'').trim();if(!s)return'';if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){const a=m[3].length===2?'20'+m[3]:m[3];return`${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+  if(/^\d{4,5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5);return d.toISOString().slice(0,10)}return''};
+const paieOuiNon=x=>/^(o|oui|y|yes|x|1|vrai)$/i.test(String(x??'').trim())?'Oui':/^(n|non|no|0|faux)$/i.test(String(x??'').trim())?'Non':'';
+let paieEnt=null;
+function paieLireTexte(txt){
+  const L=String(txt||'').split(/\r?\n/).map(r=>r.split('\t').map(c=>c.trim())).filter(r=>r.some(Boolean));
+  if(paieEnt&&!L.some(r=>r.some(c=>/^matricule/.test(paieNorm(c)))))L.unshift(paieEnt);
+  let h=L.findIndex(r=>r.some(c=>/^matricule/.test(paieNorm(c)))&&r.some(c=>/nom|agent/.test(paieNorm(c))));
+  const col={};let lignes;
+  if(h>=0){const ent=L[h].map(paieNorm);
+    ent.forEach((c,i)=>{if(!c)return;for(const[k,re]of PAIE_IMP){if(col[k]!=null)continue;if(k==='nom'&&/pr[ée]nom/.test(c)&&!/nom et|et nom/.test(c))continue;if(k==='base'&&/brut/.test(c))continue;if(re.test(c)){col[k]=i;break}}});
+    lignes=L.slice(h+1)}
+  else{['matricule','nom','emploi','statut','cadre','delibere','sortie','rib','base','indem','_brut','brutPrec','_m','_n','ir','autres'].forEach((k,i)=>col[k]=i);lignes=L}
+  const g=(r,k)=>col[k]!=null?(r[col[k]]??''):'';
+  const R=[],ign=[];
+  for(const r of lignes){const mat=String(g(r,'matricule')).trim();let nom=String(g(r,'nom')).trim();if(col.prenom!=null&&g(r,'prenom'))nom=(nom+' '+g(r,'prenom')).trim();
+    if(/^total/i.test(mat)||/^total/i.test(nom)){continue}
+    if(!nom&&!mat)continue;const base=paieNb(g(r,'base'));if(base===''&&paieNb(g(r,'indem'))===''){ign.push(mat||nom);continue}
+    R.push({matricule:mat,nom:nom||mat,emploi:String(g(r,'emploi')).trim(),statut:String(g(r,'statut')).trim(),cadre:paieOuiNon(g(r,'cadre'))||'Non',delibere:paieOuiNon(g(r,'delibere'))||'Oui',sortie:paieDate(g(r,'sortie')),
+      rib:String(g(r,'rib')).replace(/\D/g,'').slice(-5),base,indem:paieNb(g(r,'indem')),brutPrec:paieNb(g(r,'brutPrec')),ir:paieNb(g(r,'ir')),autres:paieNb(g(r,'autres'))})}
+  return{R,ign,entete:h>=0,col}}
+function paieImport(){
+  const mois=paieMois(),e=paieEtat(mois);if(e&&e.statut==='Mandaté'&&!isAdmin(realProfile())){toast('L\'état de ce mois est mandaté : seul le SP peut le rouvrir.');return}
+  const F=[...(e&&(e.lignes||[]).length?[{k:'mode',l:'Que faire des '+(e.lignes||[]).length+' ligne(s) déjà dans l\'état ?',t:'select',o:[['maj','Mettre à jour par matricule et ajouter les nouveaux agents'],['remplacer','Remplacer tout l\'état par le fichier']],w:1}]:[]),{k:'txt',l:'Lignes de l\'état de paie (avec la ligne d\'en-tête)',t:'area',w:1}];
+  openForm('Importer l\'état de paie de '+esc(paieMoisL(mois)),F,{mode:'maj'},async f=>{
+    const{R,ign,entete}=paieLireTexte(f.txt);if(!R.length)return'Aucune ligne de paie reconnue. Vérifiez que la ligne d\'en-tête (Matricule, Nom et prénom, Salaire de base…) est incluse.';
+    const vus=new Set(),dbl=R.filter(x=>x.matricule&&(vus.has(x.matricule)||!vus.add(x.matricule))).map(x=>x.matricule);if(dbl.length)return'Matricule en double dans le fichier : '+[...new Set(dbl)].slice(0,6).join(', ');
+    const prec=paieEtat(paieMoisPrec(mois)),cp=prec?paieCalc(prec):null,brutDe=m=>{const x=cp?.R.find(o=>m&&o.l.matricule===m);return x?x.c.K:''};
+    const lien=x=>{const u=x.matricule&&S.users.find(u=>u.matricule===x.matricule);return u?u.id:''};
+    const nv=R.map(x=>({agentId:lien(x),...x,brutPrec:x.brutPrec!==''?x.brutPrec:brutDe(x.matricule)}));
+    let L,aj=0,mj=0;
+    if(e&&f.mode!=='remplacer'){L=(e.lignes||[]).slice();for(const x of nv){const i=x.matricule?L.findIndex(o=>o.matricule===x.matricule):-1;if(i>=0){L[i]={...L[i],...Object.fromEntries(Object.entries(x).filter(([k,v])=>v!==''))};mj++}else{L.push(x);aj++}}}
+    else{L=nv;aj=nv.length}
+    const now=new Date().toISOString(),qui=fullName(realProfile());
+    if(e)await S.db.doc('paie/etat-'+mois).update({lignes:L,majLe:now,majPar:qui,importLe:now});
+    else await S.db.doc('paie/etat-'+mois).set({type:'etat',mois,statut:'Brouillon',lignes:L,paiements:{},creeLe:now,creePar:qui,majLe:now,majPar:qui,importLe:now});
+    await log('Import','Paie',`État de ${paieMoisL(mois)} : ${aj} ajoutée(s), ${mj} mise(s) à jour`);
+    toast(`État de ${paieMoisL(mois)} importé : ${aj} ligne(s) ajoutée(s), ${mj} mise(s) à jour${ign.length?', '+ign.length+' ignorée(s) sans salaire':''}${entete?'':' (colonnes prises dans l\'ordre de l\'état)'}`);return true},
+  `<p class="muted">Joignez chaque mois le fichier de l'état de paie (Excel .xlsx ou CSV), ou copiez-collez ses lignes <b>avec la ligne d'en-tête</b>. Les colonnes sont reconnues par leur titre : Matricule, Nom et prénom, Emploi, Statut, Cadre, Poste délibéré, Date de sortie, RIB, Salaire de base, Indemnités et primes, Brut du mois précédent, IR et TRIMF, Autres retenues. Les cotisations IPRES et CSS, le net à payer, le coût employeur et les cinq contrôles sont recalculés par l'application, quels que soient les montants du fichier. Si le brut du mois précédent manque, il est repris de l'état du mois précédent.</p>`);
+  paieEnt=null;const estEnt=r=>r.some(c=>/^matricule/.test(paieNorm(c)))&&r.some(c=>/nom|agent/.test(paieNorm(c)));
+  tableurChamp('txt',{feuille:/paie/i,entete:r=>estEnt(r)&&(paieEnt=r.slice(),true),filtre:r=>!/^total/i.test(r[0]||'')&&!/^total/i.test(r[1]||'')});
+  df.elements.txt?.addEventListener('input',()=>{paieEnt=null});
 }
 
 function ctImport(){
