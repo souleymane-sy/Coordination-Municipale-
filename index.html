@@ -51,6 +51,27 @@ pre,.scroll{overflow-x:auto}/* couleurs de suivi */.c-rouge{--k:#c62828}.c-orang
 .svcal-e.ag{background:#dbeafe}
 .svcal-e.au{background:#fde7c8}
 
+.cos-outils{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid #d6e2ea;background:#f4f9fc;border-radius:12px;padding:12px 14px;margin:14px 0}
+.cos-sec{border:1px solid #d6e2ea;border-radius:10px;padding:8px 12px;margin:10px 0}.cos-sec legend{font-weight:600;font-size:14px;padding:0 4px}
+.cos-ck{display:flex!important;gap:8px;align-items:center;margin:4px 0!important;font-weight:400}.cos-ck input{width:auto}
+nav a.navoff{opacity:.45;cursor:not-allowed}nav a.navoff:hover{background:none}nav a.navoff .cad{font-size:11px;margin-left:4px}
+#cmprint .cosr{font-family:Calibri,Arial,sans-serif;color:#111;font-size:10.5pt}
+#cmprint .cosr-tete{display:grid;grid-template-columns:auto 1fr auto;gap:4mm;align-items:start}
+#cmprint .cosr-tete img{width:22mm;height:auto}
+#cmprint .cosr-titre{text-align:center;font-size:14pt;margin:5mm 0 3mm;border:2px solid #111;padding:2mm}
+#cmprint .cosr-ent{margin:0 0 3mm;line-height:1.5}
+#cmprint .cosr-h{font-size:12pt;margin:5mm 0 2mm;color:#0b3a5c;border-bottom:1.5px solid #0b3a5c;padding-bottom:1mm;break-after:avoid;page-break-after:avoid}
+#cmprint .cosr-t{width:100%;border-collapse:collapse;margin:0 0 3mm;font-size:9.5pt;box-shadow:none!important;border-radius:0!important;background:#fff!important}
+#cmprint .cosr-t th,#cmprint .cosr-t td{border:1px solid #777;padding:1mm 1.5mm;color:#111;border-radius:0!important;text-transform:none;letter-spacing:0}
+#cmprint .cosr-t th{background:#e8eef1!important;font-weight:700;font-size:9pt}
+#cmprint .cosr-t td{background:#fff!important}
+#cmprint .cosr-t tr{break-inside:avoid;page-break-inside:avoid}
+#cmprint .cosr-t .c,#cmprint .cosr-t td.c,#cmprint .cosr-t tr.c td{text-align:center}#cmprint .cosr-t td.n{text-align:right;white-space:nowrap}
+#cmprint .cosr-m{color:#555;font-size:9.5pt;margin:1mm 0}
+#cmprint .cosr-reu{border-left:3px solid #0b3a5c;padding:1mm 3mm;margin:0 0 3mm;break-inside:avoid}#cmprint .cosr-reu p{margin:1mm 0;white-space:pre-line}
+#cmprint .cosr-obs{white-space:pre-line;border:1px solid #777;padding:2mm 3mm}
+#cmprint .cosr-sign{text-align:right;margin:10mm 10mm 0 0}#cmprint .cosr-sign u{display:block;font-weight:700}#cmprint .cosr-sign i{display:block;margin-top:14mm}
+
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}.pcard img,.pph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}.pph{display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:700;font-size:26px}td.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.fbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}.fbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}html{scroll-padding-top:72px}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
@@ -463,11 +484,11 @@ const burOpts=dv=>S.burs.filter(b=>!dv||b.divisionId===dv).map(b=>[b.id,b.nom||b
 const prov=x=>x&&x.provisoire?' <span class="tag prov">Provisoire</span>':'';
 
 const DOCV=[];
-const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['recettes','Recettes',p=>recPeut(p)],['dst','DST',p=>dstPeut(p)],['svc-cabinet','Cabinet du Maire',p=>svpPeut(p,'svc-cabinet')],['svc-sm','Secrétariat municipal',p=>svpPeut(p,'svc-sm')],['svc-courrier','Bureau du courrier',p=>svpPeut(p,'svc-courrier')],['contribuables','Contribuables',p=>ctPeut(p)],['marches','Marchés publics',p=>mpPeut(p)],['matieres','Comptabilité des matières',p=>cmxPeut(p)],['paie','Paie',p=>paiePeut(p)],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
+const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['recettes','Recettes',p=>recPeut(p)],['dst','DST',p=>dstPeut(p)],['svc-cos','Secrétariat Permanent du COS',p=>svpPeut(p,'svc-cos')],['svc-cabinet','Cabinet du Maire',p=>svpPeut(p,'svc-cabinet')],['svc-sm','Secrétariat municipal',p=>svpPeut(p,'svc-sm')],['svc-courrier','Bureau du courrier',p=>svpPeut(p,'svc-courrier')],['contribuables','Contribuables',p=>ctPeut(p)],['marches','Marchés publics',p=>mpPeut(p)],['matieres','Comptabilité des matières',p=>cmxPeut(p)],['paie','Paie',p=>paiePeut(p)],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
 function header(){
   $('#logo').innerHTML=logoHtml(42);
   const p=profile(),h=S.v;
-  $('#nav').innerHTML=p?navTrie(NAV.filter(n=>n[2](p)&&!n[3])).map((n,i,A)=>(SECN[n[0]]&&SECN[n[0]]!==SECN[A[i-1]?.[0]]?`<span class="navh">${SECN[n[0]]}</span>`:'')+`<a href="#${n[0]}"${h===n[0]||(n[0]==='cadre-juridique'&&h==='texte')||(n[0]==='cahiers'&&h==='registres')?' aria-current="page"':''}>${n[1]}${n[0]==='taches'&&mesRappels(p).length?` <span class="badge" title="Tâches en retard ou à échéance proche">${mesRappels(p).length}</span>`:''}</a>`).join(''):`<a href="#accueil"${h==='accueil'?' aria-current="page"':''}>Accueil</a>`;
+  $('#nav').innerHTML=p?navTrie(NAV.filter(n=>!n[3])).map((n,i,A)=>(SECN[n[0]]&&SECN[n[0]]!==SECN[A[i-1]?.[0]]?`<span class="navh">${SECN[n[0]]}</span>`:'')+(!n[2](p)?`<a class="navoff" role="link" aria-disabled="true" tabindex="0" title="Accès réservé" data-navoff="${esc(n[1])}">${n[1]}<span class="cad" aria-hidden="true">🔒</span></a>`:`<a href="#${n[0]}"${h===n[0]||(n[0]==='cadre-juridique'&&h==='texte')||(n[0]==='cahiers'&&h==='registres')?' aria-current="page"':''}>${n[1]}${n[0]==='taches'&&mesRappels(p).length?` <span class="badge" title="Tâches en retard ou à échéance proche">${mesRappels(p).length}</span>`:''}</a>`)).join(''):`<a href="#accueil"${h==='accueil'?' aria-current="page"':''}>Accueil</a>`;
   {const vt=$('#visiontxt'),vb=$('#visionbar');if(vt){const v=S.params?.visionBandeau??VISION0;vt.textContent=v;vb.hidden=!v;vb.classList.toggle('defile',v.length>38)}}
   {const dv=$('#devise');if(dv)dv.textContent=S.params?.devise||''}
   sideCal(p);
@@ -658,7 +679,7 @@ function render(){
   else{
     const ok=NAV.find(n=>n[0]===S.v);
     if(!ok||!ok[2](p))S.v='espace';
-    const V={recettes:vRecettes,dst:vDst,'svc-cabinet':p=>vSvcPage('svc-cabinet',p),'svc-sm':p=>vSvcPage('svc-sm',p),'svc-courrier':p=>vSvcPage('svc-courrier',p),contribuables:vContribuables,marches:vMarches,matieres:vMatieres,paie:vPaie,services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
+    const V={recettes:vRecettes,dst:vDst,'svc-cos':p=>vSvcPage('svc-cos',p),'svc-cabinet':p=>vSvcPage('svc-cabinet',p),'svc-sm':p=>vSvcPage('svc-sm',p),'svc-courrier':p=>vSvcPage('svc-courrier',p),contribuables:vContribuables,marches:vMarches,matieres:vMatieres,paie:vPaie,services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
     if(!V[S.v])S.v='espace';
     h=V[S.v](p);
   }
@@ -1261,7 +1282,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -3034,7 +3055,7 @@ const SVCP={
  'svc-cabinet':{t:'Cabinet du Maire',i:3,intro:'Instructions et dossiers imputés au Cabinet, demandes d\'audience et visites, agenda et rendez-vous du Maire, courrier arrivée et départ du Cabinet.',
    nouv:[['audiences','+ Demande d\'audience, visite ou sollicitation'],['agenda','+ Rendez-vous à l\'agenda du Maire'],['correspondances_maire','+ Courrier du Cabinet (arrivée ou départ)']],cal:1,listes:['audiences','correspondances_maire']},
  'svc-sm':{t:'Secrétariat municipal',i:5,intro:'Dossiers imputés au Secrétaire municipal et à ses services, décisions des réunions, actes administratifs et leur transmission.',
-   nouv:[['reunions','+ Décision de réunion'],['actes','+ Acte administratif']],listes:['actes','reunions']},
+   resp:'SM',nouv:[['reunions','+ Décision de réunion'],['actes','+ Acte administratif']],listes:['actes','reunions']},
  'svc-courrier':{t:'Bureau du courrier',i:6,intro:'Enregistrement quotidien du courrier arrivée et départ, imputation et suivi du traitement jusqu\'à la réponse.',
    nouv:[['courrier','+ Enregistrer un courrier']],listes:['courrier']}};
 function svpCtx(k){const c=SVC_SUIVI[SVCP[k].i];if(!c)return null;const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;return{c,d,b}}
@@ -3042,7 +3063,7 @@ function svpPeut(p,k){if(!p)return false;if(lvl(p)<=2||isAdmin(p))return true;co
   if(k==='svc-courrier'){const r=reg('courrier');return(!!x.b&&p.bureauId===x.b.id)||!!(r&&saisit(p,r))}
   if(k==='svc-sm'){const bc=svpCtx('svc-courrier');if(bc&&bc.b&&p.bureauId===bc.b.id)return false}
   return p.divisionId===x.d.id}
-function svpTaches(p,x){const tk=svcCtx(x.c,p)?.tk||[],ids=new Set(tk.map(t=>t.e.id));for(const t of tachesScope(p))if(agentOf(t.e,p)&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}return tk}
+function svpTaches(p,x,C){const tk=svcCtx(x.c,p)?.tk||[],ids=new Set(tk.map(t=>t.e.id));if(C&&C.resp)for(const t of tachesScope(p)){const u=S.users.find(y=>y.id===t.resp);if(u&&u.roleCode===C.resp&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}}for(const t of tachesScope(p))if(agentOf(t.e,p)&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}return tk}
 function svpCal(p){S.svp=S.svp||{};const t=todayStr(),mo=S.svp.mois||t.slice(0,7),[Y,M]=mo.split('-').map(Number),prem=new Date(Y,M-1,1),dec=(prem.getDay()+6)%7,nbj=new Date(Y,M,0).getDate();
   const ev=[];const ag=reg('agenda'),au=reg('audiences');
   if(ag)for(const e of S.entrees.filter(e=>e.registreId==='agenda'))if(mpD(e.v?.date))ev.push({d:e.v.date,h:e.v.heure||'',t:e.v.evenement||e.v.type||'Rendez-vous',l:e.v.lieu||'',k:'ag',e,st:e.v.statut||''});
@@ -3065,7 +3086,7 @@ function vSvcPage(k,p){const C=SVCP[k],x=svpCtx(k);
   if(!x)return`<section class="band"><div class="wrap"><h1>${esc(C.t)}</h1><p class="note">Ce service n'existe pas dans l'organigramme.</p></div></section>`;
   const{d,b}=x,t=todayStr();
   const btn=C.nouv.filter(([rid])=>reg(rid)&&canCreate(p,reg(rid),d.id)).map(([rid,l],i)=>`<button class="${i?'':'pri'}" type="button" data-svp="new" data-r="${rid}" data-d="${esc(d.id)}">${esc(l)}</button>`).join('');
-  const T=svpTaches(p,x),act=T.filter(t=>t.k!=='fait').sort((a,b)=>COUL_ORD.indexOf(a.k)-COUL_ORD.indexOf(b.k)||String(a.ech||'9').localeCompare(String(b.ech||'9'))),cnt=k=>T.filter(t=>t.k===k).length;
+  const T=svpTaches(p,x,C),act=T.filter(t=>t.k!=='fait').sort((a,b)=>COUL_ORD.indexOf(a.k)-COUL_ORD.indexOf(b.k)||String(a.ech||'9').localeCompare(String(b.ech||'9'))),cnt=k=>T.filter(t=>t.k===k).length;
   let h=`<h2 style="margin:26px 0 10px;font-size:18px">Dossiers et tâches imputés à suivre (${act.length}) <button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Tout le suivi des tâches</button></h2>
    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${['retard','proche','difficulte','cours','fait'].map(k=>`<span class="tag ${COUL[k][1]}">${COUL[k][0]} : <b>${cnt(k)}</b></span>`).join('')}</div>
    ${act.length?`<div class="scroll"><table class="stack"><thead><tr><th>Réf.</th><th>Tâche</th><th>Origine</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Situation</th><th></th></tr></thead><tbody>${act.map(t=>{const u=S.users.find(y=>y.id===t.resp);return`<tr><td><b>${esc(t.e.ref||'')}</b></td><td>${esc(tacheTxt(t.r,t.e).slice(0,140))}</td><td>${esc(t.r.nom)}</td><td>${u?esc(fullName(u)):'<span class="muted">À désigner</span>'}</td><td>${fmtD(t.ech)}</td><td>${t.e.avancement!=null&&t.e.avancement!==''?`${+t.e.avancement} %${bar(+t.e.avancement)}`:''}</td><td>${coulTag(t.k)}</td><td><div class="row" style="gap:4px">${canSuivi(p,t.e)?`<button class="sm pri" data-a="suivi" data-id="${esc(t.e.id)}">Renseigner</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(t.e.id)}">Voir</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Aucun dossier en cours.</p>'}`;
@@ -3074,7 +3095,7 @@ function vSvcPage(k,p){const C=SVCP[k],x=svpCtx(k);
   let g='';try{g=vSvcTdb(p,C.i);const i=g.indexOf('</p>');g=i>=0?g.slice(i+4):''}catch(e){g=''}
   const resp=b?(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||''):(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'');
   return`<section class="band"><div class="wrap"><h1>${esc(C.t)}</h1><p class="muted">${resp?esc(resp)+' · ':''}${esc(C.intro)} Situation au ${fmtD(t)}.</p>
-   ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
+   ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${C.extra?C.extra(p):''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-svp]');if(!b)return;ev.preventDefault();const a=b.dataset.svp;
   if(a==='new'){S.cb.svc=b.dataset.d;formEntree(b.dataset.r)}else if(a==='mois'){S.svp=S.svp||{};S.svp.mois=b.dataset.id;render()}});
 
@@ -3093,6 +3114,81 @@ async function migrCab2(){
     await S.db.doc('parametres/commune').update({migrCab2:now});
   }catch(x){console.warn('migration courrier du Cabinet',x)}setTimeout(()=>{S.migrCb=false},3000);
 }
+
+/* ---------- rubrique SUIVI « Secrétariat Permanent du COS » : réunions du COS, plan d'actions, comptes rendus des services,
+   dossiers imputés au SP, tableau de bord et rapport de synthèse imprimable de la situation de tous les services ---------- */
+SVC_SUIVI.push({t:'Secrétariat Permanent du COS',d:/^cos$|\bCOS\b|orientation strat/i,regs:['reunions_cos','plan_cos','comptes_rendus'],note:'Réunions et comptes rendus du COS, plan des actions prioritaires, comptes rendus des services et dossiers imputés au SP.'});
+SVCP['svc-cos']={t:'Secrétariat Permanent du COS',i:SVC_SUIVI.length-1,resp:'SP_COS',intro:'Dossiers imputés au SP, réunions et comptes rendus du COS, plan des actions prioritaires, comptes rendus attendus des services, vue d\'ensemble et rapport de synthèse.',
+  nouv:[['reunions_cos','+ Réunion du COS'],['plan_cos','+ Action du plan du COS'],['comptes_rendus','+ Compte rendu de service']],listes:['reunions_cos','plan_cos','comptes_rendus'],extra:cosExtra};
+function cosExtra(p){if(!(lvl(p)<=2||isAdmin(p)))return'';
+  return`<div class="cos-outils"><div><b>Vue d'ensemble et rapport de synthèse</b><p class="muted" style="margin:2px 0 0;font-size:14px">Situation de tous les services (tâches imputées, registres, recettes, plan du COS, réunions), à imprimer pour l'information des membres du COS, le pilotage et les décisions du Maire.</p></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" data-cos="vue">Vue d'ensemble (Tableau de bord)</button><button type="button" class="pri" data-cos="rapport">Imprimer le rapport de synthèse</button></div></div>`}
+
+async function migrCos2(){
+  if(S.migrC2||S.params.migrCos2||!S.paramsOk||!S.loaded.divs||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length||!S.divs.length)return;
+  const cos=S.divs.find(d=>/^cos$/i.test(d.id))||S.divs.find(d=>/\bCOS\b|orientation strat/i.test((d.sigle||'')+' '+(d.nom||'')));if(!cos)return;S.migrC2=true;
+  const now=new Date().toISOString();
+  try{
+    if(!reg('reunions_cos'))await S.db.doc('registres/reunions_cos').set({nom:'Réunions et comptes rendus du COS',prefixe:'COS',ordre:61,portee:'services',services:[cos.id],actif:true,majLe:now,
+      description:'Réunions du Comité d\'orientation stratégique : ordre du jour, participants, décisions et recommandations, compte rendu ou procès verbal et sa diffusion. Les décisions à exécuter sont imputées aux services dans le registre central des tâches.',
+      champs:[{k:'numero',l:'Numéro de la réunion',t:'texte',req:0,tab:1,auto:1,autoPar:''},{k:'date_reunion',l:'Date de la réunion',t:'date',req:1,tab:1},{k:'type',l:'Type de réunion',t:'liste',req:1,tab:1,o:['Session ordinaire','Session extraordinaire','Réunion restreinte','Réunion de coordination des services']},
+        {k:'lieu',l:'Lieu',t:'texte',req:0,tab:0},{k:'ordre_du_jour',l:'Ordre du jour',t:'texte_long',req:1,tab:1},{k:'participants',l:'Participants',t:'texte_long',req:0,tab:0},
+        {k:'decisions',l:'Décisions et recommandations',t:'texte_long',req:0,tab:0},{k:'compte_rendu',l:'Compte rendu ou procès verbal (scan, PDF ou photo)',t:'fichier',req:0,tab:0},
+        {k:'date_diffusion',l:'Compte rendu diffusé le',t:'date',req:0,tab:1},{k:'statut',l:'Statut',t:'liste',req:1,tab:1,o:['Programmée','Tenue','Compte rendu diffusé','Reportée']},{k:'observations',l:'Observations',t:'texte_long',req:0,tab:0}],
+      statut:'statut',clos:['Compte rendu diffusé']});
+    await S.db.doc('parametres/commune').update({migrCos2:now});
+  }catch(x){console.warn('migration COS',x);S.migrC2=false}
+}
+
+/* ----- rapport de synthèse ----- */
+function cosRapportForm(p){
+  onSave=null;const t=todayStr();
+  df.innerHTML=`<h2>Rapport de synthèse de la situation des services</h2>
+   <p class="muted" style="font-size:14px">Le rapport est calculé à l'instant à partir des données de la plateforme. Il s'imprime en A4 (ou s'enregistre en PDF depuis la fenêtre d'impression).</p>
+   <label><span>Destinataires</span><input id="cosr-dest" value="Monsieur le Maire · Membres du Comité d'orientation stratégique (COS)"></label>
+   <label><span>Objet</span><input id="cosr-obj" value="Situation des services au ${fmtD(t)}"></label>
+   <fieldset class="cos-sec"><legend>Parties à inclure</legend>
+    ${[['taches','Vue d\'ensemble des tâches imputées'],['services','Situation par service'],['retard','Tâches en retard ou bloquées (détail)'],['recettes','Recouvrement des recettes'],['plan','Plan des actions prioritaires du COS'],['reunions','Dernières réunions du COS']].map(([k,l])=>`<label class="cos-ck"><input type="checkbox" data-cosr="${k}" checked> ${esc(l)}</label>`).join('')}
+   </fieldset>
+   <label><span>Observations, propositions et points soumis à la décision du Maire</span><textarea id="cosr-obs" rows="5" placeholder="Facultatif"></textarea></label>
+   <div class="row" style="gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" data-a="close">Fermer</button><button type="button" class="pri" data-cos="imprimer">Imprimer</button></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+function cosRapportHtml(p,o){
+  const td=todayStr(),an=td.slice(0,4),mo=td.slice(0,7),sem=lundi(td),pc=(a,n)=>n?Math.round(a*100/n)+' %':'—',T=tachesScope(p),cnt=(L,k)=>L.filter(t=>t.k===k).length;
+  const svcNom=e=>{const r=reg(e.registreId),sf=champs(r).find(f=>f.t==='service'),id=(sf&&e.v?.[sf.k])||e.serviceId;return div(id)?.nom||''};
+  const uNom=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''};
+  let n=0;const titre=t=>`<h2 class="cosr-h">${++n}. ${esc(t)}</h2>`;let h='';
+  if(o.taches){const f=cnt(T,'fait');
+    h+=titre('Vue d\'ensemble des tâches imputées')+`<table class="cosr-t"><thead><tr><th>Enregistrées</th><th>Réalisées</th><th>En cours</th><th>À démarrer</th><th>Échéance proche</th><th>En retard</th><th>Difficulté signalée</th><th>Taux d'exécution</th></tr></thead><tbody><tr class="c"><td>${T.length}</td><td>${f}</td><td>${cnt(T,'cours')}</td><td>${cnt(T,'afaire')}</td><td>${cnt(T,'proche')}</td><td><b>${cnt(T,'retard')}</b></td><td>${cnt(T,'difficulte')}</td><td><b>${pc(f,T.length)}</b></td></tr></tbody></table>`}
+  if(o.services){const L=[];
+    SVC_SUIVI.forEach(c=>{const x=svcCtx(c,p);if(!x)return;if(c.b&&!x.b&&!/secondaire/i.test(c.t))return;const{d,b,tk,R}=x;
+      let nb=0,ns=0,rt=0;for(const r of R){const E=S.entrees.filter(e=>e.registreId===r.id&&(b||e.serviceId===d.id||inSvc(e,d.id)||(r.services||[]).length===1));nb+=E.length;const fd=champs(r).find(f=>f.t==='date');ns+=E.filter(e=>{const v=String(e.v?.[fd?.k]||e.creeLe||'').slice(0,10);return v&&lundi(v)===sem}).length;if(r.echeance)rt+=E.filter(e=>alerte(r,e)==='retard').length}
+      const resp=b?(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||''):(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'');const f=cnt(tk,'fait');
+      L.push(`<tr><td><b>${esc(c.t)}</b></td><td>${esc(resp||'À désigner')}</td><td class="c">${tk.length}</td><td class="c">${f}</td><td class="c">${pc(f,tk.length)}</td><td class="c">${cnt(tk,'retard')?`<b>${cnt(tk,'retard')}</b>`:'0'}</td><td class="c">${cnt(tk,'difficulte')}</td><td class="c">${nb}</td><td class="c">${ns}</td><td class="c">${rt}</td></tr>`)});
+    h+=titre('Situation par service')+`<table class="cosr-t"><thead><tr><th>Service</th><th>Responsable</th><th>Tâches</th><th>Réalisées</th><th>Taux</th><th>En retard</th><th>Bloquées</th><th>Lignes des cahiers</th><th>Cette semaine</th><th>Lignes en retard</th></tr></thead><tbody>${L.join('')}</tbody></table>`}
+  if(o.retard){const R=T.filter(t=>t.k==='retard'||t.k==='difficulte').sort((a,b)=>String(a.ech||'9').localeCompare(String(b.ech||'9')));
+    h+=titre('Tâches en retard ou bloquées')+(R.length?`<table class="cosr-t"><thead><tr><th>Réf.</th><th>Tâche</th><th>Service</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Situation</th></tr></thead><tbody>${R.slice(0,60).map(t=>`<tr><td>${esc(t.e.ref||'')}</td><td>${esc(tacheTxt(t.r,t.e).slice(0,160))}</td><td>${esc(svcNom(t.e))}</td><td>${esc(uNom(t.resp)||'À désigner')}</td><td class="c">${fmtD(t.ech)}</td><td class="c">${t.e.avancement!=null&&t.e.avancement!==''?+t.e.avancement+' %':''}</td><td>${esc(COUL[t.k][0])}${t.e.difficulte?' : '+esc(String(t.e.difficulte).slice(0,100)):''}</td></tr>`).join('')}</tbody></table>${R.length>60?`<p class="cosr-m">… et ${R.length-60} autres.</p>`:''}`:'<p class="cosr-m">Aucune tâche en retard ni bloquée.</p>')}
+  if(o.recettes){const r=reg('recouvrements');if(r){const mk=champs(r).find(f=>f.t==='montant')?.k||'montant',dk=champs(r).find(f=>f.t==='date')?.k||'date',E=S.entrees.filter(e=>e.registreId==='recouvrements'),s=F=>E.filter(e=>F(String(e.v?.[dk]||''))).reduce((z,e)=>z+(+e.v?.[mk]||0),0);
+      const lk=champs(r).find(f=>f.t==='ligne_recette'||f.k==='ligne')?.k,par={};for(const e of E.filter(e=>String(e.v?.[dk]||'').startsWith(an))){const l=String(e.v?.[lk]||'Autres');par[l]=(par[l]||0)+(+e.v?.[mk]||0)}
+      const top=Object.entries(par).sort((a,b)=>b[1]-a[1]).slice(0,10);
+      h+=titre('Recouvrement des recettes (recouvrements quotidiens)')+`<table class="cosr-t"><thead><tr><th>Semaine en cours</th><th>Mois en cours</th><th>Année ${an}</th></tr></thead><tbody><tr class="c"><td>${nf(s(d=>d&&lundi(d.slice(0,10))===sem))} F</td><td>${nf(s(d=>d.startsWith(mo)))} F</td><td><b>${nf(s(d=>d.startsWith(an)))} F</b></td></tr></tbody></table>${top.length?`<table class="cosr-t"><thead><tr><th>Principales lignes ${an}</th><th>Montant recouvré</th></tr></thead><tbody>${top.map(([l,v])=>`<tr><td>${esc(l)}</td><td class="n">${nf(v)} F</td></tr>`).join('')}</tbody></table>`:''}`}}
+  if(o.plan){const r=reg('plan_cos');if(r){const E=S.entrees.filter(e=>e.registreId==='plan_cos'),F=champs(r),fa=F.find(f=>f.k==='action')||F.find(f=>f.req&&f.t!=='date');
+      h+=titre('Plan des actions prioritaires du COS')+(E.length?`<table class="cosr-t"><thead><tr><th>Action</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Situation</th></tr></thead><tbody>${E.map(e=>{const k=couleur(r,e);return`<tr><td>${esc(String(e.v?.[fa?.k]||e.ref||'').slice(0,160))}</td><td>${esc(uNom(e.v?.[r.agent])||'')}</td><td class="c">${fmtD(r.echeance?e.v?.[r.echeance]:'')}</td><td class="c">${e.avancement!=null&&e.avancement!==''?+e.avancement+' %':''}</td><td>${esc(COUL[k][0])}${e.v?.[r.statut]?' ('+esc(e.v[r.statut])+')':''}</td></tr>`}).join('')}</tbody></table>`:'<p class="cosr-m">Aucune action enregistrée.</p>')}}
+  if(o.reunions){const r=reg('reunions_cos');if(r){const E=S.entrees.filter(e=>e.registreId==='reunions_cos').sort((a,b)=>String(b.v?.date_reunion||'').localeCompare(String(a.v?.date_reunion||''))).slice(0,3);
+      h+=titre('Dernières réunions du COS')+(E.length?E.map(e=>`<div class="cosr-reu"><b>${esc(e.v?.numero?'Réunion n° '+e.v.numero:e.ref||'')} · ${esc(e.v?.type||'')} du ${fmtD(e.v?.date_reunion)}</b>${e.v?.statut?' · '+esc(e.v.statut):''}${e.v?.ordre_du_jour?`<p><u>Ordre du jour</u> : ${esc(e.v.ordre_du_jour)}</p>`:''}${e.v?.decisions?`<p><u>Décisions et recommandations</u> : ${esc(e.v.decisions)}</p>`:''}</div>`).join(''):'<p class="cosr-m">Aucune réunion enregistrée.</p>')}}
+  if(o.obs)h+=titre('Observations, propositions et points soumis à la décision du Maire')+`<p class="cosr-obs">${esc(o.obs)}</p>`;
+  const u=realProfile();
+  return`<div class="cosr">
+   <div class="cosr-tete">${logoHtml(70)}<div class="bon-adm"><b>RÉPUBLIQUE DU SÉNÉGAL</b><b>VILLE DE PIKINE</b><b>COMMUNE DE THIAROYE SUR MER</b><b>SECRÉTARIAT PERMANENT DU COMITÉ D'ORIENTATION STRATÉGIQUE</b></div><div class="bon-lieu">Thiaroye sur Mer, le ${fmtD(td)}</div></div>
+   <h1 class="cosr-titre">RAPPORT DE SYNTHÈSE DE LA SITUATION DES SERVICES</h1>
+   <p class="cosr-ent"><b>Destinataires :</b> ${esc(o.dest||'')}<br><b>Objet :</b> ${esc(o.obj||'')}<br><span class="cosr-m">Données extraites de la plateforme COORDINATION & GESTION MUNICIPALE le ${fmtD(td)} à ${new Date().toTimeString().slice(0,5)}.</span></p>
+   ${h}
+   <div class="cosr-sign"><u>${esc(u?.roleCode==='SP_COS'?'Le Secrétaire Permanent du COS':(ROLES[u?.roleCode]?.l||''))}</u><i>${esc(fullName(u))}</i></div></div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cos]');if(!b)return;ev.preventDefault();const a=b.dataset.cos,p=realProfile();
+  if(a==='vue')location.hash='pilotage';else if(a==='rapport')cosRapportForm(p);
+  else if(a==='imprimer'){const o={dest:$('#cosr-dest').value.trim(),obj:$('#cosr-obj').value.trim(),obs:$('#cosr-obs').value.trim()};df.querySelectorAll('[data-cosr]').forEach(c=>o[c.dataset.cosr]=c.checked);dlg.close();cmImprimer(cosRapportHtml(p,o),'a4')}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-navoff]');if(!b)return;ev.preventDefault();toast('Rubrique « '+b.dataset.navoff+' » : accès réservé. Demandez l\'habilitation au SP du COS.')});
 
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
@@ -3339,9 +3435,9 @@ function vPilotage(p){
 const VISION0='BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF';
 function sideCal(p){const sc=$('#sidecal');if(!sc)return;try{if(!p||!ready()){sc.innerHTML='';return}const E=evenements(p),t=todayStr(),[y,m]=t.split('-').map(Number),nx=E.filter(e=>e.d>=t).slice(0,3);
  sc.innerHTML=`<div class="sch"><span>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</span><a href="#cahiers">Agenda</a></div>${calHtmlMini(E)}${nx.map(e=>`<div class="sev"><b>${esc(fmtD(e.d).slice(0,5))}${e.h?' '+esc(e.h):''}</b> ${esc(String(e.t).slice(0,48))}</div>`).join('')}`}catch(x){sc.innerHTML=''}}
-const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',contribuables:'Suivi',recettes:'Suivi',dst:'Suivi','svc-cabinet':'Suivi','svc-sm':'Suivi','svc-courrier':'Suivi',finances:'Suivi',marches:'Suivi',matieres:'Suivi',paie:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
+const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',contribuables:'Suivi',recettes:'Suivi',dst:'Suivi','svc-cos':'Suivi','svc-cabinet':'Suivi','svc-sm':'Suivi','svc-courrier':'Suivi',finances:'Suivi',marches:'Suivi',matieres:'Suivi',paie:'Suivi','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
 const SECO=['Accueil','Suivi','Documentation','Administration'];
-const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','svc-cabinet','svc-sm','svc-courrier','finances','recettes','dst','paie','marches','matieres','contribuables','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
+const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','svc-cos','svc-cabinet','svc-sm','svc-courrier','finances','recettes','dst','paie','marches','matieres','contribuables','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
 const navTrie=L=>L.map((n,i)=>[n,NAVORD.includes(n[0])?NAVORD.indexOf(n[0]):100+i]).sort((a,b)=>(SECO.indexOf(SECN[a[0][0]])-SECO.indexOf(SECN[b[0][0]]))||a[1]-b[1]).map(x=>x[0]);
 
 /* ---------- tableau de bord d'accueil ---------- */
