@@ -1261,7 +1261,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -3031,8 +3031,8 @@ document.addEventListener('toggle',ev=>{if(ev.target.classList?.contains('motmai
    Chaque rubrique réunit, pour le service : les boutons de saisie de ses registres, ses dossiers imputés (à renseigner),
    ses registres récents, le calendrier (Cabinet) et le tableau de bord du service. Registres existants, aucune double saisie. */
 const SVCP={
- 'svc-cabinet':{t:'Cabinet du Maire',i:3,intro:'Instructions et dossiers imputés au Cabinet, demandes d\'audience et visites, agenda et rendez-vous du Maire, correspondances adressées au Maire.',
-   nouv:[['audiences','+ Demande d\'audience, visite ou sollicitation'],['agenda','+ Rendez-vous à l\'agenda du Maire'],['correspondances_maire','+ Correspondance adressée au Maire']],cal:1,listes:['audiences','correspondances_maire']},
+ 'svc-cabinet':{t:'Cabinet du Maire',i:3,intro:'Instructions et dossiers imputés au Cabinet, demandes d\'audience et visites, agenda et rendez-vous du Maire, courrier arrivée et départ du Cabinet.',
+   nouv:[['audiences','+ Demande d\'audience, visite ou sollicitation'],['agenda','+ Rendez-vous à l\'agenda du Maire'],['correspondances_maire','+ Courrier du Cabinet (arrivée ou départ)']],cal:1,listes:['audiences','correspondances_maire']},
  'svc-sm':{t:'Secrétariat municipal',i:5,intro:'Dossiers imputés au Secrétaire municipal et à ses services, décisions des réunions, actes administratifs et leur transmission.',
    nouv:[['reunions','+ Décision de réunion'],['actes','+ Acte administratif']],listes:['actes','reunions']},
  'svc-courrier':{t:'Bureau du courrier',i:6,intro:'Enregistrement quotidien du courrier arrivée et départ, imputation et suivi du traitement jusqu\'à la réponse.',
@@ -3077,6 +3077,22 @@ function vSvcPage(k,p){const C=SVCP[k],x=svpCtx(k);
    ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-svp]');if(!b)return;ev.preventDefault();const a=b.dataset.svp;
   if(a==='new'){S.cb.svc=b.dataset.d;formEntree(b.dataset.r)}else if(a==='mois'){S.svp=S.svp||{};S.svp.mois=b.dataset.id;render()}});
+
+/* ---------- courrier du Cabinet : arrivée et départ, numéros automatiques séparés, fiche d'imputation numérotée ----------
+   Migration unique du registre « correspondances_maire » (drapeau parametres/commune.migrCab2). */
+async function migrCab2(){
+  const r=reg('correspondances_maire');if(S.migrCb||S.params.migrCab2||!S.paramsOk||!S.loaded.entrees&&S.loaded.entrees!==undefined||!isAdmin(realProfile())||!r||!champs(r).find(f=>f.k==='numero')?.auto)return;S.migrCb=true;
+  try{const now=new Date().toISOString();let ch=champs(r).map(f=>({...f}));
+    if(!ch.some(f=>f.k==='type')){const i=ch.findIndex(f=>f.k==='numero');ch.splice(i<0?0:i+1,0,{k:'type',l:'Arrivée ou départ',t:'liste',req:1,tab:1,o:['Arrivée','Départ']})}
+    ch=ch.map(f=>f.k==='numero'?{...f,l:'Numéro du courrier',auto:1,autoPar:'type',req:0}:f.k==='date_reception'&&/r[ée]ception/i.test(f.l||'')?{...f,l:'Date d\'arrivée ou d\'envoi'}:f.k==='expediteur'&&/^exp[ée]diteur$/i.test(f.l||'')?{...f,l:'Expéditeur (arrivée) ou destinataire (départ)'}:f);
+    if(!ch.some(f=>f.k==='num_imputation')){const i=ch.findIndex(f=>f.k==='objet');ch.splice(i<0?ch.length:i+1,0,{k:'num_imputation',l:'Numéro de la fiche d\'imputation',t:'texte',req:0,tab:1,auto:1,autoPar:'',si:{k:'type',v:'Arrivée'}})}
+    const maj={champs:ch,majLe:now};if(/^correspondances adress[ée]es au maire$/i.test(r.nom||''))maj.nom='Courrier du Cabinet (arrivée et départ)';
+    if(/personnellement au Maire/i.test(r.description||''))maj.description='Courrier arrivée et départ du Cabinet du Maire : enregistrement, numéro automatique par série (arrivée, départ), fiche d\'imputation numérotée, orientation, suivi et réponse.';
+    await S.db.doc('registres/'+r.id).update(maj);
+    for(const e of S.entrees.filter(e=>e.registreId===r.id&&!e.v?.type))await S.db.doc('entrees/'+e.id).update({v:{...e.v,type:'Arrivée'},majLe:now});
+    await S.db.doc('parametres/commune').update({migrCab2:now});
+  }catch(x){console.warn('migration courrier du Cabinet',x)}setTimeout(()=>{S.migrCb=false},3000);
+}
 
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
@@ -3206,7 +3222,7 @@ function formEntree(rid,id){
 };
 async function migrAuto(){
   if(!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length)return;
-  const plan={courrier:{numero:'type',num_imputation:''},urbanisme:{numero:''},dst_place:{numero:''},audiences:{numero:''},correspondances_maire:{numero:''},contribuables:{code:'taxe',numero:'taxe'}};
+  const plan={courrier:{numero:'type',num_imputation:''},urbanisme:{numero:''},dst_place:{numero:''},audiences:{numero:''},correspondances_maire:{numero:'type',num_imputation:''},contribuables:{code:'taxe',numero:'taxe'}};
   {const rc=reg('contribuables'),cf=champs(rc).find(f=>f.k==='code');if(cf&&/\(attribu/.test(cf.l||'')&&!S.migrLib){S.migrLib=true;S.db.doc('registres/contribuables').update({champs:champs(rc).map(f=>f.k==='code'?{...f,l:'Code contribuable'}:{...f})}).catch(()=>{S.migrLib=false})}}
   const sig=Object.keys(plan).filter(id=>reg(id)&&champs(reg(id)).some(f=>f.k in plan[id]&&!f.auto)).join(',');if(!sig||S.migrA===sig)return;S.migrA=sig;
   try{for(const[id,ks]of Object.entries(plan)){const r=reg(id);if(!r)continue;let mod=false;const ch=champs(r).map(f=>{if(f.k in ks&&!f.auto){mod=true;return{...f,auto:1,autoPar:ks[f.k],req:0}}return{...f}});
