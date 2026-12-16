@@ -460,7 +460,7 @@ function profile(){
   if(S.view){const u=S.users.find(x=>x.id===S.view);if(u)return{...u,preview:true}}
   return realProfile();
 }
-const isAdmin=p=>!!p&&!p.preview&&p.roleCode==='SP_COS'&&S.edit;
+const isAdmin=p=>!!p&&!p.preview&&!!S.edit&&(p.roleCode==='SP_COS'||(!!S.compte&&!!(S.compte.admin||S.compte.proprio)&&!!p.id&&p.id===S.agentId));
 function scopeUsers(p){const n=lvl(p);if(n<=2)return S.users;if(n===3)return S.users.filter(u=>p.divisionId&&u.divisionId===p.divisionId);if(n===4)return S.users.filter(u=>p.bureauId&&u.bureauId===p.bureauId);return S.users.filter(u=>u.id===p.id)}
 function toast(m){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3200)}
 function provLogo(sz){return`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" role="img" aria-label="Logo provisoire"><circle cx="50" cy="50" r="48" fill="#0b4f6c"/><circle cx="64" cy="36" r="11" fill="#f2c200"/><path d="M8 62q10-7 21 0t21 0 21 0 21 0v30H8z" fill="#2f8fb5"/><path d="M8 72q10-6 21 0t21 0 21 0 21 0v24H8z" fill="#083b51"/><path d="M24 58h52l-8 8H32z" fill="#00853f"/><path d="M28 58h44" stroke="#f2c200" stroke-width="3"/><path d="M48 58V26l14 26z" fill="#fff"/><text x="50" y="92" font-size="9" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">TSM</text></svg>`}
@@ -3063,7 +3063,7 @@ function svpPeut(p,k){if(!p)return false;if(lvl(p)<=2||isAdmin(p))return true;co
   if(k==='svc-courrier'){const r=reg('courrier');return(!!x.b&&p.bureauId===x.b.id)||!!(r&&saisit(p,r))}
   if(k==='svc-sm'){const bc=svpCtx('svc-courrier');if(bc&&bc.b&&p.bureauId===bc.b.id)return false}
   return p.divisionId===x.d.id}
-function svpTaches(p,x,C){const tk=svcCtx(x.c,p)?.tk||[],ids=new Set(tk.map(t=>t.e.id));if(C&&C.resp)for(const t of tachesScope(p)){const u=S.users.find(y=>y.id===t.resp);if(u&&u.roleCode===C.resp&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}}for(const t of tachesScope(p))if(agentOf(t.e,p)&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}return tk}
+function svpTaches(p,x,C){const tk=svcCtx(x.c,p)?.tk||[],ids=new Set(tk.map(t=>t.e.id));if(C&&C.resp)for(const t of tachesScope(p)){const u=S.users.find(y=>y.id===t.resp);if(((u&&u.roleCode===C.resp)||(C.regsTk||[]).includes(t.e.registreId))&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}}for(const t of tachesScope(p))if(agentOf(t.e,p)&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}return tk}
 function svpCal(p){S.svp=S.svp||{};const t=todayStr(),mo=S.svp.mois||t.slice(0,7),[Y,M]=mo.split('-').map(Number),prem=new Date(Y,M-1,1),dec=(prem.getDay()+6)%7,nbj=new Date(Y,M,0).getDate();
   const ev=[];const ag=reg('agenda'),au=reg('audiences');
   if(ag)for(const e of S.entrees.filter(e=>e.registreId==='agenda'))if(mpD(e.v?.date))ev.push({d:e.v.date,h:e.v.heure||'',t:e.v.evenement||e.v.type||'Rendez-vous',l:e.v.lieu||'',k:'ag',e,st:e.v.statut||''});
@@ -3118,7 +3118,7 @@ async function migrCab2(){
 /* ---------- rubrique SUIVI « Secrétariat Permanent du COS » : réunions du COS, plan d'actions, comptes rendus des services,
    dossiers imputés au SP, tableau de bord et rapport de synthèse imprimable de la situation de tous les services ---------- */
 SVC_SUIVI.push({t:'Secrétariat Permanent du COS',d:/^cos$|\bCOS\b|orientation strat/i,regs:['reunions_cos','plan_cos','comptes_rendus'],note:'Réunions et comptes rendus du COS, plan des actions prioritaires, comptes rendus des services et dossiers imputés au SP.'});
-SVCP['svc-cos']={t:'Secrétariat Permanent du COS',i:SVC_SUIVI.length-1,resp:'SP_COS',intro:'Dossiers imputés au SP, réunions et comptes rendus du COS, plan des actions prioritaires, comptes rendus attendus des services, vue d\'ensemble et rapport de synthèse.',
+SVCP['svc-cos']={t:'Secrétariat Permanent du COS',i:SVC_SUIVI.length-1,resp:'SP_COS',regsTk:['plan_cos'],intro:'Dossiers imputés au SP, réunions et comptes rendus du COS, plan des actions prioritaires, comptes rendus attendus des services, vue d\'ensemble et rapport de synthèse.',
   nouv:[['reunions_cos','+ Réunion du COS'],['plan_cos','+ Action du plan du COS'],['comptes_rendus','+ Compte rendu de service']],listes:['reunions_cos','plan_cos','comptes_rendus'],extra:cosExtra};
 function cosExtra(p){if(!(lvl(p)<=2||isAdmin(p)))return'';
   return`<div class="cos-outils"><div><b>Vue d'ensemble et rapport de synthèse</b><p class="muted" style="margin:2px 0 0;font-size:14px">Situation de tous les services (tâches imputées, registres, recettes, plan du COS, réunions), à imprimer pour l'information des membres du COS, le pilotage et les décisions du Maire.</p></div>
