@@ -20,7 +20,7 @@
 
   // Fusion utilisateurs + rh
   const vue = (col, id, data) => {
-    if (col === 'utilisateurs') { const rh = cache.get('rh')?.get(id); return rh ? { ...data, rh } : { ...data } }
+    if (col === 'utilisateurs') { const rh = cache.get('rh')?.get(id), sal = cache.get('sal')?.get(id); if (!rh && !sal) return { ...data }; return { ...data, rh: { ...(rh || {}), ...(sal && 'salaire' in sal ? { salaire: sal.salaire } : {}) } } }
     return data;
   };
   const instantane = col => {
@@ -29,7 +29,7 @@
   };
   let attente = new Set(), minuterie = 0;
   const signale = col => {
-    attente.add(col); if (col === 'rh') attente.add('utilisateurs');
+    attente.add(col); if (col === 'rh' || col === 'sal') attente.add('utilisateurs');
     clearTimeout(minuterie);
     minuterie = setTimeout(() => { const L = attente; attente = new Set(); for (const c of L) for (const f of ecoute.get(c) || []) try { f() } catch (e) { console.error(e) } }, 40);
   };
@@ -66,10 +66,18 @@
     return () => ecoute.get(col).delete(fn);
   }
 
+  // Salaire rangé à part (rubrique « sal », correctif 8) ; tant que le correctif n'est pas lancé, il reste dans le dossier « rh ».
+  let salSep = null;
+  async function salMode() { if (salSep === null) { const { error } = await sb.rpc('cm_salaire_lisible'); salSep = !error } return salSep }
+  async function ecritRh(id, rh) {
+    if (!(rh && typeof rh === 'object')) { await supprime('rh', id); if (cache.get('sal')?.has(id)) await supprime('sal', id).catch(() => {}); return }
+    if (!(await salMode()) || !('salaire' in rh)) return ecrit('rh', id, rh);
+    const { salaire, ...reste } = rh; await ecrit('rh', id, reste); await ecrit('sal', id, { salaire });
+  }
   async function ecrit(col, id, data) {
     if (col === 'utilisateurs' && data && 'rh' in data) {
       const { rh, ...reste } = data; data = reste;
-      if (rh && typeof rh === 'object') await ecrit('rh', id, rh); else await supprime('rh', id);
+      await ecritRh(id, rh);
     }
     const { error } = await sb.from('docs').upsert({ col, id, data }, { onConflict: 'col,id' });
     if (error) throw erreur(error);
@@ -78,7 +86,7 @@
   async function fusionne(col, id, patch) {
     if (col === 'utilisateurs' && patch && 'rh' in patch) {
       const { rh, ...reste } = patch; patch = reste;
-      if (rh && typeof rh === 'object') await ecrit('rh', id, rh); else await supprime('rh', id);
+      await ecritRh(id, rh);
       if (!Object.keys(patch).length) return;
     }
     const { data, error } = await sb.rpc('cm_fusion', { p_col: col, p_id: id, p_patch: patch });
@@ -91,6 +99,7 @@
     if (error) throw erreur(error);
     coll(col).delete(id); signale(col);
     if (col === 'utilisateurs' && cache.get('rh')?.has(id)) await supprime('rh', id).catch(() => {});
+    if (col === 'utilisateurs' && cache.get('sal')?.has(id)) await supprime('sal', id).catch(() => {});
   }
 
   function requete(col, tri, lim) {
@@ -103,7 +112,7 @@
     return {
       orderBy: (f, d) => requete(col, { f, d }, lim),
       limit: n => requete(col, tri, n),
-      onSnapshot: (fn, err) => { const extra = col === 'utilisateurs' ? abonne('rh', () => {}, () => {}) : null; const off = abonne(col, () => fn(lignes()), err); return () => { off(); extra && extra() } },
+      onSnapshot: (fn, err) => { const extra = col === 'utilisateurs' ? abonne('rh', () => {}, () => {}) : null, extra2 = col === 'utilisateurs' ? abonne('sal', () => {}, () => {}) : null; const off = abonne(col, () => fn(lignes()), err); return () => { off(); extra && extra(); extra2 && extra2() } },
       get: async () => { await chargeCol(col); return lignes() },
       add: async data => { const id = nouvelId(); await ecrit(col, id, data); return { id } },
       doc: id => document_(col + '/' + id)
