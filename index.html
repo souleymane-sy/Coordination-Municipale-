@@ -72,6 +72,8 @@ nav a.navoff{opacity:.45;cursor:not-allowed}nav a.navoff:hover{background:none}n
 #cmprint .cosr-obs{white-space:pre-line;border:1px solid #777;padding:2mm 3mm}
 #cmprint .cosr-sign{text-align:right;margin:10mm 10mm 0 0}#cmprint .cosr-sign u{display:block;font-weight:700}#cmprint .cosr-sign i{display:block;margin-top:14mm}
 
+.ppm-doc{margin:12px 0 16px;padding:12px 14px;border-left:4px solid var(--acc,#2e7d32)}
+
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}.pcard img,.pph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}.pph{display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:700;font-size:26px}td.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.fbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}.fbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}html{scroll-padding-top:72px}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
@@ -2157,7 +2159,7 @@ function mpListe(ph){const an=mpAn(),q=String(S.mp.q||'').toLowerCase();return m
 const mpStatTag=s=>mpTag(s||'Prévu',s==='Annulé'?'c-gris':s==='Clôturé'||s==='Réceptionné'?'c-vert':s==='Prévu'?'':'c-bleu');
 const mpAl=x=>!x||x==='OK'?(x?'<span class="tag c-vert">OK</span>':''):`<span class="tag ${/expirant|à obtenir|Évaluation non/i.test(x)?'c-orange':'c-rouge'}">${esc(x)}</span>`;
 const mpLien=m=>`<a href="#marches" data-mp="doss" data-id="${esc(m.id)}"><b>${esc(m.numero||'(sans numéro)')}</b></a>`;
-function mpTabPpm(p){return mpFiltres(mpListePpm(p))+`<p class="muted" style="font-size:14px">Procédure, contrôle a priori, approbation et dates prévues sont calculés sur les délais minimaux (dates indicatives). Le contrôle du fractionnement additionne les marchés de même nature et de même catégorie homogène sur l'exercice (art. 54).</p>`}
+function mpTabPpm(p){return mpPpmDocs(p)+mpFiltres(mpListePpm(p))+`<p class="muted" style="font-size:14px">Procédure, contrôle a priori, approbation et dates prévues sont calculés sur les délais minimaux (dates indicatives). Le contrôle du fractionnement additionne les marchés de même nature et de même catégorie homogène sur l'exercice (art. 54).</p>`}
 function mpListePpm(p){const L=mpListe('ppm'),an=mpAn();if(!L.length)return`<p class="note">Aucun marché inscrit au plan de passation ${esc(an)}. ${mpEcrit(p)?'Cliquez sur « + Nouveau marché au plan de passation ».':''}</p>`;
   const T=L.filter(m=>m.statut!=='Annulé').reduce((a,m)=>a+(+m.montant||0),0);
   return`<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button type="button" class="sm" data-mp="ppmimp">Imprimer le plan de passation (A4 paysage)</button></div><div class="scroll"><table class="stack"><thead><tr><th>N° marché</th><th>Objet</th><th>Nature et catégorie</th><th>Montant estimé TTC</th><th>Ligne et financement</th><th>Procédure</th><th>Contrôle</th><th>Approbation</th><th>Lancement</th><th>Ouverture prévue</th><th>Attribution prévue</th><th>Signature au plus tôt</th><th>Statut</th><th>Alertes</th></tr></thead><tbody>
@@ -3220,6 +3222,74 @@ async function migrCab3(){
     await log('Modification','Organigramme','Cabinet du Maire : Pape Moussa BADIANE (Chef de Cabinet), Marietou KEBE (Assistante du Maire)');
   }catch(e){console.warn('migration noms du Cabinet',e);S.migrC3=false}
 }
+
+/* ---------- Plan de passation : document officiel du PPM (initial, révisions) et import des lignes du PPM (Excel ou CSV) ---------- */
+const mpPpmDoc=an=>S.marches.find(d=>d.id==='ppmdoc-'+an);
+function mpPpmDocs(p){const an=mpAn(),D=(mpPpmDoc(an)?.docs||[]).slice().sort((a,b)=>String(a.depot||a.le||'').localeCompare(String(b.depot||b.le||''))),ed=mpEcrit(realProfile())&&!p.preview;
+  return`<div class="card ppm-doc"><div class="row between" style="gap:10px;flex-wrap:wrap;align-items:center"><div><b>Document du plan de passation ${esc(an)}</b><p class="muted" style="margin:2px 0 0;font-size:14px">PPM établi, déposé et publié (initial et révisions), consultable ici par les personnes habilitées.</p></div>
+   ${ed?`<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="pri" data-ppm="doc">Joindre le PPM déposé</button><button type="button" data-ppm="imp">Importer les lignes du PPM (Excel ou CSV)</button></div>`:''}</div>
+   ${D.length?`<div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Version</th><th>Déposé le</th><th>Publié le</th><th>Référence</th><th>Enregistré par</th><th></th></tr></thead><tbody>${D.map(d=>`<tr><td><b>${esc(d.version||'')}</b></td><td>${fmtD(d.depot)}</td><td>${fmtD(d.publication)}</td><td>${esc(d.ref||'')}</td><td>${esc(d.par||'')}<br><span class="muted" style="font-size:12px">${fmtD(String(d.le||'').slice(0,10))}</span></td><td><div class="row" style="gap:4px">${d.fichier?`<button class="sm" type="button" data-ppm="voir" data-id="${esc(d.id)}">Voir</button>`:''}${ed?`<button class="sm del" type="button" data-ppm="suppr" data-id="${esc(d.id)}">Retirer</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin:8px 0 0">Aucun document du PPM ${esc(an)} joint pour le moment.</p>`}</div>`}
+function mpPpmDocForm(){const an=mpAn(),D=mpPpmDoc(an)?.docs||[];
+  openForm('Joindre le PPM '+esc(an)+' déposé',[{k:'version',l:'Version',t:'select',o:[['PPM initial','PPM initial'],...Array.from({length:6},(_,i)=>['Révision n° '+(i+1),'PPM révisé (révision n° '+(i+1)+')'])]},{k:'depot',l:'Déposé (transmis) le',t:'date',req:1},{k:'publication',l:'Publié le',t:'date'},{k:'ref',l:'Référence (n° de transmission, organe de contrôle, lien de publication)',w:1},{k:'obs',l:'Observations',t:'area',w:1}],
+   {version:D.length?'Révision n° '+D.length:'PPM initial',depot:todayStr()},async f=>{
+    const fi=df.querySelector('[name=fppm]')?.files?.[0];if(!fi)return'Joignez le fichier du PPM (PDF, scan, photo ou Excel).';
+    if(fi.size>20*1024*1024)return'Fichier trop lourd (20 Mo au plus).';
+    let id='';try{id=(await CM.assets.upload(fi)).id}catch(x){return'Fichier refusé par le serveur : '+(x?.message||'erreur')}
+    const now=new Date().toISOString(),qui=fullName(realProfile()),c=mpPpmDoc(an);
+    const d={id:'d'+Date.now().toString(36),version:f.version,depot:f.depot,publication:f.publication||'',ref:f.ref||'',obs:f.obs||'',fichier:id,nom:fi.name,le:now,par:qui};
+    await S.db.doc('marches/ppmdoc-'+an).set({type:'ppmdoc',annee:+an,docs:[...(c?.docs||[]),d],majLe:now,majPar:qui});
+    await log('Création','Marchés publics',`Document du PPM ${an} : ${f.version}`);toast('Document du PPM enregistré');return true},
+   '<label style="grid-column:1/-1"><span>Fichier du PPM (PDF, scan, photo ou Excel)</span><input type="file" name="fppm" accept=".pdf,image/*,.xlsx,.xlsm,.xls,.csv,.doc,.docx"></label><p class="muted" style="font-size:14px">Pour remplir aussi le tableau du plan de passation à partir du fichier Excel, utilisez « Importer les lignes du PPM ».</p>')}
+
+const PPM_IMP=[['numero',/^n°|^no\b|^num[ée]ro|^r[ée]f/],['categorie',/cat[ée]gorie homog|^cat[ée]gorie$|^famille/],['nature',/^nature|type de march|^type\b|cat[ée]gorie de march/],['mode',/mode|proc[ée]dure|m[ée]thode/],
+  ['objet',/objet|r[ée]alisation|d[ée]signation|intitul|libell|description/],['montant',/montant|co[uû]t|estimat|budget/],['ligne',/ligne|imputation|chapitre/],['financement',/financement|source/],
+  ['service',/service|b[ée]n[ée]ficiaire|demandeur/],['finPrevue',/fin|ach[eè]vement|r[ée]ception|livraison/],['lancement',/lancement|publication|d[ée]but|avis/],['obs',/observ|commentaire|remarque/]];
+let ppmEnt=null;
+const ppmN=s=>String(s??'').toLowerCase().replace(/\s+/g,' ').trim();
+const ppmEstEnt=r=>r.some(c=>/objet|r[ée]alisation|d[ée]signation|intitul|libell/.test(ppmN(c)))&&r.some(c=>/montant|co[uû]t|estimat/.test(ppmN(c)));
+const ppmNat=x=>{const t=normTxt(x);return!t?'':/trav/.test(t)?'Travaux':/fourn/.test(t)?'Fournitures':/intell|^pi$|consult|etude/.test(t)?'Prestations intellectuelles':/serv/.test(t)?'Services courants':''};
+const ppmFin=x=>{const t=normTxt(x);if(!t)return'';const f=MP_FIN.find(o=>normTxt(o)===t||t.includes(normTxt(o)));return f||(/budget|commun|propre/.test(t)?'Budget communal':/ptf|partenaire|bailleur/.test(t)?'Partenaires techniques et financiers':String(x).trim())};
+const ppmDate=x=>{const s=String(x??'').trim();if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+Math.round(+s)*864e5);return d.toISOString().slice(0,10)}return pDate(s)};
+const ppmMont=x=>{const s=String(x??'').replace(/[\s  ]/g,'').replace(/f(cfa)?$/i,'');if(!s)return NaN;const t=/,\d{1,2}$/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return+t};
+function ppmLireTexte(txt){
+  let L=String(txt||'').split(/\r?\n/).map(r=>r.split('\t').map(c=>c.trim())).filter(r=>r.some(Boolean));
+  if(ppmEnt&&!L.some(ppmEstEnt))L.unshift(ppmEnt);
+  const h=L.findIndex(ppmEstEnt),col={};
+  if(h>=0){L[h].map(ppmN).forEach((c,i)=>{if(!c)return;for(const[k,re]of PPM_IMP)if(col[k]==null&&re.test(c)){col[k]=i;break}});L=L.slice(h+1)}
+  else['objet','nature','montant','categorie','ligne','financement','lancement','finPrevue'].forEach((k,i)=>col[k]=i);
+  const g=(r,k)=>col[k]!=null?String(r[col[k]]??'').trim():'',R=[],err=[];
+  for(const r of L){const objet=g(r,'objet');if(!objet||/^tota(l|ux)/i.test(objet)||/^tota(l|ux)/i.test(r[0]||''))continue;
+    const nature=ppmNat(g(r,'nature')),m=ppmMont(g(r,'montant'));
+    if(!nature){err.push(objet.slice(0,50)+' (nature non reconnue)');continue}if(!(m>0)){err.push(objet.slice(0,50)+' (montant absent)');continue}
+    const sv=normTxt(g(r,'service')),d=sv?S.divs.find(x=>normTxt(x.nom)===sv||normTxt(x.sigle||'#')===sv||normTxt(x.nom).includes(sv)):null;
+    R.push({objet,nature,montant:Math.round(m),categorie:g(r,'categorie'),ligne:g(r,'ligne'),financement:ppmFin(g(r,'financement')),service:d?.id||'',lancement:ppmDate(g(r,'lancement')),finPrevue:ppmDate(g(r,'finPrevue')),
+      obs:[g(r,'mode')?'Mode de passation prévu au PPM : '+g(r,'mode'):'',g(r,'numero')?'N° au PPM : '+g(r,'numero'):'',!d&&g(r,'service')?'Service : '+g(r,'service'):'',g(r,'obs')].filter(Boolean).join('\n')})}
+  return{R,err,entete:h>=0}}
+function mpPpmImport(){const an=mpAn();
+  openForm('Importer les lignes du PPM',[{k:'exercice',l:'Exercice',t:'number',req:1},{k:'mode',l:'Si un marché du même objet est déjà inscrit cet exercice',t:'select',o:[['maj','Mettre à jour ses informations (montant, catégorie, ligne, financement, dates)'],['garder','Le garder tel quel et ignorer la ligne du fichier']],w:1},{k:'txt',l:'Lignes du PPM (avec la ligne d\'en-tête)',t:'area',w:1}],{exercice:an,mode:'maj'},async f=>{
+    const ex=+f.exercice;if(!(ex>2000))return'Indiquez l\'exercice.';
+    const{R,err,entete}=ppmLireTexte(f.txt);if(!R.length)return'Aucun marché reconnu. Il faut au moins l\'objet, la nature (travaux, fournitures, services, prestations intellectuelles) et le montant de chaque ligne.'+(err.length?' Lignes écartées : '+err.slice(0,5).join(' ; '):'');
+    const vus=new Set(),dbl=new Set();for(const x of R){const k=normTxt(x.objet);if(vus.has(k))dbl.add(x.objet);vus.add(k)}
+    if(dbl.size)return'Objet en double dans le fichier : '+[...dbl].slice(0,5).join(' ; ')+'. Corrigez le fichier : chaque marché doit apparaître une seule fois.';
+    const now=new Date().toISOString(),qui=fullName(realProfile()),pris=new Set(mpMarches().map(m=>m.numero));let cr=0,mj=0,ig=0;
+    for(const x of R){const m=mpMarches().find(y=>+y.exercice===ex&&y.statut!=='Annulé'&&normTxt(y.objet)===normTxt(x.objet));
+      const d={montant:x.montant,categorie:x.categorie,ligne:x.ligne,financement:x.financement,service:x.service,lancement:x.lancement,finPrevue:x.finPrevue};
+      if(m){if(f.mode==='garder'){ig++;continue}const u={};for(const k in d)if(d[k]!==''&&d[k]!=null)u[k]=d[k];const h=(m.hist||[]).slice(-39);h.push({d:now,qui,txt:'Mise à jour par import du PPM'});
+        await S.db.doc('marches/'+m.id).update({...u,hist:h,majLe:now,majPar:qui});mj++;continue}
+      let num=await mpNumMarche(ex,x.nature);while(pris.has(num)){const z=num.match(/^(.*\/)(\d+)$/);num=z[1]+String(+z[2]+1).padStart(3,'0')}pris.add(num);
+      await S.db.collection('marches').add({type:'marche',numero:num,exercice:ex,nature:x.nature,objet:x.objet,...d,international:'Non',obs:x.obs,statut:'Prévu',chk:{},avenants:[],decomptes:[],creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Inscription au plan de passation (import du PPM)'}]});cr++}
+    await log('Import','Marchés publics',`PPM ${ex} : ${cr} marché(s) inscrit(s), ${mj} mis à jour, ${ig} ignoré(s)`);
+    toast(`${cr} marché(s) inscrit(s), ${mj} mis à jour${ig?', '+ig+' déjà inscrit(s) ignoré(s)':''}${err.length?', '+err.length+' ligne(s) écartée(s)':''}${entete?'':' (colonnes prises dans l\'ordre)'}`);
+    if(String(ex)!==String(mpAn())){S.mp.an=String(ex);try{localStorage.setItem('cm-mpan',S.mp.an)}catch(x){}}return true},
+  `<p class="muted">Joignez le PPM au format Excel (.xlsx) ou CSV, ou copiez-collez ses lignes <b>avec la ligne d'en-tête</b>. Colonnes reconnues par leur titre : Objet (ou Réalisation, Désignation), Nature ou Type de marché, Montant estimé, Catégorie, Ligne budgétaire, Source de financement, Service, Date de lancement, Date de fin, Mode de passation, N° au PPM, Observations. Sans en-tête : Objet, Nature, Montant, Catégorie, Ligne, Financement, Lancement, Fin. Chaque marché reçoit son numéro automatique (TSM/CPM/année/nature/n°) ; la procédure, le contrôle et les dates se calculent comme pour une saisie. Un même objet n'est jamais inscrit deux fois sur l'exercice.</p>`);
+  ppmEnt=null;tableurChamp('txt',{feuille:/ppm|plan|passation/i,entete:r=>ppmEstEnt(r)&&(ppmEnt=r.slice(),true),filtre:r=>!r.some(c=>/^tota(l|ux)/i.test(String(c||'').trim()))});
+  df.elements.txt?.addEventListener('input',()=>{ppmEnt=null});
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ppm]');if(!b)return;ev.preventDefault();const a=b.dataset.ppm,an=mpAn(),c=mpPpmDoc(an),d=(c?.docs||[]).find(x=>x.id===b.dataset.id);
+  if(a==='voir'){if(d?.fichier)apercu(blobUrl(d.fichier),'PPM '+an+' · '+(d.version||''));return}
+  if(!mpEcrit(realProfile())){toast('Consultation seulement : saisie réservée à la Cellule de passation, à la DAGF et au SP.');return}
+  if(a==='doc')mpPpmDocForm();else if(a==='imp')mpPpmImport();
+  else if(a==='suppr'&&d)ask(`Retirer le document « ${esc(d.version)} » du PPM ${esc(an)} ?`,async()=>{const now=new Date().toISOString();await S.db.doc('marches/ppmdoc-'+an).set({...c,docs:c.docs.filter(x=>x.id!==d.id),majLe:now,majPar:fullName(realProfile())});await log('Suppression','Marchés publics',`Document du PPM ${an} : ${d.version}`)})});
 
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
