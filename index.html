@@ -590,6 +590,8 @@ function vOrg(p){
    <div class="grid">${gs.map(card).join('')}</div>
   </div></section>`;
 }
+(()=>{const raw=S.entrees;delete S.entrees;let base=raw,memo=null,cle='';Object.defineProperty(S,'entrees',{configurable:true,enumerable:true,
+  set(v){base=v;memo=null},get(){let p=null;try{p=profile()}catch(x){}const t=taxeVue(p);if(!t)return base;const k=t+'|'+(p?.id||'');if(memo&&cle===k&&memo.src===base)return memo.L;const L=base.filter(e=>!taxeCachee(p,e));memo={src:base,L};cle=k;return L}})})();
 function vPerso(p){
   const adm=isAdmin(p),n=lvl(p);
   return`<section class="band"><div class="wrap">${subnav()}
@@ -1287,7 +1289,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();migrDep2();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();migrDep2();migrUrbDst();migrDst3();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1549,6 +1551,9 @@ function ligDepOpts(){const bp=(S.finances||[]).find(d=>d.id==='bp-2027');const 
   const vu=new Set();return L.map(l=>{const v=`${l.c} · ${l.l}`;if(vu.has(v))return null;vu.add(v);return[v,`${l.s==='DF'?'Fonctionnement':'Investissement'} · ${v}`]}).filter(Boolean)}
 async function migrDep2(){if(S.migrD2||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('depenses');if(!r||r.restreint)return;S.migrD2=true;
   try{await S.db.doc('registres/depenses').update({restreint:'finances',majLe:new Date().toISOString()})}catch(e){console.warn('dépenses réservées',e);S.migrD2=false}}
+async function migrUrbDst(){if(S.migrUD||S.params.migrUrbDst||!S.paramsOk||!S.loaded.registres||!S.loaded.divs||!isAdmin(realProfile()))return;const d=dstDiv();if(!d)return;S.migrUD=true;
+  try{const now=new Date().toISOString();for(const id of['contribuables','recouvrements']){const r=reg(id);if(r&&!(r.saisiePar||[]).includes(d.id))await S.db.doc('registres/'+id).update({saisiePar:[...(r.saisiePar||[]),d.id],majLe:now})}
+    await S.db.doc('parametres/commune').update({migrUrbDst:now})}catch(e){console.warn('urbanisme DST',e);S.migrUD=false}}
 async function migrDepenses(){
   if(S.migrD||S.params.migrDepenses||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('depenses');if(!r)return;S.migrD=true;
   try{const ch=champs(r).map(f=>f.k==='ligne'?{...f,l:'Ligne budgétaire (compte de dépense)',t:'ligne_depense',o:[]}:f);
@@ -1658,7 +1663,11 @@ const CT_STD=['code','ninea','taxe','numero','nature','personne','responsable','
 function ctRegle(t){t=String(t||'');const R=S.params?.ctRegles||{};return R[t]||CT_REG0[t]||(/urbanis|construire|mise en valeur|abattage/i.test(t)?{per:'spont'}:/\bOVP\b|mensuel/i.test(t)?{per:'mois',jour:9}:{per:'an',ech:''})}
 function ctCfg(t){const r=ctRegle(t);return{mens:r.per==='mois',spont:r.per==='spont',jour:+r.jour||0,ech:r.per==='an'?(r.ech||''):'',unefois:true}}
 const ctReg=()=>reg('contribuables');
-function ctPeut(p){const r=ctReg();if(!r||!p)return false;if(lvl(p)<=2)return true;const sp=r.saisiePar||[];return(r.services||[]).includes(p.divisionId)&&lvl(p)<=3||sp.includes(p.id)||sp.includes(p.bureauId)||sp.includes(p.divisionId)}
+const URB_RX=/urbanis|construire|mise en valeur|abattage/i;
+const estDst=p=>!!p&&lvl(p)>2&&!canFin(p)&&!!dstDiv()&&p.divisionId===dstDiv().id;
+const taxeVue=p=>!p||lvl(p)<=2||canFin(p)?'':estDst(p)?'urb':'autres';
+function taxeCachee(p,e){const t=taxeVue(p);if(!t||!e)return false;const rid=e.registreId;if(rid!=='contribuables'&&rid!=='recouvrements')return false;const u=URB_RX.test(String((rid==='contribuables'?e.v?.taxe:e.v?.ligne)||''));return t==='urb'?!u:u}
+function ctPeut(p){const r=ctReg();if(!r||!p)return false;if(lvl(p)<=2)return true;if(estDst(p)&&lvl(p)<=4)return true;const sp=r.saisiePar||[];return(r.services||[]).includes(p.divisionId)&&lvl(p)<=3||sp.includes(p.id)||sp.includes(p.bureauId)||sp.includes(p.divisionId)}
 const ctAn=()=>S.ct?.an||+todayStr().slice(0,4);
 function ctCalc(e,an){
   const v=e.v||{},cf=ctCfg(v.taxe),m=+v.montant||0,t=todayStr(),y=+t.slice(0,4),P=(e.pay||[]).filter(x=>+x.annee===an),R=(e.rel||[]).filter(x=>+x.annee===an);
@@ -2915,7 +2924,7 @@ function cmxTabBons(p){const ed=cmxEcrit(p),B=cmxBons(),t=todayStr(),mo=t.slice(
 /* ---------- rubriques « Recettes » et « DST » du menu SUIVI ----------
    Tableaux de bord calculés à partir des registres existants (recouvrements, recettes, chantiers, interventions,
    urbanisme, autorisations de place, désencombrement, suivi hebdomadaire). Aucun registre n'est dupliqué. */
-function recPeut(p){if(!p)return false;if(lvl(p)<=2||isAdmin(p)||canFin(p))return true;const r=reg('recouvrements'),sp=r?.saisiePar||[];const b=S.burs.find(x=>x.id===p.bureauId);
+function recPeut(p){if(!p)return false;if(lvl(p)<=2||isAdmin(p)||canFin(p))return true;const r=reg('recouvrements'),sp=r?.saisiePar||[];if(estDst(p)&&(sp.includes(p.divisionId)||lvl(p)<=4))return true;const b=S.burs.find(x=>x.id===p.bureauId);
   return!!(b&&/recette|recouvrement/i.test(b.nom||''))||sp.includes(p.id)||sp.includes(p.bureauId)||((r?.services||[]).includes(p.divisionId)&&lvl(p)<=3)}
 const dstDiv=()=>svcDiv(SVC_SUIVI[0]);
 function dstPeut(p){if(!p)return false;if(lvl(p)<=2||isAdmin(p))return true;const d=dstDiv();return!!d&&p.divisionId===d.id&&lvl(p)<=4}
@@ -2962,7 +2971,7 @@ function vDst(p){
   /* tâches imputées et autres indicateurs du tableau de bord de service */
   let g='';try{g=vSvcTdb(p,0);const i=g.indexOf('</p>');g=i>=0?g.slice(i+4):'';const j=g.indexOf('<h2',5);if(j>0)g=g.slice(0,j);g=g.replace(/<h2[^>]*>[^<]*<\/h2>/,'')}catch(x){g=''}
   const resp=chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'';
-  return`<section class="band"><div class="wrap"><h1>DST · Division des Services techniques</h1><p class="muted">${resp?esc((d.chefLibelle||'Chef de Division')+' : '+resp)+' · ':''}Situation au ${fmtD(t)}. Calculé automatiquement à partir des cahiers de bord de la DST (chantiers, interventions, urbanisme, domaine public, suivi hebdomadaire).</p>${h}${g?`<h2 style="margin:26px 0 10px;font-size:18px">Instructions et tâches imputées à la DST <button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Voir les tâches</button></h2>${g}`:''}</div></section>`}
+  return`<section class="band"><div class="wrap"><h1>DST · Division des Services techniques</h1><p class="muted">${resp?esc((d.chefLibelle||'Chef de Division')+' : '+resp)+' · ':''}${S.burs.filter(y=>y.divisionId===d.id&&!y.parentId).sort((a,c)=>(+a.ordre||0)-(+c.ordre||0)).map(y=>{const n=chefBur(y.id)?fullName(chefBur(y.id)):String(y.responsable||'').trim();return n?esc(y.nom+' : '+n)+' · ':''}).join('')}Situation au ${fmtD(t)}. Calculé automatiquement à partir des cahiers de bord de la DST (chantiers, interventions, urbanisme, domaine public, suivi hebdomadaire).</p>${h}${g?`<h2 style="margin:26px 0 10px;font-size:18px">Instructions et tâches imputées à la DST <button class="sm" type="button" data-sv="tk" data-d="${esc(d.id)}">Voir les tâches</button></h2>${g}`:''}</div></section>`}
 
 /* ---------- rôle et missions par rubrique de l'Administration communale ----------
    Texte modifiable par l'administrateur (parametres/commune.admBlocs[groupe]) dans un format simple :
@@ -3319,6 +3328,33 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ppm]');i
   if(a==='doc')mpPpmDocForm();else if(a==='imp')mpPpmImport();
   else if(a==='suppr'&&d)ask(`Retirer le document « ${esc(d.version)} » du PPM ${esc(an)} ?`,async()=>{const now=new Date().toISOString();await S.db.doc('marches/ppmdoc-'+an).set({...c,docs:c.docs.filter(x=>x.id!==d.id),majLe:now,majPar:fullName(realProfile())});await log('Suppression','Marchés publics',`Document du PPM ${an} : ${d.version}`)})});
 
+/* ---------- DST : Baye Issa NDIAYE (Chef de division), Mme NDIAYE (Chef du bureau Patrimoine et Cadre de vie), Seydina Limaloulaye SALL (Chef du bureau Voirie). Migration unique migrDst3, sans doublon ---------- */
+async function migrDst3(){
+  if(S.migrDs3||S.params.migrDst3||!S.params.migrOrg3||!S.paramsOk||!S.loaded.divs||!S.loaded.burs||!S.loaded.users||!S.loaded.presentation||!isAdmin(realProfile())||!S.divs.length)return;
+  const d=dstDiv();if(!d)return;S.migrDs3=true;const now=new Date().toISOString(),N=x=>normTxt(x);
+  const B=[{rx:/patrimoine|cadre de vie/i,nom:'Bureau du Patrimoine et du Cadre de vie',pr:'Mme',no:'NDIAYE',aff:'Mme NDIAYE',fct:'Chef du bureau Patrimoine et Cadre de vie',o:2},
+           {rx:/voirie/i,nom:'Bureau de la Voirie',pr:'Seydina Limaloulaye',no:'SALL',aff:'Seydina Limaloulaye SALL',fct:'Chef du bureau Voirie',o:3}];
+  try{
+    for(const x of B){
+      let b=S.burs.find(y=>y.divisionId===d.id&&x.rx.test(y.nom||''));
+      if(!b){const r=await S.db.collection('bureaux').add({nom:x.nom,divisionId:d.id,parentId:'',sections:[],code:'',ordre:x.o,attributions:'',responsable:x.aff,responsableLibelle:'Chef de bureau',provisoire:false,creeLe:now,majLe:now});b={id:r.id,nom:x.nom}}
+      else if(!String(b.responsable||'').trim())await S.db.doc('bureaux/'+b.id).update({responsable:x.aff,responsableLibelle:b.responsableLibelle||'Chef de bureau',majLe:now});
+      let u=S.users.find(u=>N(u.nom)===N(x.no)&&(u.bureauId===b.id||(x.pr!=='Mme'&&N(u.prenom).includes(N(x.pr).split(' ')[0]))));
+      if(!u){const c=S.users.find(u=>u.roleCode==='CHEF_BUR'&&u.bureauId===b.id);if(c&&!c.prenom&&!c.nom)u=c;else if(c)u=null}
+      if(u){const m={};if(!u.prenom&&!u.nom){m.prenom=x.pr;m.nom=x.no}if(!u.fonction)m.fonction=x.fct;if(!u.bureauId&&!S.users.some(v=>v.roleCode==='CHEF_BUR'&&v.bureauId===b.id)){m.divisionId=d.id;m.bureauId=b.id;if(!['MAIRE','SM','SP_COS','CHEF_DIV'].includes(u.roleCode)){m.roleCode='CHEF_BUR';m.niveau=ROLES.CHEF_BUR.n}}
+        if(Object.keys(m).length)await S.db.doc('utilisateurs/'+u.id).update({...m,majLe:now})}
+      else if(!S.users.some(v=>v.roleCode==='CHEF_BUR'&&v.bureauId===b.id))
+        await S.db.collection('utilisateurs').add({rh:{},prenom:x.pr,nom:x.no,matricule:'',fonction:x.fct,roleCode:'CHEF_BUR',niveau:ROLES.CHEF_BUR.n,divisionId:d.id,bureauId:b.id,telephone:'',email:'',statut:'actif',provisoire:false,creeLe:now,majLe:now});
+      const k=S.presentation.find(k=>k.groupe==='dst'&&x.rx.test(k.poste||''))||S.presentation.find(k=>N(k.nom)===N(x.no)&&(x.pr==='Mme'?/patrimoine|cadre/i.test(k.poste||''):N(k.prenom).includes(N(x.pr).split(' ')[0])));
+      if(k){if(!k.prenom&&!k.nom)await S.db.doc('presentation/'+k.id).update({prenom:x.pr==='Mme'?'':x.pr,nom:x.no,civilite:x.pr==='Mme'?'Mme':k.civilite||'',majLe:now})}
+      else await S.db.collection('presentation').add({poste:x.fct,groupe:'dst',ordre:x.o,userId:'',civilite:x.pr==='Mme'?'Mme':'M.',prenom:x.pr==='Mme'?'':x.pr,nom:x.no,matricule:'',domaines:'',majLe:now});
+    }
+    if(!String(d.titulaire||'').trim())await S.db.doc('divisions/'+d.id).update({titulaire:'Baye Issa NDIAYE',chefLibelle:d.chefLibelle||'Chef de Division',majLe:now});
+    await S.db.doc('parametres/commune').update({migrDst3:now});
+    await log('Modification','Organigramme','DST : Mme NDIAYE (Patrimoine et Cadre de vie), Seydina Limaloulaye SALL (Voirie)');
+  }catch(e){console.warn('migration DST',e);S.migrDs3=false}
+}
+
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
@@ -3443,6 +3479,7 @@ function formEntree(rid,id){
   for(const f of A){const i=el['v_'+f.k];if(!i)continue;if(!adm){i.readOnly=true;i.required=false;i.style.background='var(--bg2,#f3f1ec)'}
     i.insertAdjacentHTML('afterend',`<small class="muted">Numéro automatique${adm?' (modifiable par l\'administrateur pour harmoniser)':''}</small>`)}
   if(r.id==='contribuables'){const i=el.v_numero;if(i)i.closest('label').hidden=true}
+  {const t=taxeVue(profile()),st=el.v_taxe;if(t&&st&&st.options)[...st.options].forEach(o=>{if(o.value&&(t==='urb')!==URB_RX.test(o.value)&&o.value!==st.value)o.remove()})}
   maj();if(df._autoH)df.removeEventListener('change',df._autoH);df._autoH=ev=>{if(!df.elements['v_'+A[0].k])return;if(!e&&ev.target.name&&ev.target.name.startsWith('v_')&&!A.some(f=>'v_'+f.k===ev.target.name))maj()};df.addEventListener('change',df._autoH);
 };
 async function migrAuto(){
