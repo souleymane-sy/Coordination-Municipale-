@@ -828,17 +828,20 @@ const addDays=(x,n)=>{const d=new Date(x+'T12:00:00Z');d.setUTCDate(d.getUTCDate
 const reg=id=>S.registres.find(r=>r.id===id);
 const regsActifs=()=>S.registres.filter(r=>r.actif!==false).sort((a,b)=>(a.ordre??99)-(b.ordre??99));
 const inSvc=(e,svc)=>!!svc&&(e.serviceId===svc||(!!reg(e.registreId)?.partage&&(reg(e.registreId).services||[]).includes(svc)));
-const regsFor=svc=>regsActifs().filter(r=>r.portee==='central'||!(r.services||[]).length||(r.services||[]).includes(svc));
+const regCache=(p,r)=>!!r&&r.restreint==='finances'&&!(canFin(p)||saisit(p,r));
+const regsFor=svc=>regsActifs().filter(r=>!regCache(profile(),r)&&(r.portee==='central'||!(r.services||[]).length||(r.services||[]).includes(svc)));
 const champs=r=>Array.isArray(r?.champs)?r.champs:[];
 const isClos=(r,e)=>!!(r?.statut&&(r.clos||[]).includes(e.v?.[r.statut]));
 function alerte(r,e){const _x=alerteCahier(r,e);if(_x!==undefined)return _x;if(!r||!r.echeance||isClos(r,e))return'';const d=e.v?.[r.echeance];if(!d||typeof d!=='string')return'';const t=todayStr();if(d<t)return'retard';if(d<=addDays(t,+(r.seuil??3)))return'proche';return''}
 const agentOf=(e,p)=>{const r=reg(e.registreId);return!!(r?.agent&&p?.id&&e.v?.[r.agent]===p.id)};
-function scopeEntrees(p){const n=lvl(p);if(n<=2)return S.entrees;const sr=new Set(S.registres.filter(r=>saisit(p,r)).map(r=>r.id));if(sr.size)return S.entrees.filter(e=>sr.has(e.registreId)||scopeBase(p,n,e));return S.entrees.filter(e=>scopeBase(p,n,e))}
+function scopeEntrees(p){const n=lvl(p);if(n<=2)return S.entrees;if(S.registres.some(r=>regCache(p,r)))return scopeEntrees0(p).filter(e=>!regCache(p,reg(e.registreId)))
+  return scopeEntrees0(p)}
+function scopeEntrees0(p){const n=lvl(p);const sr=new Set(S.registres.filter(r=>saisit(p,r)).map(r=>r.id));if(sr.size)return S.entrees.filter(e=>sr.has(e.registreId)||scopeBase(p,n,e));return S.entrees.filter(e=>scopeBase(p,n,e))}
 function scopeBase(p,n,e){if(n===3)return inSvc(e,p.divisionId)||agentOf(e,p)||(!!p.divisionId&&champs(reg(e.registreId)).some(f=>f.t==='service'&&e.v?.[f.k]===p.divisionId));
   if(n===4)return(!!p.bureauId&&e.bureauId===p.bureauId)||agentOf(e,p);return agentOf(e,p)||e.creeParId===S.meId}
 const svcScope=p=>lvl(p)<=2?sortDivs():sortDivs().filter(d=>d.id===p.divisionId);
 const saisit=(p,r)=>!!p&&!!r&&(r.saisiePar||[]).some(x=>x&&(x===p.divisionId||x===p.bureauId||x===p.id));
-function canCreate(p,r,svc){if(!S.db||!p||p.preview)return false;if(saisit(p,r))return true;if(r?.ouvert&&svc&&svc===p.divisionId)return true;if(r?.imputation)return isAdmin(p);const n=lvl(p);return n<=2||(n===3&&svc===p.divisionId)||(n===4&&r.portee!=='central'&&svc===p.divisionId&&!!p.bureauId)}
+function canCreate(p,r,svc){if(!S.db||!p||p.preview)return false;if(regCache(p,r))return false;if(saisit(p,r))return true;if(r?.ouvert&&svc&&svc===p.divisionId)return true;if(r?.imputation)return isAdmin(p);const n=lvl(p);return n<=2||(n===3&&svc===p.divisionId)||(n===4&&r.portee!=='central'&&svc===p.divisionId&&!!p.bureauId)}
 function canEditE(p,e){if(!S.db||!p||p.preview)return false;if(saisit(p,reg(e.registreId)))return true;if(reg(e.registreId)?.ouvert&&e.creeParId===S.meId)return true;if(reg(e.registreId)?.imputation)return isAdmin(p);const n=lvl(p);return n<=2||(n===3&&inSvc(e,p.divisionId))||(n===4&&(e.bureauId===p.bureauId||agentOf(e,p)))||agentOf(e,p)}
 function fmtVal(f,v){if(v==null||v==='')return'';if(f.t==='agent'){const u=S.users.find(x=>x.id===v);return u?fullName(u):''}if(f.t==='service')return div(v)?.nom||'';if(f.t==='date'){const[y,m,d]=String(v).split('-');return d?`${d}/${m}/${y}`:String(v)}if(f.t==='montant')return Number(v).toLocaleString('fr-FR')+' F';if(f.t==='pourcent')return v+' %';if(f.t==='telephone')return fmtTel(v);if(f.t==='fichier')return'Fichier joint';return String(v)}
 const alTag=a=>a==='retard'?'<span class="tag off">En retard</span>':a==='proche'?'<span class="tag prov">Échéance proche</span>':'';
@@ -1284,7 +1287,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();migrDep2();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1433,7 +1436,7 @@ function svcDiv(c){return S.divs.find(d=>c.d.test(d.id))||S.divs.find(d=>c.d.tes
 function svcCtx(c,p){const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;
   const tk=tachesScope(p).filter(t=>b?(S.users.find(u=>u.id===t.resp)?.bureauId===b.id):(tkPart(t,d.id)??(inSvc(t.e,d.id)||(t.r.portee==='central'&&t.e.serviceId===d.id))));
   const ids=[...new Set([...c.regs,...(c.b?[]:S.registres.filter(r=>r.actif!==false&&r.portee!=='central'&&(r.services||[]).includes(d.id)&&!r.imputation).map(r=>r.id))])];
-  return{d,b,tk,R:ids.map(reg).filter(r=>r&&r.actif!==false)}}
+  return{d,b,tk,R:ids.map(reg).filter(r=>r&&r.actif!==false&&!regCache(p,r))}}
 function vSvcTdb(p,i){
   const c=SVC_SUIVI[i],x=c&&svcCtx(c,p);if(!x)return'<p class="note">Service introuvable.</p>';const{d,b,tk,R}=x;
   const td=todayStr(),sem=lundi(td),an=td.slice(0,4),pc=(a,n)=>n?Math.round(a*100/n)+' %':'—';
@@ -1460,12 +1463,12 @@ function vSvcTdb(p,i){
 function vServices(p){
   if(S.svSel!=null&&S.svSel!=='')return`<section class="band"><div class="wrap">${vSvcTdb(p,+S.svSel)}</div></section>`;
   const n=lvl(p),T=tachesScope(p),tous=S.registres.filter(r=>r.actif!==false);
-  const cartes=SVC_SUIVI.map((c,i)=>{const d=svcDiv(c);if(!d)return'';if(n>2&&d.id!==p.divisionId)return'';
+  const cartes=SVC_SUIVI.map((c,i)=>{const d=svcDiv(c);if(!d)return'';if(c.fin===1&&!canFin(p))return'';if(n>2&&d.id!==p.divisionId)return'';
     const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;if(c.b&&!b&&!/secondaire/i.test(c.t))return'';
     const tk=T.filter(t=>b?(S.users.find(u=>u.id===t.resp)?.bureauId===b.id):(inSvc(t.e,d.id)||(t.r.portee==='central'&&t.e.serviceId===d.id)));
     const cnt=k=>tk.filter(t=>t.k===k).length;
     const ids=[...new Set([...c.regs,...(c.b?[]:tous.filter(r=>r.portee!=='central'&&(r.services||[]).includes(d.id)&&!r.imputation).map(r=>r.id))])];
-    const R=ids.map(reg).filter(r=>r&&r.actif!==false);
+    const R=ids.map(reg).filter(r=>r&&r.actif!==false&&!regCache(p,r));
     const resp=b?(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||''):(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'');
     return`<article class="svc" style="--pc:${PASTELS[i%PASTELS.length]}">
      <div class="svc-h"><h3>${esc(c.t)}</h3>${resp?`<span class="muted">${esc(resp)}</span>`:''}</div>
@@ -1544,6 +1547,8 @@ async function migrRecettes(){
 /* Lignes de dépenses du BP 2027 : fonctionnement puis investissement */
 function ligDepOpts(){const bp=(S.finances||[]).find(d=>d.id==='bp-2027');const L=(bp?.lignes||[]).filter(l=>l.s==='DF'||l.s==='DI').sort((a,b)=>(a.s===b.s?0:a.s==='DF'?-1:1));
   const vu=new Set();return L.map(l=>{const v=`${l.c} · ${l.l}`;if(vu.has(v))return null;vu.add(v);return[v,`${l.s==='DF'?'Fonctionnement':'Investissement'} · ${v}`]}).filter(Boolean)}
+async function migrDep2(){if(S.migrD2||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('depenses');if(!r||r.restreint)return;S.migrD2=true;
+  try{await S.db.doc('registres/depenses').update({restreint:'finances',majLe:new Date().toISOString()})}catch(e){console.warn('dépenses réservées',e);S.migrD2=false}}
 async function migrDepenses(){
   if(S.migrD||S.params.migrDepenses||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('depenses');if(!r)return;S.migrD=true;
   try{const ch=champs(r).map(f=>f.k==='ligne'?{...f,l:'Ligne budgétaire (compte de dépense)',t:'ligne_depense',o:[]}:f);
