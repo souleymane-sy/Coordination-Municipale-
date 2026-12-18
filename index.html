@@ -74,6 +74,8 @@ nav a.navoff{opacity:.45;cursor:not-allowed}nav a.navoff:hover{background:none}n
 
 .ppm-doc{margin:12px 0 16px;padding:12px 14px;border-left:4px solid var(--acc,#2e7d32)}
 
+.cour-imp{margin:14px 0 6px;padding:12px 14px;border-left:4px solid #e08a00}
+
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}.pcard img,.pph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}.pph{display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:700;font-size:26px}td.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.fbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}.fbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}html{scroll-padding-top:72px}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
@@ -490,7 +492,7 @@ const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)
 function header(){
   $('#logo').innerHTML=logoHtml(42);
   const p=profile(),h=S.v;
-  $('#nav').innerHTML=p?navTrie(NAV.filter(n=>!n[3])).map((n,i,A)=>(SECN[n[0]]&&SECN[n[0]]!==SECN[A[i-1]?.[0]]?`<span class="navh">${SECN[n[0]]}</span>`:'')+(!n[2](p)?`<a class="navoff" role="link" aria-disabled="true" tabindex="0" title="Accès réservé" data-navoff="${esc(n[1])}">${n[1]}<span class="cad" aria-hidden="true">🔒</span></a>`:`<a href="#${n[0]}"${h===n[0]||(n[0]==='cadre-juridique'&&h==='texte')||(n[0]==='cahiers'&&h==='registres')?' aria-current="page"':''}>${n[1]}${n[0]==='taches'&&mesRappels(p).length?` <span class="badge" title="Tâches en retard ou à échéance proche">${mesRappels(p).length}</span>`:''}</a>`)).join(''):`<a href="#accueil"${h==='accueil'?' aria-current="page"':''}>Accueil</a>`;
+  $('#nav').innerHTML=p?navTrie(NAV.filter(n=>!n[3])).map((n,i,A)=>(SECN[n[0]]&&SECN[n[0]]!==SECN[A[i-1]?.[0]]?`<span class="navh">${SECN[n[0]]}</span>`:'')+(!n[2](p)?`<a class="navoff" role="link" aria-disabled="true" tabindex="0" title="Accès réservé" data-navoff="${esc(n[1])}">${n[1]}<span class="cad" aria-hidden="true">🔒</span></a>`:`<a href="#${n[0]}"${h===n[0]||(n[0]==='cadre-juridique'&&h==='texte')||(n[0]==='cahiers'&&h==='registres')?' aria-current="page"':''}>${n[1]}${n[0]==='svc-cabinet'&&courPeutImputer(p)&&courAImputer().length?` <span class="badge" title="Courriers arrivés à imputer">${courAImputer().length}</span>`:''}${n[0]==='taches'&&mesRappels(p).length?` <span class="badge" title="Tâches en retard ou à échéance proche">${mesRappels(p).length}</span>`:''}</a>`)).join(''):`<a href="#accueil"${h==='accueil'?' aria-current="page"':''}>Accueil</a>`;
   {const vt=$('#visiontxt'),vb=$('#visionbar');if(vt){const v=S.params?.visionBandeau??VISION0;vt.textContent=v;vb.hidden=!v;vb.classList.toggle('defile',v.length>38)}}
   {const dv=$('#devise');if(dv)dv.textContent=S.params?.devise||''}
   sideCal(p);
@@ -1289,7 +1291,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();migrDep2();migrUrbDst();migrDst3();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();migrDep2();migrUrbDst();migrDst3();migrCirc();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -2638,7 +2640,7 @@ function alerteCahier(r,e){
   return undefined;
 }
 /* à l'enregistrement : échéance du courrier = date + 3 jours si urgent, sinon 15 jours (si non saisie) */
-function cahierFix(r,e,nv){try{if(r?.id==='courrier'&&!nv.echeance&&mpD(nv.date)&&champs(r).some(f=>f.k==='echeance'))nv.echeance=mpAdd(nv.date,nv.urgent==='Oui'?3:15)}catch(x){}}
+function cahierFix(r,e,nv){try{if(r?.id==='courrier'&&!nv.echeance&&(nv.responsable||nv.service_impute)&&mpD(nv.date)&&champs(r).some(f=>f.k==='echeance'))nv.echeance=mpAdd(nv.date,nv.urgent==='Oui'?3:15)}catch(x){}}
 /* migration unique : délai et date de réponse des demandes (Cabinet), seuil de 15 jours des chantiers */
 async function migrCahiers2(){
   if(S.migrCb2||S.params.migrCahiers2||!S.paramsOk||!isAdmin(realProfile())||!(reg('audiences')||reg('chantiers')))return;S.migrCb2=true;
@@ -3114,7 +3116,7 @@ function vSvcPage(k,p){const C=SVCP[k],x=svpCtx(k);
   let resp=b?(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||''):(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'');
   if(C.equipe&&!b){const L=[resp?resp+(d.chefLibelle?', '+d.chefLibelle:''):''];for(const y of S.burs.filter(y=>y.divisionId===d.id&&!y.parentId).sort((a,c)=>(+a.ordre||0)-(+c.ordre||0))){const n=chefBur(y.id)?fullName(chefBur(y.id)):String(y.responsable||'').trim();if(n)L.push(n+', '+(y.responsableLibelle||y.nom))}resp=L.filter(Boolean).join(' · ')}
   return`<section class="band"><div class="wrap"><h1>${esc(C.t)}</h1><p class="muted">${resp?esc(resp)+' · ':''}${esc(C.intro)} Situation au ${fmtD(t)}.</p>
-   ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${C.extra?C.extra(p):''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
+   ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${C.extra?C.extra(p):''}${k==='svc-cabinet'?courBloc(p):''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-svp]');if(!b)return;ev.preventDefault();const a=b.dataset.svp;
   if(a==='new'){S.cb.svc=b.dataset.d;formEntree(b.dataset.r)}else if(a==='mois'){S.svp=S.svp||{};S.svp.mois=b.dataset.id;render()}});
 
@@ -3355,6 +3357,44 @@ async function migrDst3(){
   }catch(e){console.warn('migration DST',e);S.migrDs3=false}
 }
 
+/* ---------- Circuit du courrier arrivée : Bureau du courrier (enregistrement, numéro) → Cabinet (Assistante du Maire : imputation après lecture du Maire) ----------
+   Un seul enregistrement dans le registre du courrier : le Bureau du courrier saisit les références, le Cabinet complète l'imputation. */
+const COUR_IMP=['num_imputation','date_imputation','service_impute','responsable','instruction','echeance','avancement','urgent'];
+const courCab=()=>svpCtx('svc-cabinet')?.d||null;
+const courImpute=e=>!!(e.v?.responsable||e.v?.service_impute);
+const courPeutImputer=p=>!!p&&(lvl(p)<=2||isAdmin(p)||(!!courCab()&&p.divisionId===courCab().id));
+function courAImputer(){const r=reg('courrier');if(!r)return[];return S.entrees.filter(e=>e.registreId==='courrier'&&e.v?.type==='Arrivée'&&!courImpute(e)&&!isClos(r,e)).sort((a,b)=>String(a.v?.numero||'').localeCompare(String(b.v?.numero||''),'fr',{numeric:true}))}
+function courBloc(p){const r=reg('courrier');if(!r||!courPeutImputer(p))return'';const L=courAImputer(),t=todayStr(),ok=!!S.db;
+  const j=e=>{const d=String(e.v?.date||e.creeLe||'').slice(0,10);return d?Math.max(0,Math.round((Date.parse(t)-Date.parse(d))/864e5)):0};
+  return`<div class="card cour-imp"><h2 style="margin:0 0 6px;font-size:18px">Courriers arrivés à imputer <span class="tag ${L.length?'c-orange':'c-vert'}">${L.length}</span></h2>
+   <p class="muted" style="font-size:14px;margin:0 0 8px">Enregistrés par le Bureau du courrier (numéro automatique). Après lecture du Maire, l'Assistante du Maire renseigne l'imputation : service, responsable, délai et instructions. Le courrier part alors dans le suivi des tâches du responsable.</p>
+   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>N° du courrier</th><th>Arrivé le</th><th>Expéditeur</th><th>Objet</th><th>Nature</th><th>Attente</th><th></th></tr></thead><tbody>${L.map(e=>{const n=j(e);return`<tr><td><b>${esc(e.v?.numero||e.ref||'')}</b></td><td>${fmtD(e.v?.date)}</td><td>${esc(e.v?.correspondant||'')}</td><td>${esc(String(e.v?.libelle||'').slice(0,140))}${e.v?.urgent==='Oui'?' <span class="tag c-rouge">Urgent</span>':''}</td><td>${esc(e.v?.nature||'')}</td><td>${n>1?`<span class="tag c-rouge">${n} jours</span>`:n===1?'<span class="tag c-orange">1 jour</span>':'<span class="tag">Aujourd\'hui</span>'}</td><td><div class="row" style="gap:4px">${ok?`<button class="sm pri" type="button" data-cour="imputer" data-id="${esc(e.id)}">Imputer</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">Aucun courrier en attente d\'imputation.</p>'}</div>`}
+function courImputer(id){const r=reg('courrier'),e=S.entrees.find(x=>x.id===id);if(!r||!e)return;
+  S.cb.svc=courCab()?.id||S.cb.svc;formEntree('courrier',id);const el=df.elements;
+  const h=df.querySelector('h2');if(h)h.textContent='Imputation du courrier n° '+(e.v?.numero||e.ref||'');
+  for(const f of champs(r)){const i=el['v_'+f.k];const lab=i?.closest('label');if(!lab)continue;if(!COUR_IMP.includes(f.k)&&f.k!=='statut'&&f.k!=='observations')lab.style.display='none'}
+  {const bz=el.bureauId?.closest('label');if(bz)bz.style.display='none'}
+  const st=el.v_statut;if(st&&/enregistr|transmis/i.test(st.value)){if(![...st.options].some(o=>o.value==='Imputé'))st.add(new Option('Imputé','Imputé'));st.value='Imputé'}
+  const di=el.v_date_imputation;if(di&&!di.value)di.value=todayStr();
+  for(const k of['service_impute','responsable','echeance','instruction']){const i=el['v_'+k];if(i){i.required=true;i.dataset.req='1'}}
+  const ec=el.v_echeance;if(ec&&!ec.value)ec.value=addDays(todayStr(),el.v_urgent?.value==='Oui'?3:15);
+  const ni=el.v_num_imputation;if(ni&&!ni.value){const f=champs(r).find(x=>x.k==='num_imputation');if(f)ni.value=autoNext(r,f,{...e.v,type:'Arrivée'})}
+  const two=df.querySelector('.two');if(two)two.insertAdjacentHTML('beforebegin',`<div class="card" style="margin:0 0 10px;padding:10px 12px;font-size:14px"><b>Courrier n° ${esc(e.v?.numero||'')}</b> arrivé le ${fmtD(e.v?.date)}${e.v?.reference?' · réf. '+esc(e.v.reference):''}<br>Expéditeur : ${esc(e.v?.correspondant||'')}<br>Objet : ${esc(e.v?.libelle||'')}</div>`)}
+/* formulaire du Bureau du courrier : il enregistre les références seulement, l'imputation revient au Cabinet */
+function courFormBureau(){const r=reg('courrier'),p=profile();if(!r||courPeutImputer(p))return;const el=df.elements;
+  for(const k of COUR_IMP){if(k==='urgent')continue;const i=el['v_'+k],lab=i?.closest('label');if(lab)lab.style.display='none'}
+  const two=df.querySelector('.two');if(two)two.insertAdjacentHTML('afterend','<p class="muted" style="font-size:14px">Le courrier arrivé est transmis au Cabinet : l\'Assistante du Maire renseigne l\'imputation (service, responsable, délai, instructions) après lecture du Maire.</p>')}
+async function migrCirc(){
+  if(S.migrCi||S.params.migrCirc||!S.paramsOk||!S.loaded.registres||!S.loaded.divs||!isAdmin(realProfile()))return;const r=reg('courrier'),c=courCab();if(!r||!c||!champs(r).find(f=>f.k==='numero')?.auto)return;S.migrCi=true;
+  try{const now=new Date().toISOString();let ch=champs(r).map(f=>({...f}));
+    if(!ch.some(f=>f.k==='date_imputation')){const i=ch.findIndex(f=>f.k==='num_imputation');ch.splice(i<0?ch.length:i+1,0,{k:'date_imputation',l:'Date d\'imputation',t:'date',req:0,tab:0,si:{k:'type',v:'Arrivée'}})}
+    ch=ch.map(f=>f.k==='instruction'?{...f,l:'Instructions du Maire'}:f.k==='num_imputation'?{...f,l:'Numéro de la fiche d\'imputation'}:f);
+    const sp=r.saisiePar||[];await S.db.doc('registres/courrier').update({champs:ch,saisiePar:sp.includes(c.id)?sp:[...sp,c.id],majLe:now});
+    await S.db.doc('parametres/commune').update({migrCirc:now});
+  }catch(x){console.warn('circuit du courrier',x);S.migrCi=false}
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cour]');if(!b)return;ev.preventDefault();if(b.dataset.cour==='imputer')courImputer(b.dataset.id)});
+
 function ctImport(){
   const t=S.ct?.taxe&&S.ct.taxe!=='Toutes'?S.ct.taxe:'OVP',r=ctReg();if(!r)return;
   const taxes=(champs(r).find(f=>f.k==='taxe')?.o||CT_TAXES);
@@ -3469,10 +3509,11 @@ function autoFix(r,e,nv){
   cahierFix(r,e,nv);
   const adm=isAdmin(realProfile());
   for(const f of champs(r)){if(!f.auto)continue;if(!autoOk(f,nv)){nv[f.k]='';continue}
+    if(r.id==='courrier'&&f.k==='num_imputation'&&!(nv.responsable||nv.service_impute)){nv[f.k]=e?.v?.[f.k]||'';continue}
     if(e&&!adm){nv[f.k]=e.v?.[f.k]||autoNext(r,f,nv)}else if(!e&&!adm){nv[f.k]=autoNext(r,f,nv)}else if(!nv[f.k])nv[f.k]=autoNext(r,f,nv)}
 }
 function formEntree(rid,id){
-  formEntree0(rid,id);const r=reg(rid);if(!r)return;agentsFiltres(r);const A=champs(r).filter(f=>f.auto);if(!A.length)return;
+  formEntree0(rid,id);const r=reg(rid);if(!r)return;agentsFiltres(r);if(rid==='courrier')setTimeout(courFormBureau,0);const A=champs(r).filter(f=>f.auto);if(!A.length)return;
   const adm=isAdmin(realProfile()),el=df.elements,e=id?S.entrees.find(x=>x.id===id):null;
   const vals=()=>{const v={};for(const f of champs(r)){const i=el['v_'+f.k];if(i)v[f.k]=i.value}return v};
   const maj=()=>{if(e)return;const v=vals();for(const f of A){const i=el['v_'+f.k];if(i&&autoOk(f,v))i.value=autoNext(r,f,v)}};
