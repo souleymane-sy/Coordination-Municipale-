@@ -517,7 +517,7 @@ const burOpts=dv=>S.burs.filter(b=>!dv||b.divisionId===dv).map(b=>[b.id,b.nom||b
 const prov=x=>x&&x.provisoire?' <span class="tag prov">Provisoire</span>':'';
 
 const DOCV=[];
-const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['recettes','Recettes',p=>recPeut(p)],['dst','DST',p=>dstPeut(p)],['svc-cos','Secrétariat Permanent du COS',p=>svpPeut(p,'svc-cos')],['svc-cabinet','Cabinet du Maire',p=>svpPeut(p,'svc-cabinet')],['svc-ec','Division de l\'État civil',p=>svpPeut(p,'svc-ec')],['svc-sm','Secrétariat municipal',p=>svpPeut(p,'svc-sm')],['svc-courrier','Bureau du courrier',p=>svpPeut(p,'svc-courrier')],['contribuables','Contribuables',p=>ctPeut(p)],['marches','Marchés publics',p=>mpPeut(p)],['matieres','Comptabilité des matières',p=>cmxPeut(p)],['paie','Paie',p=>paiePeut(p)],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
+const NAV=[['espace','Accueil',()=>true],['pilotage','Tableau de bord',p=>lvl(p)<=2],['taches','Suivi des tâches',()=>true],['cahiers','Cahiers de bord',()=>true],['services','Suivi des services',()=>true],['recettes','Recettes',p=>recPeut(p)],['dst','DST',p=>dstPeut(p)],['svc-cos','Secrétariat Permanent du COS',p=>svpPeut(p,'svc-cos')],['svc-cabinet','Cabinet du Maire',p=>svpPeut(p,'svc-cabinet')],['svc-ec','Division de l\'État civil',p=>svpPeut(p,'svc-ec')],['svc-sm','Secrétariat municipal',p=>svpPeut(p,'svc-sm')],['svc-courrier','Bureau du courrier',p=>svpPeut(p,'svc-courrier')],['svc-pdc','Suivi et Évaluation du PDC',p=>svpPeut(p,'svc-pdc')],['svc-eco','Économie locale et Coopération',p=>svpPeut(p,'svc-eco')],['svc-mjsc','Maison de la Jeunesse (MJSC)',p=>svpPeut(p,'svc-mjsc')],['contribuables','Contribuables',p=>ctPeut(p)],['marches','Marchés publics',p=>mpPeut(p)],['matieres','Comptabilité des matières',p=>cmxPeut(p)],['paie','Paie',p=>paiePeut(p)],['registres','Registres',p=>isAdmin(p),1],['administration','Administration communale',()=>true],['organigramme','Organigramme',()=>true],['personnel','Personnel',p=>lvl(p)<=4],['cadre-juridique','Textes et lois',()=>true],['finances','Finances',p=>canFin(p)],['manuel','Manuel de procédures',()=>true],['reglement','Règlement intérieur',()=>true],['coordination','Coordination et RACI',()=>true],['habilitations','Habilitations',()=>true],['comptes','Comptes et mots de passe',p=>isAdmin(p)],['parametres','Paramètres',p=>isAdmin(p)],['moncompte','Mon compte',()=>true],['journal','Journal',p=>lvl(p)<=2]];
 function header(){
   $('#logo').innerHTML=logoHtml(42);
   const p=profile(),h=S.v;
@@ -714,7 +714,7 @@ function render(){
   else{
     const ok=NAV.find(n=>n[0]===S.v);
     if(!ok||!ok[2](p))S.v='espace';
-    const V={recettes:vRecettes,dst:vDst,'svc-ec':p=>vSvcPage('svc-ec',p),'svc-cos':p=>vSvcPage('svc-cos',p),'svc-cabinet':p=>vSvcPage('svc-cabinet',p),'svc-sm':p=>vSvcPage('svc-sm',p),'svc-courrier':p=>vSvcPage('svc-courrier',p),contribuables:vContribuables,marches:vMarches,matieres:vMatieres,paie:vPaie,services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
+    const V={recettes:vRecettes,dst:vDst,'svc-ec':p=>vSvcPage('svc-ec',p),'svc-cos':p=>vSvcPage('svc-cos',p),'svc-cabinet':p=>vSvcPage('svc-cabinet',p),'svc-sm':p=>vSvcPage('svc-sm',p),'svc-courrier':p=>vSvcPage('svc-courrier',p),'svc-pdc':p=>vSvcPage('svc-pdc',p),'svc-eco':p=>vSvcPage('svc-eco',p),'svc-mjsc':p=>vSvcPage('svc-mjsc',p),contribuables:vContribuables,marches:vMarches,matieres:vMatieres,paie:vPaie,services:vServices,espace:vEspace,organigramme:vOrg,personnel:vPerso,habilitations:vHab,parametres:vParams,journal:vJournal,'cadre-juridique':vCadre,coordination:vCoord,administration:vAdministration,taches:vTaches,pilotage:vPilotage,comptes:vComptes,moncompte:vMonCompte,finances:vFinances,cahiers:vCahiers,registres:vRegistres,manuel:p=>vDoc('manuel',p),reglement:p=>vDoc('reglement',p)};
     if(!V[S.v])S.v='espace';
     h=V[S.v](p);
   }
@@ -1463,7 +1463,8 @@ const SVC_SUIVI=[
  {t:'État civil · Centres secondaires',d:/[ée]tat civil|\bDEC\b/i,b:/secondaire/i,regs:['etat_civil'],note:'Renseignements hebdomadaires et suivi des tâches imputées.'},
  {t:'Cellule de passation des marchés',d:/passation|\bCPM\b/i,regs:[],note:'Suivi des tâches imputées.'},
  {t:'Suivi et Évaluation du PDC',d:/\bBDL\b|d[ée]veloppement local/i,b:/suivi.*[ée]valuation/i,regs:['pdc'],fin:'pdc',note:'Suivi des projets du PDC, bilan des réalisations physiques et financières et suivi des tâches imputées.'},
- {t:'Économie locale et Coopération',d:/\bBDL\b|d[ée]veloppement local/i,b:/[ée]conomie locale|coop[ée]ration/i,regs:['cooperation'],note:'Suivi de la coopération, des partenariats et des tâches imputées.'}];
+ {t:'Économie locale et Coopération',d:/\bBDL\b|d[ée]veloppement local/i,b:/[ée]conomie locale|coop[ée]ration/i,regs:['cooperation'],note:'Suivi de la coopération, des partenariats et des tâches imputées.'},
+ {t:'Maison de la Jeunesse (MJSC)',d:/\bBDL\b|d[ée]veloppement local/i,b:/jeunesse|mjsc/i,regs:[],note:'Activités de la Maison de la Jeunesse et suivi des tâches imputées.'}];
 function tkPart(t,did){const r=t.r,L=r?.services||[];if(r?.portee==='central'||L.length<2||(t.e.serviceId&&!L.includes(t.e.serviceId)))return null;const u=S.users.find(x=>x.id===t.resp),ud=u?.divisionId;return(ud&&L.includes(ud)?ud:L[0])===did}
 function svcDiv(c){return S.divs.find(d=>c.d.test(d.id))||S.divs.find(d=>c.d.test(d.sigle||''))||S.divs.find(d=>c.d.test(d.nom||''))}
 function svcCtx(c,p){const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;
@@ -1853,7 +1854,7 @@ function recuHtml(e,p,dup){
   const L=[['Date',`${fmtD(p.d)}${heureDakar(p.le)?' à '+heureDakar(p.le):''}`],['Code contribuable',`<b>${esc(v.code||'')}</b>`],['Prénom et nom',esc(v.responsable||'')],['Zone',esc(v.zone||v.adresse||'')],['Taxe',esc(ctTaxeL(v.taxe))],['Activité',esc(v.nature||'')],['Période couverte',esc(ctPeriode(p))],
     [cf.mens?'Taxe due par mois':'Montant de la taxe due',m?nf(m)+' FCFA':''],...(cf.mens?[['Montant dû pour la période',nf(du)+' FCFA']]:[]),['Montant payé',`<b>${nf(p.montant)} FCFA</b>`],
     ...(av.length?[['Payé d\'avance',`${av.length} mois (${esc(av.map(n=>CT_MOIS_L[n-1]).join(', '))} ${an})`]]:[]),...(p.resteApres!=null?[[`Reste à payer (${an})`,+p.resteApres?nf(p.resteApres)+' FCFA':'Rien, à jour']]:[]),
-    ['Mode de paiement',p.cheque?'Chèque n° '+esc(p.cheque):p.depot?'Dépôt direct au Trésor, n° '+esc(p.depot):esc(p.mode||'')],...(p.quittance?[['Quittance n°',esc(p.quittance)]]:[]),['Agent encaisseur',esc(p.par||'')]];
+    ['Mode de paiement',p.cheque?'Chèque n° '+esc(p.cheque):p.depot?'Dépôt direct au Trésor, n° '+esc(p.depot):esc(p.mode||'')],...(p.quittance?[['Quittance n°',esc(p.quittance)]]:[]),['Agent recouvreur',esc(p.par||'')]];
   const qr=qrSvg(ctLienQr(v.code));
   return`<div class="recu">${dup?'<div class="recu-dup">DUPLICATA</div>':''}
    <div class="recu-tete">${logoHtml(54)}<div><small>République du Sénégal</small><b>${COMMUNE_L}</b><small>Région de Dakar · Département de Pikine</small></div></div>
@@ -1861,7 +1862,7 @@ function recuHtml(e,p,dup){
    <div class="recu-montant">${nf(p.montant)} FCFA</div><div class="recu-lettres">${esc(majPrem(enLettres(p.montant)))} francs CFA</div><div class="recu-ok">✓ Payé</div>
    <table class="recu-t"><tbody>${L.filter(x=>x[1]).map(([k,x])=>`<tr><th>${k}</th><td>${x}</td></tr>`).join('')}</tbody></table>
    <div class="recu-pied">${qr?`<div class="recu-qr">${qr}</div>`:''}<div class="recu-sign">Cachet et signature de l'agent</div></div>
-   <p class="recu-note">Ce reçu atteste le paiement ci-dessus au profit de la Commune de Thiaroye sur Mer. Conservez-le et présentez-le à tout contrôle. Seul le reçu numéroté édité par la plateforme fait foi.${dup?' Duplicata édité le '+fmtD(todayStr())+'.':''}</p>
+   <p class="recu-note">Ce reçu prouve le paiement ci-dessus au profit de la Commune de Thiaroye sur Mer. Seul le reçu fait foi pour récupérer la quittance.${dup?' Duplicata édité le '+fmtD(todayStr())+'.':''}</p>
   </div>`;
 }
 function cmImprimer(html,fmt){
@@ -3105,12 +3106,19 @@ const SVCP={
  'svc-sm':{t:'Secrétariat municipal',i:5,intro:'Dossiers imputés au Secrétaire municipal et à ses services, décisions des réunions, actes administratifs et leur transmission.',
    resp:'SM',nouv:[['reunions','+ Décision de réunion'],['actes','+ Acte administratif']],listes:['actes','reunions']},
  'svc-courrier':{t:'Bureau du courrier',i:6,intro:'Enregistrement quotidien du courrier arrivée et départ et acheminement au Cabinet pour imputation et suivi du traitement jusqu\'à la réponse.',
-   nouv:[['courrier','+ Enregistrer un courrier']],listes:['courrier']}};
+   nouv:[['courrier','+ Enregistrer un courrier']],listes:['courrier']},
+ 'svc-pdc':{t:'Suivi et Évaluation du PDC',i:11,intro:'Suivi des projets du Plan de développement communal, bilan des réalisations physiques et financières, tâches imputées au bureau et tableau de bord.',
+   nouv:[['pdc','+ Projet du PDC'],['activites','+ Activité de la semaine']],listes:['pdc']},
+ 'svc-eco':{t:'Économie locale et Coopération',i:12,intro:'Coopération décentralisée et partenariats, économie locale, tâches imputées au bureau et tableau de bord.',
+   nouv:[['cooperation','+ Action de coopération'],['activites','+ Activité de la semaine']],listes:['cooperation']},
+ 'svc-mjsc':{t:'Maison de la Jeunesse (MJSC)',i:13,intro:'Activités de la Maison de la Jeunesse et de la Citoyenneté, tâches imputées et tableau de bord.',
+   nouv:[['activites','+ Activité de la semaine']],listes:[]}};
 function svpCtx(k){const c=SVC_SUIVI[SVCP[k].i];if(!c)return null;const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;return{c,d,b}}
 function svpPeut(p,k){if(!p)return false;if(lvl(p)<=2||isAdmin(p))return true;const x=svpCtx(k);if(!x)return false;
   if(k==='svc-courrier'){const r=reg('courrier');return(!!x.b&&p.bureauId===x.b.id)||!!(r&&saisit(p,r))}
   if(k==='svc-ec'){const r=reg('etat_civil');if(r&&saisit(p,r))return true}
   if(k==='svc-sm'){const bc=svpCtx('svc-courrier');if(bc&&bc.b&&p.bureauId===bc.b.id)return false}
+  if(['svc-pdc','svc-eco','svc-mjsc'].includes(k))return p.divisionId===x.d.id&&(lvl(p)===3||(!!x.b&&p.bureauId===x.b.id)||!!(x.b&&String(x.b.responsable||'').trim()&&normTxt(x.b.responsable)===normTxt(fullName(p))));
   return p.divisionId===x.d.id}
 function svpTaches(p,x,C){const tk=svcCtx(x.c,p)?.tk||[],ids=new Set(tk.map(t=>t.e.id));if(C&&C.resp)for(const t of tachesScope(p)){const u=S.users.find(y=>y.id===t.resp);if(((u&&u.roleCode===C.resp)||(C.regsTk||[]).includes(t.e.registreId))&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}}for(const t of tachesScope(p))if(agentOf(t.e,p)&&!ids.has(t.e.id)){tk.push(t);ids.add(t.e.id)}return tk}
 function svpCal(p){S.svp=S.svp||{};const t=todayStr(),mo=S.svp.mois||t.slice(0,7),[Y,M]=mo.split('-').map(Number),prem=new Date(Y,M-1,1),dec=(prem.getDay()+6)%7,nbj=new Date(Y,M,0).getDate();
@@ -3796,9 +3804,9 @@ function vPilotage(p){
 const VISION0='BÂTIR UN THIAROYE VIABLE, ATTRACTIF ET COMPÉTITIF';
 function sideCal(p){const sc=$('#sidecal');if(!sc)return;try{if(!p||!ready()){sc.innerHTML='';return}const E=evenements(p),t=todayStr(),[y,m]=t.split('-').map(Number),nx=E.filter(e=>e.d>=t).slice(0,3);
  sc.innerHTML=`<div class="sch"><span>${MOIS[m-1][0].toUpperCase()+MOIS[m-1].slice(1)} ${y}</span><a href="#cahiers">Agenda</a></div>${calHtmlMini(E)}${nx.map(e=>`<div class="sev"><b>${esc(fmtD(e.d).slice(0,5))}${e.h?' '+esc(e.h):''}</b> ${esc(String(e.t).slice(0,48))}</div>`).join('')}`}catch(x){sc.innerHTML=''}}
-const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',contribuables:'Cahier de travail administration',recettes:'Cahier de travail administration',dst:'Cahier de travail administration','svc-cos':'Cahier de travail administration','svc-ec':'Cahier de travail administration','svc-cabinet':'Cahier de travail administration','svc-sm':'Cahier de travail administration','svc-courrier':'Cahier de travail administration',finances:'Cahier de travail administration',marches:'Cahier de travail administration',matieres:'Cahier de travail administration',paie:'Cahier de travail administration','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
+const SECN={espace:'Accueil',administration:'Accueil',organigramme:'Accueil',personnel:'Accueil',taches:'Suivi',pilotage:'Suivi',cahiers:'Suivi',services:'Suivi',contribuables:'Cahier de travail administration',recettes:'Cahier de travail administration',dst:'Cahier de travail administration','svc-cos':'Cahier de travail administration','svc-ec':'Cahier de travail administration','svc-cabinet':'Cahier de travail administration','svc-sm':'Cahier de travail administration','svc-courrier':'Cahier de travail administration','svc-pdc':'Cahier de travail administration','svc-eco':'Cahier de travail administration','svc-mjsc':'Cahier de travail administration',finances:'Cahier de travail administration',marches:'Cahier de travail administration',matieres:'Cahier de travail administration',paie:'Cahier de travail administration','cadre-juridique':'Documentation',manuel:'Documentation',reglement:'Documentation',coordination:'Documentation',habilitations:'Administration',comptes:'Administration',parametres:'Administration',journal:'Administration',moncompte:'Administration'};
 const SECO=['Accueil','Suivi','Cahier de travail administration','Documentation','Administration'];
-const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','svc-sm','svc-cos','svc-cabinet','svc-courrier','svc-ec','finances','paie','recettes','contribuables','matieres','dst','marches','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
+const NAVORD=['espace','administration','organigramme','personnel','taches','pilotage','cahiers','services','svc-sm','svc-cos','svc-cabinet','svc-courrier','svc-ec','finances','paie','recettes','contribuables','matieres','dst','marches','svc-pdc','svc-eco','svc-mjsc','cadre-juridique','manuel','reglement','coordination','habilitations','comptes','moncompte','journal','parametres'];
 const navTrie=L=>L.map((n,i)=>[n,NAVORD.includes(n[0])?NAVORD.indexOf(n[0]):100+i]).sort((a,b)=>(SECO.indexOf(SECN[a[0][0]])-SECO.indexOf(SECN[b[0][0]]))||a[1]-b[1]).map(x=>x[0]);
 
 /* ---------- tableau de bord d'accueil ---------- */
