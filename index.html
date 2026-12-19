@@ -87,22 +87,22 @@ nav a.navoff{opacity:.45;cursor:not-allowed}nav a.navoff:hover{background:none}n
 #cmprint .fi-tete{display:flex;justify-content:space-between;align-items:flex-start;line-height:1.35}
 #cmprint .fi-tete img{width:18mm;height:auto}
 #cmprint .fi-no{text-align:right;font-size:11pt;padding-top:4mm}
-#cmprint .fi-titre{text-align:center;font-weight:700;font-size:15pt;border:2px solid #111;padding:1.5mm;margin:2mm 0 2mm}
+#cmprint .fi-titre{text-align:center;font-weight:700;font-size:14pt;border:2px solid #111;padding:1.2mm;margin:1.5mm 0 1.5mm}
 #cmprint .fi-obj{margin:0 0 3mm;font-size:10pt}
-#cmprint .fi-t{width:100%;border-collapse:collapse;font-size:10pt;box-shadow:none!important;background:#fff!important;border-radius:0!important}
+#cmprint .fi-t{width:100%;border-collapse:collapse;font-size:9.5pt;box-shadow:none!important;background:#fff!important;border-radius:0!important}
 #cmprint .fi-t th,#cmprint .fi-t td{border:1.2px solid #111;padding:.6mm 2mm;line-height:1.2;color:#111;background:#fff;text-transform:none;letter-spacing:0;border-radius:0!important}
 #cmprint .fi-t thead th{text-align:center;font-weight:700}
 #cmprint .fi-g{text-align:center;font-weight:700;vertical-align:middle}
 #cmprint .fi-sec{text-align:left;font-weight:700}
 #cmprint .fi-n{font-size:9.5pt}
 #cmprint .fi-c{text-align:center}
-#cmprint .fi-date{text-align:right;margin:3mm 0}
+#cmprint .fi-date{text-align:right;margin:2mm 0}
 #cmprint .fi-bas{display:grid;grid-template-columns:1.4fr 1fr;border:1.5px solid #111}
-#cmprint .fi-bas>div{padding:2mm 3mm;min-height:22mm}#cmprint .fi-bas>div+div{border-left:1.5px solid #111}
-#cmprint .fi-obs{border:1.5px solid #111;border-top:0;padding:2mm 3mm;min-height:36mm}
-#cmprint .fi-pt{border-bottom:1px dotted #555;height:5mm}
+#cmprint .fi-bas>div{padding:1.5mm 3mm;min-height:18mm}#cmprint .fi-bas>div+div{border-left:1.5px solid #111}
+#cmprint .fi-obs{border:1.5px solid #111;border-top:0;padding:2mm 3mm;min-height:28mm}
+#cmprint .fi-pt{border-bottom:1px dotted #555;height:4.6mm}
 #cmprint .fi-txt{padding-top:2mm;white-space:normal}
-#cmprint .fi-visa{margin:3mm 10mm 0 auto;width:60mm;text-align:center;min-height:20mm;font-size:11pt}#cmprint .fi-visa span{font-size:9.5pt;color:#333}
+#cmprint .fi-visa{margin:2mm 10mm 0 auto;width:60mm;text-align:center;min-height:16mm;font-size:11pt}#cmprint .fi-visa span{font-size:9.5pt;color:#333}
 #cmprint .fi-pied{font-size:8.5pt;color:#555;margin-top:3mm}
 
 .mj-bloc{margin:14px 0 6px;padding:12px 14px;border-left:4px solid #6a4fb3}
@@ -3410,12 +3410,15 @@ const FI_LIGNES=[
   {g:'CABINET DU MAIRE',l:'Conseiller technique',x:1},
   {g:'CABINET DU MAIRE',l:'Conseiller spécial',x:1},
   {g:'CABINET DU MAIRE',l:'Cellule des marchés',d:/^cpm$|passation|march/i},
+  {g:'ADJOINTS AU MAIRE',l:'Adjoints au Maire',x:1},
   {g:'SECRÉTARIAT',l:'Secrétaire municipal',d:/^sm$|secr[ée]tariat municipal|secr[ée]taire municipal/i,n:()=>{const u=S.users.find(x=>x.roleCode==='SM'&&x.nom);return u?fullName(u):''}},
   {g:'SECRÉTARIAT',l:'Secrétaire permanent du COS',d:/^cos$|comit[ée] d.orientation|\bcos\b/i,n:()=>{const u=S.users.find(x=>x.roleCode==='SP_COS'&&x.nom);return u?fullName(u):''}},
-  {g:'ADJOINTS AU MAIRE',l:'Adjoints au Maire',x:1},
   {g:'DAGF',l:'Dépenses',d:/dagf|administration g[ée]n[ée]rale/i,b:/financ|budget|d[ée]pense/i},
   {g:'DAGF',l:'Recettes',d:/dagf|administration g[ée]n[ée]rale/i,b:/recette/i},
-  {g:'DST',l:'Division des Services techniques',d:/^dst$|services? techniques?/i},
+  {g:'DAGF',l:'Comptabilité des matières',d:/dagf|administration g[ée]n[ée]rale/i,b:/mati[eè]re/i},
+  {g:'DST',l:'Planification',d:/^dst$|services? techniques?/i,b:/planif|patrimoine|cadre de vie/i},
+  {g:'DST',l:'Intervention',d:/^dst$|services? techniques?/i,b:/interven|voirie/i},
+  {g:'DST',l:'Urbanisme',d:/^dst$|services? techniques?/i,b:/urbani/i},
   {g:'ÉTAT CIVIL',l:'Division de l\'État civil',d:/^dec$|[ée]tat civil/i},
   {g:'BDL',l:'Économie locale et Coopération',d:/^bdl$|d[ée]veloppement local/i,b:/conomie|coop/i},
   {g:'BDL',l:'Suivi et Évaluation du PDC',d:/^bdl$|d[ée]veloppement local/i,b:/suivi|pdc/i},
@@ -3435,7 +3438,7 @@ function fiHtml(e){const v=e?.v||{},I=fiImps(e),M={},autres=[],nm=id=>{const u=S
   const ck=(k,t)=>(M[k]||[]).some(i=>i.type===t)?'<b style="font-size:13pt">✓</b>':'';
   const grp=[];for(const[k,L]of FI_LIGNES.entries()){const G=grp[grp.length-1];if(G&&G.g===L.g)G.k.push(k);else grp.push({g:L.g,k:[k]})}
   const div0=g=>['DAGF','DST','ÉTAT CIVIL','BDL'].includes(g);let divTitre=false;
-  const rows=grp.map(G=>{let h='';if(div0(G.g)&&!divTitre){divTitre=true;h+=`<tr><th colspan="6" class="fi-sec" style="text-align:center">DIVISIONS</th></tr>`}
+  const rows=grp.map(G=>{let h='';if(div0(G.g)&&!divTitre){divTitre=true;h+=`<tr><th colspan="6" class="fi-sec" style="text-align:left">DIVISIONS</th></tr>`}
     return h+G.k.map((k,j)=>{const L=FI_LIGNES[k],r=(M[k]||[]).map(i=>nm(i.resp)).filter(Boolean),nom=r.join(', ');
       return`<tr>${j===0?`<th rowspan="${G.k.length}" class="fi-g">${esc(G.g)}</th>`:''}<td>${esc(L.l)}</td><td class="fi-n">${esc(nom)}</td><td class="fi-c">${ck(k,'Pour avis')}</td><td class="fi-c">${ck(k,'Pour suivi')}</td><td class="fi-c">${ck(k,'Pour exécution')}</td></tr>`}).join('')}).join('')
    +(0&&autres.length?`<tr><th rowspan="${autres.length}" class="fi-g">AUTRES</th>${autres.map((i,j)=>`${j?'<tr>':''}<td>${esc(div(i.svc)?.nom||'')}</td><td class="fi-n">${esc(nm(i.resp))}</td>${FI_TYPES.slice().reverse().map(t=>`<td class="fi-c">${i.type===t?'<b style="font-size:13pt">✓</b>':''}</td>`).join('')}</tr>`).join('')}`:'');
@@ -3444,12 +3447,12 @@ function fiHtml(e){const v=e?.v||{},I=fiImps(e),M={},autres=[],nm=id=>{const u=S
    <div class="fi-no">N° <b>${esc(v.num_imputation||'..................')}</b> DU <b>${v.date_imputation?fmtD(v.date_imputation):'....../....../'+todayStr().slice(0,4)}</b>${v.numero?`<br><span style="font-size:9pt">Courrier arrivé n° ${esc(v.numero)} du ${fmtD(v.date)}</span>`:''}</div></div>
    <div class="fi-titre">FICHE D'IMPUTATION</div>
    ${v.numero?`<p class="fi-obj"><b>Expéditeur :</b> ${esc(v.correspondant||'')}${v.reference?' · réf. '+esc(v.reference):''}<br><b>Objet :</b> ${esc(v.libelle||'')}</p>`:''}
-   <table class="fi-t"><thead><tr><th style="width:17%">AUTORITÉS</th><th style="width:22%">IMPUTATIONS</th><th>RESPONSABLE</th><th style="width:11%">POUR AVIS</th><th style="width:11%">POUR SUIVI</th><th style="width:12%">POUR EXÉCUTION</th></tr></thead><tbody>${rows}</tbody></table>
+   <table class="fi-t"><thead><tr><th colspan="2" style="width:39%;text-align:center">SERVICES</th><th>RESPONSABLE</th><th style="width:11%">POUR AVIS</th><th style="width:11%">POUR SUIVI</th><th style="width:12%">POUR EXÉCUTION</th></tr></thead><tbody>${rows}</tbody></table>
    <p class="fi-date"><u><b>Date d'imputation</b></u> : ${v.date_imputation?fmtD(v.date_imputation):'.................................'}</p>
    <div class="fi-bas"><div><u><b>INSTRUCTIONS</b></u> :${lignes(v.instruction,4)}</div><div><u><b>DÉLAI DE TRAITEMENT</b></u> :${v.echeance?`<div class="fi-txt">${fmtD(v.echeance)}</div>`:lignes('',4)}</div></div>
-   <div class="fi-obs"><u><b>OBSERVATIONS</b></u> :${lignes('',7)}</div>
+   <div class="fi-obs"><u><b>OBSERVATIONS</b></u> :${lignes('',6)}</div>
    <div class="fi-visa"><b>Le Maire</b><br><span>(visa et cachet)</span></div>
-   <p class="fi-pied">Chaque service imputé renseigne son traitement dans la plateforme (Suivi des tâches). Le circuit du dossier est suivi sur la fiche du courrier.</p></div>`}
+   <p class="fi-pied">Chaque service imputé renseigne son traitement dans la plateforme (Suivi des tâches). Chaque service ou responsable qui termine sa tâche transmet le dossier au service ou agent compétent pour la suite. Le circuit du dossier est suivi sur la fiche du courrier.</p></div>`}
 function fiImprimer(id){const e=id?S.entrees.find(x=>x.id===id):null;cmImprimer(fiHtml(e),'a4')}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fi]');if(!b)return;ev.preventDefault();
   if(b.dataset.fi==='imprimer')fiImprimer(b.dataset.id||'');else if(b.dataset.fi==='reimputer'){courImputer(b.dataset.id)}});
