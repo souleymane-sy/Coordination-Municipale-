@@ -99,9 +99,10 @@ nav a.navoff{opacity:.45;cursor:not-allowed}nav a.navoff:hover{background:none}n
 #cmprint .fi-date{text-align:right;margin:3mm 0}
 #cmprint .fi-bas{display:grid;grid-template-columns:1.4fr 1fr;border:1.5px solid #111}
 #cmprint .fi-bas>div{padding:2mm 3mm;min-height:22mm}#cmprint .fi-bas>div+div{border-left:1.5px solid #111}
-#cmprint .fi-obs{border:1.5px solid #111;border-top:0;padding:2mm 3mm;min-height:16mm}
+#cmprint .fi-obs{border:1.5px solid #111;border-top:0;padding:2mm 3mm;min-height:36mm}
 #cmprint .fi-pt{border-bottom:1px dotted #555;height:5mm}
 #cmprint .fi-txt{padding-top:2mm;white-space:normal}
+#cmprint .fi-visa{margin:3mm 10mm 0 auto;width:60mm;text-align:center;min-height:20mm;font-size:11pt}#cmprint .fi-visa span{font-size:9.5pt;color:#333}
 #cmprint .fi-pied{font-size:8.5pt;color:#555;margin-top:3mm}
 
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}.pcard img,.pph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}.pph{display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:700;font-size:26px}td.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.fbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}.fbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}html{scroll-padding-top:72px}
@@ -3103,7 +3104,7 @@ const SVCP={
    nouv:[['audiences','+ Demande d\'audience, visite ou sollicitation'],['agenda','+ Rendez-vous à l\'agenda du Maire'],['correspondances_maire','+ Courrier du Cabinet (arrivée ou départ)']],cal:1,listes:['audiences','correspondances_maire']},
  'svc-sm':{t:'Secrétariat municipal',i:5,intro:'Dossiers imputés au Secrétaire municipal et à ses services, décisions des réunions, actes administratifs et leur transmission.',
    resp:'SM',nouv:[['reunions','+ Décision de réunion'],['actes','+ Acte administratif']],listes:['actes','reunions']},
- 'svc-courrier':{t:'Bureau du courrier',i:6,intro:'Enregistrement quotidien du courrier arrivée et départ, imputation et suivi du traitement jusqu\'à la réponse.',
+ 'svc-courrier':{t:'Bureau du courrier',i:6,intro:'Enregistrement quotidien du courrier arrivée et départ et acheminement au Cabinet pour imputation et suivi du traitement jusqu\'à la réponse.',
    nouv:[['courrier','+ Enregistrer un courrier']],listes:['courrier']}};
 function svpCtx(k){const c=SVC_SUIVI[SVCP[k].i];if(!c)return null;const d=svcDiv(c);if(!d)return null;const b=c.b?S.burs.find(x=>x.divisionId===d.id&&c.b.test(x.nom||'')):null;return{c,d,b}}
 function svpPeut(p,k){if(!p)return false;if(lvl(p)<=2||isAdmin(p))return true;const x=svpCtx(k);if(!x)return false;
@@ -3395,10 +3396,9 @@ const FI_LIGNES=[
   {g:'CABINET DU MAIRE',l:'Conseiller technique',x:1},
   {g:'CABINET DU MAIRE',l:'Conseiller spécial',x:1},
   {g:'CABINET DU MAIRE',l:'Cellule des marchés',d:/^cpm$|passation|march/i},
-  {g:'SM',l:'Secrétaire municipal',d:/^sm$|secr[ée]tariat municipal|secr[ée]taire municipal/i,n:()=>{const u=S.users.find(x=>x.roleCode==='SM'&&x.nom);return u?fullName(u):''}},
-  {g:'SM',l:'Secrétaire permanent du COS',d:/^cos$|comit[ée] d.orientation|\bcos\b/i,n:()=>{const u=S.users.find(x=>x.roleCode==='SP_COS'&&x.nom);return u?fullName(u):''}},
+  {g:'SECRÉTARIAT',l:'Secrétaire municipal',d:/^sm$|secr[ée]tariat municipal|secr[ée]taire municipal/i,n:()=>{const u=S.users.find(x=>x.roleCode==='SM'&&x.nom);return u?fullName(u):''}},
+  {g:'SECRÉTARIAT',l:'Secrétaire permanent du COS',d:/^cos$|comit[ée] d.orientation|\bcos\b/i,n:()=>{const u=S.users.find(x=>x.roleCode==='SP_COS'&&x.nom);return u?fullName(u):''}},
   {g:'ADJOINTS AU MAIRE',l:'Adjoints au Maire',x:1},
-  {g:'DAGF',l:'Chef de division DAGF',d:/dagf|administration g[ée]n[ée]rale/i},
   {g:'DAGF',l:'Dépenses',d:/dagf|administration g[ée]n[ée]rale/i,b:/financ|budget|d[ée]pense/i},
   {g:'DAGF',l:'Recettes',d:/dagf|administration g[ée]n[ée]rale/i,b:/recette/i},
   {g:'DST',l:'Division des Services techniques',d:/^dst$|services? techniques?/i},
@@ -3421,8 +3421,8 @@ function fiHtml(e){const v=e?.v||{},I=fiImps(e),M={},autres=[],nm=id=>{const u=S
   const ck=(k,t)=>(M[k]||[]).some(i=>i.type===t)?'<b style="font-size:13pt">✓</b>':'';
   const grp=[];for(const[k,L]of FI_LIGNES.entries()){const G=grp[grp.length-1];if(G&&G.g===L.g)G.k.push(k);else grp.push({g:L.g,k:[k]})}
   const div0=g=>['DAGF','DST','ÉTAT CIVIL','BDL'].includes(g);let divTitre=false;
-  const rows=grp.map(G=>{let h='';if(div0(G.g)&&!divTitre){divTitre=true;h+=`<tr><th colspan="6" class="fi-sec">DIVISIONS</th></tr>`}
-    return h+G.k.map((k,j)=>{const L=FI_LIGNES[k],r=(M[k]||[]).map(i=>nm(i.resp)).filter(Boolean),nom=r.length?r.join(', '):fiNom(L);
+  const rows=grp.map(G=>{let h='';if(div0(G.g)&&!divTitre){divTitre=true;h+=`<tr><th colspan="6" class="fi-sec" style="text-align:center">DIVISIONS</th></tr>`}
+    return h+G.k.map((k,j)=>{const L=FI_LIGNES[k],r=(M[k]||[]).map(i=>nm(i.resp)).filter(Boolean),nom=r.join(', ');
       return`<tr>${j===0?`<th rowspan="${G.k.length}" class="fi-g">${esc(G.g)}</th>`:''}<td>${esc(L.l)}</td><td class="fi-n">${esc(nom)}</td><td class="fi-c">${ck(k,'Pour avis')}</td><td class="fi-c">${ck(k,'Pour suivi')}</td><td class="fi-c">${ck(k,'Pour exécution')}</td></tr>`}).join('')}).join('')
    +(0&&autres.length?`<tr><th rowspan="${autres.length}" class="fi-g">AUTRES</th>${autres.map((i,j)=>`${j?'<tr>':''}<td>${esc(div(i.svc)?.nom||'')}</td><td class="fi-n">${esc(nm(i.resp))}</td>${FI_TYPES.slice().reverse().map(t=>`<td class="fi-c">${i.type===t?'<b style="font-size:13pt">✓</b>':''}</td>`).join('')}</tr>`).join('')}`:'');
   const lignes=(t,n)=>t?`<div class="fi-txt">${esc(t).replace(/\n/g,'<br>')}</div>`:'<div class="fi-pt"></div>'.repeat(n);
@@ -3433,7 +3433,8 @@ function fiHtml(e){const v=e?.v||{},I=fiImps(e),M={},autres=[],nm=id=>{const u=S
    <table class="fi-t"><thead><tr><th style="width:17%">AUTORITÉS</th><th style="width:22%">IMPUTATIONS</th><th>RESPONSABLE</th><th style="width:11%">POUR AVIS</th><th style="width:11%">POUR SUIVI</th><th style="width:12%">POUR EXÉCUTION</th></tr></thead><tbody>${rows}</tbody></table>
    <p class="fi-date"><u><b>Date d'imputation</b></u> : ${v.date_imputation?fmtD(v.date_imputation):'.................................'}</p>
    <div class="fi-bas"><div><u><b>INSTRUCTIONS</b></u> :${lignes(v.instruction,4)}</div><div><u><b>DÉLAI DE TRAITEMENT</b></u> :${v.echeance?`<div class="fi-txt">${fmtD(v.echeance)}</div>`:lignes('',4)}</div></div>
-   <div class="fi-obs"><u><b>OBSERVATIONS</b></u> :${lignes('',3)}</div>
+   <div class="fi-obs"><u><b>OBSERVATIONS</b></u> :${lignes('',7)}</div>
+   <div class="fi-visa"><b>Le Maire</b><br><span>(visa et cachet)</span></div>
    <p class="fi-pied">Chaque service imputé renseigne son traitement dans la plateforme (Suivi des tâches). Le circuit du dossier est suivi sur la fiche du courrier.</p></div>`}
 function fiImprimer(id){const e=id?S.entrees.find(x=>x.id===id):null;cmImprimer(fiHtml(e),'a4')}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fi]');if(!b)return;ev.preventDefault();
