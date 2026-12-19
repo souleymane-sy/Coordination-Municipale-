@@ -76,6 +76,13 @@ nav a.navoff{opacity:.45;cursor:not-allowed}nav a.navoff:hover{background:none}n
 
 .cour-imp{margin:14px 0 6px;padding:12px 14px;border-left:4px solid #e08a00}
 
+.cour-frise{margin:0 0 12px;padding:10px 12px;border:1px solid #e3e8ef;border-radius:10px;background:#fafcff}
+.cf-l{display:flex;gap:4px;flex-wrap:wrap}
+.cf-e{flex:1 1 0;min-width:88px;display:flex;gap:6px;align-items:flex-start;padding:6px;border-radius:8px;color:#8a94a3;font-size:12.5px;line-height:1.25}
+.cf-p{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #c9d1dc;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;background:#fff}
+.cf-e.ok{color:#1f6b3d}.cf-e.ok .cf-p{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.cf-e.cur{color:#7a4b00;background:#fff4e0;font-weight:600}.cf-e.cur .cf-p{border-color:#e08a00;color:#e08a00}
+.cour-circ{margin:14px 0 6px;padding:12px 14px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.pcard{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}.pcard img,.pph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none}.pph{display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:700;font-size:26px}td.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.fbar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px}.fbar i{display:block;height:100%;border-radius:3px;background:var(--acc)}html{scroll-padding-top:72px}
 h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:19px}
@@ -3116,7 +3123,7 @@ function vSvcPage(k,p){const C=SVCP[k],x=svpCtx(k);
   let resp=b?(chefBur(b.id)?fullName(chefBur(b.id)):b.responsable||''):(chefDiv(d.id)?fullName(chefDiv(d.id)):d.titulaire||'');
   if(C.equipe&&!b){const L=[resp?resp+(d.chefLibelle?', '+d.chefLibelle:''):''];for(const y of S.burs.filter(y=>y.divisionId===d.id&&!y.parentId).sort((a,c)=>(+a.ordre||0)-(+c.ordre||0))){const n=chefBur(y.id)?fullName(chefBur(y.id)):String(y.responsable||'').trim();if(n)L.push(n+', '+(y.responsableLibelle||y.nom))}resp=L.filter(Boolean).join(' · ')}
   return`<section class="band"><div class="wrap"><h1>${esc(C.t)}</h1><p class="muted">${resp?esc(resp)+' · ':''}${esc(C.intro)} Situation au ${fmtD(t)}.</p>
-   ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${C.extra?C.extra(p):''}${k==='svc-cabinet'?courBloc(p):''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
+   ${btn?`<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${btn}</div>`:''}${C.extra?C.extra(p):''}${k==='svc-cabinet'?courBloc(p):''}${k==='svc-cabinet'||k==='svc-courrier'?courCircuitBloc(p):''}${h}${g?`<h2 style="margin:34px 0 4px">Tableau de bord du service</h2>${g}`:''}</div></section>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-svp]');if(!b)return;ev.preventDefault();const a=b.dataset.svp;
   if(a==='new'){S.cb.svc=b.dataset.d;formEntree(b.dataset.r)}else if(a==='mois'){S.svp=S.svp||{};S.svp.mois=b.dataset.id;render()}});
 
@@ -3379,14 +3386,39 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ci]');if
   if(b.dataset.ci==='plus')$('#coimpL')?.insertAdjacentHTML('beforeend',coimpLigne());else if(b.dataset.ci==='moins')b.closest('.coimp-l')?.remove()});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset?.ci==='svc'){const r=t.closest('.coimp-l')?.querySelector('[data-ci=resp]');if(r)r.innerHTML=coimpOpts(t.value)}});
 
+/* ---------- Circuit du courrier : à quelle étape et chez quel service se trouve le dossier ---------- */
+function courEtat(e){const v=e.v||{},rc=reg('courrier'),ri=reg('instructions'),nm=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''};
+  const imp=courImpute(e),T=[{svc:v.service_impute,resp:v.responsable,t:e,r:rc}].concat((Array.isArray(e.coimp)?e.coimp:[]).map(c=>({svc:c.service,resp:c.responsable,t:S.entrees.find(x=>x.id===c.tache),r:ri})));
+  const clos=x=>x.t&&isClos(x.r,x.t),actif=x=>x.t&&((x.t.notes||[]).length||+(x.t.avancement??x.t.v?.avancement??0)>0||!/^(imput|enregistr|reçu|nouveau|à traiter)/i.test(String(x.t.v?.[x.r?.statut||'statut']||'Imputé')));
+  const lib=x=>`${esc(div(x.svc)?.nom||'Service à préciser')}${x.resp?' ('+esc(nm(x.resp))+')':''}`;
+  const enCours=T.filter(x=>!clos(x)),fini=imp&&T.every(clos),trt=imp&&(fini||T.some(x=>clos(x)||actif(x)));
+  const et=[{l:'Enregistré au Bureau du courrier',d:v.date||e.creeLe,ok:true},{l:'Cabinet du Maire : lecture et imputation',d:v.date_imputation,ok:imp},{l:'Imputé au(x) service(s)',d:v.date_imputation,ok:imp},{l:'En traitement',ok:trt},{l:'Traité',d:v.date_traitement,ok:fini}];
+  const cur=imp?et.reduce((m,x,i)=>x.ok?i:m,0):1;
+  const ou=!imp?'au Cabinet du Maire, en attente d\'imputation (service, responsable et instruction)':fini?'traité et clôturé':(trt?'en traitement chez ':'imputé, en attente de traitement chez ')+enCours.map(lib).join(', ');
+  return{et,cur,ou,fini}}
+function courFrise(e){if(!e||e.registreId!=='courrier'||e.v?.type!=='Arrivée')return'';const s=courEtat(e);
+  return`<div class="cour-frise"><div class="cf-l">${s.et.map((x,i)=>`<div class="cf-e ${x.ok&&!(i===s.cur&&!s.fini)?'ok':''} ${i===s.cur?'cur':''}"><span class="cf-p">${x.ok&&(i!==s.cur||s.fini)?'✓':i+1}</span><span class="cf-t">${esc(x.l)}${x.ok&&x.d?`<br><small>${fmtD(String(x.d).slice(0,10))}</small>`:''}</span></div>`).join('')}</div>
+   <p style="margin:6px 0 0;font-size:14px"><b>Le dossier se trouve actuellement :</b> ${s.ou}.</p></div>`}
+function courCircuitBloc(p){const r=reg('courrier');if(!r)return'';const L=S.entrees.filter(e=>e.registreId==='courrier'&&e.v?.type==='Arrivée').sort((a,b)=>String(b.v?.numero||'').localeCompare(String(a.v?.numero||''),'fr',{numeric:true})).slice(0,40);if(!L.length)return'';
+  return`<details class="card cour-circ" open><summary style="cursor:pointer"><b style="font-size:17px">Circuit des courriers arrivés</b> <span class="muted" style="font-size:13px">où se trouve chaque dossier</span></summary>
+   <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>N°</th><th>Arrivé le</th><th>Expéditeur</th><th>Libellé</th><th>Étape</th><th>Où se trouve le dossier</th><th></th></tr></thead><tbody>${L.map(e=>{const s=courEtat(e),c=s.fini?'c-vert':s.cur<=1?'c-orange':s.cur===2?'':'c-bleu';return`<tr><td><b>${esc(e.v?.numero||e.ref||'')}</b></td><td>${fmtD(e.v?.date)}</td><td>${esc(e.v?.correspondant||'')}</td><td>${esc(String(e.v?.libelle||'').slice(0,80))}</td><td><span class="tag ${c}">${esc(s.et[s.cur].l.split(' :')[0])}</span></td><td style="font-size:13px">${s.ou}</td><td><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button></td></tr>`}).join('')}</tbody></table></div></details>`}
 /* ---------- Fiche du Bureau du courrier : l'imputation saisie par le Cabinet y apparaît (même enregistrement) ---------- */
-function courImpHtml(e){if(!e||e.registreId!=='courrier'||e.v?.type!=='Arrivée')return'';const v=e.v||{},nm=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''};
+function courImpHtml(e){if(!e||e.registreId!=='courrier'||e.v?.type!=='Arrivée')return'';return courFrise(e)+courImpHtml0(e)}
+function courImpHtml0(e){const v=e.v||{},nm=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''};
   if(!courImpute(e))return`<div class="card cour-fiche" style="margin:0 0 12px;padding:10px 12px;font-size:14px;border-left:4px solid #e08a00"><b>Enregistré par le Bureau du courrier au numéro ${esc(v.numero||e.ref||'')}.</b><br>En attente d'imputation : service, responsable et instruction. Le dossier partira dans le suivi des tâches du ou des responsables concernés.</div>`;
   const L=(Array.isArray(e.coimp)?e.coimp:[]).map(c=>`<li>${esc(div(c.service)?.nom||c.service||'')}${c.responsable?' · '+esc(nm(c.responsable)):''}</li>`).join('');
   const l=(t,x)=>x?`<tr><th style="width:38%">${t}</th><td>${x}</td></tr>`:'';
   return`<div class="card cour-fiche" style="margin:0 0 12px;padding:10px 12px;font-size:14px;border-left:4px solid #1f8a4c"><b>Imputé par le Cabinet du Maire</b> · courrier n° ${esc(v.numero||e.ref||'')}
    <table class="stack" style="margin-top:6px"><tbody>${l('Fiche d\'imputation',esc(v.num_imputation||''))}${l('Date d\'imputation',v.date_imputation?fmtD(v.date_imputation):'')}${l('Service imputé',esc(div(v.service_impute)?.nom||v.service_impute||''))}${l('Responsable',esc(nm(v.responsable)))}${l('Instructions du Maire',esc(v.instruction||'').replace(/\n/g,'<br>'))}${l('Délai de traitement',v.echeance?fmtD(v.echeance):'')}${l('Avancement',v.avancement!==''&&v.avancement!=null?esc(v.avancement)+' %':'')}${l('Statut',esc(v.statut||''))}</tbody></table>
-   ${L?`<p style="margin:6px 0 0"><b>Services associés</b></p><ul style="margin:2px 0 0;padding-inline-start:18px">${L}</ul>`:''}</div>`}
+   ${L?`<p style="margin:6px 0 0"><b>Services associés</b></p><ul style="margin:2px 0 0;padding-inline-start:18px">${L}</ul>`:''}${courTraitement(e)}</div>`}
+function courTrtHtml(t,r,titre){if(!t)return`<li><b>${titre}</b> : suivi non accessible sur ce compte.</li>`;const st=t.v?.[r?.statut||'statut']||'',av=t.avancement??t.v?.avancement,N=(t.notes||[]).slice().reverse();
+  return`<li style="margin-bottom:6px"><b>${titre}</b> : ${st?`<span class="tag">${esc(st)}</span>`:''}${av!=null&&av!==''?` ${esc(av)} %`:''}${t.v?.date_traitement?` · traité le ${fmtD(t.v.date_traitement)}`:''}${t.v?.date_realisation?` · réalisé le ${fmtD(t.v.date_realisation)}`:''}
+   ${t.v?.observations?`<br><span class="muted">Observations :</span> ${esc(t.v.observations)}`:''}${t.v?.rapport?`<br><span class="muted">Rapport :</span> ${esc(t.v.rapport)}`:''}
+   ${N.length?`<ul style="margin:2px 0 0;padding-inline-start:18px">${N.map(x=>`<li>${esc(fmt(x.d))} · ${esc(x.qui)} · <b>${esc(x.type)}</b> : ${esc(x.txt)}</li>`).join('')}</ul>`:(!st||/imput|enregistr/i.test(st))&&!av?' <span class="muted">aucun traitement renseigné pour le moment</span>':''}</li>`}
+function courTraitement(e){const v=e.v||{},nm=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''},ri=reg('instructions');
+  const L=[courTrtHtml(e,reg('courrier'),`${esc(div(v.service_impute)?.nom||'Service imputé')}${v.responsable?' · '+esc(nm(v.responsable)):''}`)];
+  for(const c of (Array.isArray(e.coimp)?e.coimp:[]))L.push(courTrtHtml(S.entrees.find(x=>x.id===c.tache),ri,`${esc(div(c.service)?.nom||c.service||'')}${c.responsable?' · '+esc(nm(c.responsable)):''} (service associé)`));
+  return`<p style="margin:8px 0 2px"><b>Traitement par le ou les responsables</b></p><ul style="margin:0;padding-inline-start:18px">${L.join('')}</ul>`}
 {const v0=voirEntree;voirEntree=function(id){v0(id);const e=S.entrees.find(x=>x.id===id),h=courImpHtml(e);if(h)df.querySelector('h2+p')?.insertAdjacentHTML('afterend',h)}}
 /* ---------- Circuit du courrier arrivée : Bureau du courrier (enregistrement, numéro) → Cabinet (Assistante du Maire : imputation après lecture du Maire) ----------
    Un seul enregistrement dans le registre du courrier : le Bureau du courrier saisit les références, le Cabinet complète l'imputation. */
