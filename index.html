@@ -3379,6 +3379,15 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ci]');if
   if(b.dataset.ci==='plus')$('#coimpL')?.insertAdjacentHTML('beforeend',coimpLigne());else if(b.dataset.ci==='moins')b.closest('.coimp-l')?.remove()});
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset?.ci==='svc'){const r=t.closest('.coimp-l')?.querySelector('[data-ci=resp]');if(r)r.innerHTML=coimpOpts(t.value)}});
 
+/* ---------- Fiche du Bureau du courrier : l'imputation saisie par le Cabinet y apparaît (même enregistrement) ---------- */
+function courImpHtml(e){if(!e||e.registreId!=='courrier'||e.v?.type!=='Arrivée')return'';const v=e.v||{},nm=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''};
+  if(!courImpute(e))return`<div class="card cour-fiche" style="margin:0 0 12px;padding:10px 12px;font-size:14px;border-left:4px solid #e08a00"><b>Enregistré par le Bureau du courrier au numéro ${esc(v.numero||e.ref||'')}.</b><br>En attente d'imputation : service, responsable et instruction. Le dossier partira dans le suivi des tâches du ou des responsables concernés.</div>`;
+  const L=(Array.isArray(e.coimp)?e.coimp:[]).map(c=>`<li>${esc(div(c.service)?.nom||c.service||'')}${c.responsable?' · '+esc(nm(c.responsable)):''}</li>`).join('');
+  const l=(t,x)=>x?`<tr><th style="width:38%">${t}</th><td>${x}</td></tr>`:'';
+  return`<div class="card cour-fiche" style="margin:0 0 12px;padding:10px 12px;font-size:14px;border-left:4px solid #1f8a4c"><b>Imputé par le Cabinet du Maire</b> · courrier n° ${esc(v.numero||e.ref||'')}
+   <table class="stack" style="margin-top:6px"><tbody>${l('Fiche d\'imputation',esc(v.num_imputation||''))}${l('Date d\'imputation',v.date_imputation?fmtD(v.date_imputation):'')}${l('Service imputé',esc(div(v.service_impute)?.nom||v.service_impute||''))}${l('Responsable',esc(nm(v.responsable)))}${l('Instructions du Maire',esc(v.instruction||'').replace(/\n/g,'<br>'))}${l('Délai de traitement',v.echeance?fmtD(v.echeance):'')}${l('Avancement',v.avancement!==''&&v.avancement!=null?esc(v.avancement)+' %':'')}${l('Statut',esc(v.statut||''))}</tbody></table>
+   ${L?`<p style="margin:6px 0 0"><b>Services associés</b></p><ul style="margin:2px 0 0;padding-inline-start:18px">${L}</ul>`:''}</div>`}
+{const v0=voirEntree;voirEntree=function(id){v0(id);const e=S.entrees.find(x=>x.id===id),h=courImpHtml(e);if(h)df.querySelector('h2+p')?.insertAdjacentHTML('afterend',h)}}
 /* ---------- Circuit du courrier arrivée : Bureau du courrier (enregistrement, numéro) → Cabinet (Assistante du Maire : imputation après lecture du Maire) ----------
    Un seul enregistrement dans le registre du courrier : le Bureau du courrier saisit les références, le Cabinet complète l'imputation. */
 const COUR_IMP=['num_imputation','date_imputation','service_impute','responsable','instruction','echeance','avancement','urgent'];
@@ -3407,6 +3416,7 @@ function courImputer(id){const r=reg('courrier'),e=S.entrees.find(x=>x.id===id);
 const courApres=r=>{const C=champs(r),i=C.findIndex(f=>f.k==='libelle');return i<0?COUR_IMP:C.slice(i+1).map(f=>f.k)};
 function courFormBureau(id){const r=reg('courrier'),p=profile();if(!r||(id&&courPeutImputer(p)))return;const el=df.elements;
   for(const k of courApres(r)){const i=el['v_'+k],lab=i?.closest('label');if(lab)lab.style.display='none'}
+  if(id){const h=courImpHtml(S.entrees.find(x=>x.id===id));if(h)df.querySelector('.two')?.insertAdjacentHTML('afterend',h)}
   const two=df.querySelector('.two');if(two)two.insertAdjacentHTML('afterend','<p class="muted" style="font-size:14px">Le Bureau du courrier s\'arrête au libellé. Le courrier est remis au Cabinet : l\'Assistante du Maire joint le scan, renseigne la référence et l\'imputation (service, responsable, délai, instructions du Maire) et la suite.</p>');
   if(!id){const o=onSave;onSave=async d=>{const t0=new Date(Date.now()-60000).toISOString(),x=await o(d);if(x===true)setTimeout(()=>{const c=S.entrees.filter(y=>y.registreId==='courrier'&&(y.creeLe||'')>=t0).sort((a,b)=>String(b.creeLe).localeCompare(String(a.creeLe)))[0];if(c&&c.v?.type!=='Départ')toast(`Enregistré par le Bureau du courrier au numéro ${c.v?.numero||c.ref}. En attente d'imputation : service, responsable et instruction. Le dossier partira dans le suivi des tâches du ou des responsables concernés.`,7000)},700);return x}}}
 async function migrCirc(){
