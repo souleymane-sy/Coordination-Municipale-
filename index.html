@@ -466,7 +466,7 @@ function profile(){
 }
 const isAdmin=p=>!!p&&!!S.edit&&(p.roleCode==='SP_COS'||(!p.preview&&!!S.compte&&!!(S.compte.admin||S.compte.proprio)&&!!p.id&&p.id===S.agentId));
 function scopeUsers(p){const n=lvl(p);if(n<=2)return S.users;if(n===3)return S.users.filter(u=>p.divisionId&&u.divisionId===p.divisionId);if(n===4)return S.users.filter(u=>p.bureauId&&u.bureauId===p.bureauId);return S.users.filter(u=>u.id===p.id)}
-function toast(m){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3200)}
+function toast(m,ms){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',ms||3200)}
 function provLogo(sz){return`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" role="img" aria-label="Logo provisoire"><circle cx="50" cy="50" r="48" fill="#0b4f6c"/><circle cx="64" cy="36" r="11" fill="#f2c200"/><path d="M8 62q10-7 21 0t21 0 21 0 21 0v30H8z" fill="#2f8fb5"/><path d="M8 72q10-6 21 0t21 0 21 0 21 0v24H8z" fill="#083b51"/><path d="M24 58h52l-8 8H32z" fill="#00853f"/><path d="M28 58h44" stroke="#f2c200" stroke-width="3"/><path d="M48 58V26l14 26z" fill="#fff"/><text x="50" y="92" font-size="9" fill="#fff" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700">TSM</text></svg>`}
 const logoHtml=sz=>{const l=S.params.logo,u=blobUrl(S.params.logoId);return typeof l==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(l)?`<img src="${esc(l)}" alt="Logo de la Commune" width="${sz}" height="${sz}">`:u?`<img src="${u}" alt="Logo de la Commune" width="${sz}" height="${sz}" style="object-fit:contain">`:`<img src="icons/logo.png" alt="Logo de la Commune" width="${sz}" height="${sz}" style="object-fit:contain">`};
 const scene=`<svg class="scene" viewBox="0 0 640 420" role="img" aria-label="Le littoral de Thiaroye sur Mer : mer, pirogues et soleil">
@@ -3357,6 +3357,28 @@ async function migrDst3(){
   }catch(e){console.warn('migration DST',e);S.migrDs3=false}
 }
 
+/* ---------- co-imputation : un courrier imputé à plusieurs services et responsables ----------
+   Le service et le responsable principaux restent sur le courrier ; chaque service associé reçoit une tâche
+   dans le registre central des tâches imputées (origine Bureau du courrier), liée au courrier. */
+function coimpOpts(svc){const A=S.users.filter(u=>u.statut!=='suspendu'),L=A.filter(u=>svc?u.divisionId===svc:true);for(const u of A)if((u.roleCode==='SP_COS'||u.roleCode==='SM')&&!L.includes(u))L.push(u);return'<option value="">À désigner</option>'+L.map(u=>`<option value="${esc(u.id)}">${esc(fullName(u)+(u.fonction?' · '+u.fonction:''))}</option>`).join('')}
+function coimpLigne(){const D=sortDivs().map(d=>`<option value="${esc(d.id)}">${esc(d.nom)}</option>`).join('');return`<div class="row coimp-l" style="gap:8px;align-items:flex-end;margin:6px 0;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:200px"><span>Service associé</span><select data-ci="svc"><option value="">Choisir</option>${D}</select></label><label style="margin:0;flex:1;min-width:200px"><span>Responsable</span><select data-ci="resp">${coimpOpts('')}</select></label><button type="button" class="sm" data-ci="moins">Retirer</button></div>`}
+function coimpForm(e){const deja=S.entrees.filter(x=>x.lien?.courrier===e.id);
+  const z=df.querySelector('#ferr');if(!z)return;z.insertAdjacentHTML('beforebegin',`<div class="card coimp" style="margin:10px 0;padding:10px 12px"><b>Imputé aussi à d'autres services (co-imputation)</b><p class="muted" style="font-size:13px;margin:2px 0 6px">Le service et le responsable ci-dessus sont les principaux. Chaque service associé reçoit sa propre tâche, avec les mêmes instructions et le même délai, et la renseigne de son côté.</p>
+   ${deja.length?`<p style="font-size:14px;margin:4px 0">Déjà associés : ${deja.map(x=>esc((div(x.v?.service)?.nom||'')+(x.v?.responsable?' ('+fullName(S.users.find(u=>u.id===x.v.responsable))+')':''))).join(' ; ')}</p>`:''}
+   <div id="coimpL"></div><button type="button" class="sm" data-ci="plus">+ Ajouter un service</button></div>`)}
+async function coimpCreer(e){const L=[...df.querySelectorAll('.coimp-l')].map(l=>({svc:l.querySelector('[data-ci=svc]').value,resp:l.querySelector('[data-ci=resp]').value})).filter(x=>x.svc);if(!L.length)return 0;
+  const ri=reg('instructions'),c=S.entrees.find(x=>x.id===e.id)||e;if(!ri)return 0;const now=new Date().toISOString(),qui=fullName(realProfile()),an=todayStr().slice(0,4),pre=(ri.prefixe||'INS')+'-'+an+'-';
+  let max=S.entrees.filter(x=>x.registreId===ri.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0);const faits=[];
+  for(const x of L){const v={};for(const f of champs(ri))v[f.k]='';Object.assign(v,{date_reception:c.v?.date||todayStr(),origine:(champs(ri).find(f=>f.k==='origine')?.o||[]).includes('Bureau du Courrier')?'Bureau du Courrier':'Cabinet du Maire',
+      objet:`Courrier n° ${c.v?.numero||''} de ${c.v?.correspondant||''} : ${c.v?.libelle||''}${c.v?.instruction?'\nInstructions du Maire : '+c.v.instruction:''}`,service:x.svc,responsable:x.resp,date_imputation:c.v?.date_imputation||todayStr(),echeance:c.v?.echeance||'',priorite:c.v?.urgent==='Oui'?'Haute':'Normale',statut:'Imputé',
+      pieces:`Fiche d'imputation n° ${c.v?.num_imputation||''} (co-imputation)`});
+    const r=await S.db.collection('entrees').add({registreId:ri.id,ref:pre+String(++max).padStart(4,'0'),serviceId:x.svc,bureauId:'',v,lien:{courrier:c.id},creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Co-imputation du courrier n° '+(c.v?.numero||'')}]});faits.push({service:x.svc,responsable:x.resp,tache:r.id})}
+  await S.db.doc('entrees/'+c.id).update({coimp:[...(c.coimp||[]),...faits],majLe:now}).catch(()=>{});
+  await log('Création','Courrier',`Co-imputation du courrier n° ${c.v?.numero||''} à ${faits.length} service(s)`);return faits.length}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ci]');if(!b||b.tagName==='SELECT')return;ev.preventDefault();
+  if(b.dataset.ci==='plus')$('#coimpL')?.insertAdjacentHTML('beforeend',coimpLigne());else if(b.dataset.ci==='moins')b.closest('.coimp-l')?.remove()});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset?.ci==='svc'){const r=t.closest('.coimp-l')?.querySelector('[data-ci=resp]');if(r)r.innerHTML=coimpOpts(t.value)}});
+
 /* ---------- Circuit du courrier arrivée : Bureau du courrier (enregistrement, numéro) → Cabinet (Assistante du Maire : imputation après lecture du Maire) ----------
    Un seul enregistrement dans le registre du courrier : le Bureau du courrier saisit les références, le Cabinet complète l'imputation. */
 const COUR_IMP=['num_imputation','date_imputation','service_impute','responsable','instruction','echeance','avancement','urgent'];
@@ -3367,23 +3389,26 @@ function courAImputer(){const r=reg('courrier');if(!r)return[];return S.entrees.
 function courBloc(p){const r=reg('courrier');if(!r||!courPeutImputer(p))return'';const L=courAImputer(),t=todayStr(),ok=!!S.db;
   const j=e=>{const d=String(e.v?.date||e.creeLe||'').slice(0,10);return d?Math.max(0,Math.round((Date.parse(t)-Date.parse(d))/864e5)):0};
   return`<div class="card cour-imp"><h2 style="margin:0 0 6px;font-size:18px">Courriers arrivés à imputer <span class="tag ${L.length?'c-orange':'c-vert'}">${L.length}</span></h2>
-   <p class="muted" style="font-size:14px;margin:0 0 8px">Enregistrés par le Bureau du courrier (numéro automatique). Après lecture du Maire, l'Assistante du Maire renseigne l'imputation : service, responsable, délai et instructions. Le courrier part alors dans le suivi des tâches du responsable.</p>
-   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>N° du courrier</th><th>Arrivé le</th><th>Expéditeur</th><th>Objet</th><th>Nature</th><th>Attente</th><th></th></tr></thead><tbody>${L.map(e=>{const n=j(e);return`<tr><td><b>${esc(e.v?.numero||e.ref||'')}</b></td><td>${fmtD(e.v?.date)}</td><td>${esc(e.v?.correspondant||'')}</td><td>${esc(String(e.v?.libelle||'').slice(0,140))}${e.v?.urgent==='Oui'?' <span class="tag c-rouge">Urgent</span>':''}</td><td>${esc(e.v?.nature||'')}</td><td>${n>1?`<span class="tag c-rouge">${n} jours</span>`:n===1?'<span class="tag c-orange">1 jour</span>':'<span class="tag">Aujourd\'hui</span>'}</td><td><div class="row" style="gap:4px">${ok?`<button class="sm pri" type="button" data-cour="imputer" data-id="${esc(e.id)}">Imputer</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">Aucun courrier en attente d\'imputation.</p>'}</div>`}
+   <p class="muted" style="font-size:14px;margin:0 0 8px">Chaque courrier est enregistré par le Bureau du courrier sous un numéro automatique (numéro du dossier). Il reste en attente d'imputation : service, responsable et instruction. Après lecture du Maire, l'Assistante du Maire renseigne l'imputation et le délai ; le dossier part alors dans le suivi des tâches du ou des responsables concernés.</p>
+   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>N° du courrier</th><th>Arrivé le</th><th>Expéditeur</th><th>Libellé</th><th>Nature</th><th>Situation</th><th></th></tr></thead><tbody>${L.map(e=>{const n=j(e);return`<tr><td><b>${esc(e.v?.numero||e.ref||'')}</b></td><td>${fmtD(e.v?.date)}</td><td>${esc(e.v?.correspondant||'')}</td><td>${esc(String(e.v?.libelle||'').slice(0,140))}${e.v?.urgent==='Oui'?' <span class="tag c-rouge">Urgent</span>':''}</td><td>${esc(e.v?.nature||'')}</td><td style="font-size:13px;min-width:220px">Enregistré par le Bureau du courrier au numéro <b>${esc(e.v?.numero||e.ref||'')}</b>.<br>En attente d'imputation : service, responsable et instruction. ${n>1?`<span class="tag c-rouge">${n} jours</span>`:n===1?'<span class="tag c-orange">1 jour</span>':'<span class="tag">Aujourd\'hui</span>'}</td><td><div class="row" style="gap:4px">${ok?`<button class="sm pri" type="button" data-cour="imputer" data-id="${esc(e.id)}">Imputer</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">Aucun courrier en attente d\'imputation.</p>'}</div>`}
 function courImputer(id){const r=reg('courrier'),e=S.entrees.find(x=>x.id===id);if(!r||!e)return;
-  S.cb.svc=courCab()?.id||S.cb.svc;formEntree('courrier',id);const el=df.elements;
+  S.cb.svc=courCab()?.id||S.cb.svc;S.courImp=1;try{formEntree('courrier',id)}finally{S.courImp=0}const el=df.elements;
   const h=df.querySelector('h2');if(h)h.textContent='Imputation du courrier n° '+(e.v?.numero||e.ref||'');
-  for(const f of champs(r)){const i=el['v_'+f.k];const lab=i?.closest('label');if(!lab)continue;if(!COUR_IMP.includes(f.k)&&f.k!=='statut'&&f.k!=='observations')lab.style.display='none'}
+  for(const f of champs(r)){const i=el['v_'+f.k];const lab=i?.closest('label');if(!lab)continue;if(!courApres(r).includes(f.k))lab.style.display='none'}
   {const bz=el.bureauId?.closest('label');if(bz)bz.style.display='none'}
   const st=el.v_statut;if(st&&/enregistr|transmis/i.test(st.value)){if(![...st.options].some(o=>o.value==='Imputé'))st.add(new Option('Imputé','Imputé'));st.value='Imputé'}
   const di=el.v_date_imputation;if(di&&!di.value)di.value=todayStr();
   for(const k of['service_impute','responsable','echeance','instruction']){const i=el['v_'+k];if(i){i.required=true;i.dataset.req='1'}}
   const ec=el.v_echeance;if(ec&&!ec.value)ec.value=addDays(todayStr(),el.v_urgent?.value==='Oui'?3:15);
   const ni=el.v_num_imputation;if(ni&&!ni.value){const f=champs(r).find(x=>x.k==='num_imputation');if(f)ni.value=autoNext(r,f,{...e.v,type:'Arrivée'})}
+  coimpForm(e);{const o=onSave;onSave=async d=>{const r=await o(d);if(r===true){try{const n=await coimpCreer(e);if(n)toast(`Courrier imputé, et à ${n} service(s) associé(s)`)}catch(x){toast('Co-imputation : '+(x?.message||'erreur'))}}return r}}
   const two=df.querySelector('.two');if(two)two.insertAdjacentHTML('beforebegin',`<div class="card" style="margin:0 0 10px;padding:10px 12px;font-size:14px"><b>Courrier n° ${esc(e.v?.numero||'')}</b> arrivé le ${fmtD(e.v?.date)}${e.v?.reference?' · réf. '+esc(e.v.reference):''}<br>Expéditeur : ${esc(e.v?.correspondant||'')}<br>Objet : ${esc(e.v?.libelle||'')}</div>`)}
 /* formulaire du Bureau du courrier : il enregistre les références seulement, l'imputation revient au Cabinet */
-function courFormBureau(){const r=reg('courrier'),p=profile();if(!r||courPeutImputer(p))return;const el=df.elements;
-  for(const k of COUR_IMP){if(k==='urgent')continue;const i=el['v_'+k],lab=i?.closest('label');if(lab)lab.style.display='none'}
-  const two=df.querySelector('.two');if(two)two.insertAdjacentHTML('afterend','<p class="muted" style="font-size:14px">Le courrier arrivé est transmis au Cabinet : l\'Assistante du Maire renseigne l\'imputation (service, responsable, délai, instructions) après lecture du Maire.</p>')}
+const courApres=r=>{const C=champs(r),i=C.findIndex(f=>f.k==='libelle');return i<0?COUR_IMP:C.slice(i+1).map(f=>f.k)};
+function courFormBureau(id){const r=reg('courrier'),p=profile();if(!r||(id&&courPeutImputer(p)))return;const el=df.elements;
+  for(const k of courApres(r)){const i=el['v_'+k],lab=i?.closest('label');if(lab)lab.style.display='none'}
+  const two=df.querySelector('.two');if(two)two.insertAdjacentHTML('afterend','<p class="muted" style="font-size:14px">Le Bureau du courrier s\'arrête au libellé. Le courrier est remis au Cabinet : l\'Assistante du Maire joint le scan, renseigne la référence et l\'imputation (service, responsable, délai, instructions du Maire) et la suite.</p>');
+  if(!id){const o=onSave;onSave=async d=>{const t0=new Date(Date.now()-60000).toISOString(),x=await o(d);if(x===true)setTimeout(()=>{const c=S.entrees.filter(y=>y.registreId==='courrier'&&(y.creeLe||'')>=t0).sort((a,b)=>String(b.creeLe).localeCompare(String(a.creeLe)))[0];if(c&&c.v?.type!=='Départ')toast(`Enregistré par le Bureau du courrier au numéro ${c.v?.numero||c.ref}. En attente d'imputation : service, responsable et instruction. Le dossier partira dans le suivi des tâches du ou des responsables concernés.`,7000)},700);return x}}}
 async function migrCirc(){
   if(S.migrCi||S.params.migrCirc||!S.paramsOk||!S.loaded.registres||!S.loaded.divs||!isAdmin(realProfile()))return;const r=reg('courrier'),c=courCab();if(!r||!c||!champs(r).find(f=>f.k==='numero')?.auto)return;S.migrCi=true;
   try{const now=new Date().toISOString();let ch=champs(r).map(f=>({...f}));
@@ -3513,7 +3538,7 @@ function autoFix(r,e,nv){
     if(e&&!adm){nv[f.k]=e.v?.[f.k]||autoNext(r,f,nv)}else if(!e&&!adm){nv[f.k]=autoNext(r,f,nv)}else if(!nv[f.k])nv[f.k]=autoNext(r,f,nv)}
 }
 function formEntree(rid,id){
-  formEntree0(rid,id);const r=reg(rid);if(!r)return;agentsFiltres(r);if(rid==='courrier')setTimeout(courFormBureau,0);const A=champs(r).filter(f=>f.auto);if(!A.length)return;
+  formEntree0(rid,id);const r=reg(rid);if(!r)return;agentsFiltres(r);if(rid==='courrier'&&!S.courImp)setTimeout(()=>courFormBureau(id),0);const A=champs(r).filter(f=>f.auto);if(!A.length)return;
   const adm=isAdmin(realProfile()),el=df.elements,e=id?S.entrees.find(x=>x.id===id):null;
   const vals=()=>{const v={};for(const f of champs(r)){const i=el['v_'+f.k];if(i)v[f.k]=i.value}return v};
   const maj=()=>{if(e)return;const v=vals();for(const f of A){const i=el['v_'+f.k];if(i&&autoOk(f,v))i.value=autoNext(r,f,v)}};
