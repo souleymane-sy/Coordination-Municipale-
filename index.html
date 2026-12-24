@@ -434,7 +434,12 @@ dialog .two>.pj-ch{grid-column:1/-1;padding:8px 10px 10px;border:1px solid color
 .pj-ch .pj-b{position:relative;display:inline-flex;align-items:center;margin:2px 0;cursor:pointer}.pj-ch .pj-b input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;min-height:0}.pj-ch .pj-b:focus-within{outline:3px solid var(--sea);outline-offset:2px}.pj-ch small{display:block;margin-top:5px;font-size:12px}
 .pj-tete{display:grid;gap:8px;margin:12px 0;padding:10px 12px;border-left:5px solid var(--sea);border-radius:9px;background:color-mix(in srgb,var(--sea) 8%,var(--card,var(--bg)))}
 .pj-l u{color:var(--sea);font-weight:700}
-td .row:has(.pj-l){flex-wrap:wrap}
+td .row:has(.pj-v){flex-wrap:wrap}td .pj-l{min-width:9em}
+/* bouton des listes : toujours sur une ligne, bleu pour ne pas le confondre avec « Voir » (la fiche) */
+.pj-v,td a.btn.sm[target=_blank]{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+button.pj-v{background:#1a5fa0;border-color:#1a5fa0;color:#fff;font-weight:700}button.pj-v:hover{background:#134a7e;color:#fff}
+/* tableaux plus larges que l'écran : la colonne des boutons reste visible à droite */
+@media(min-width:601px){.scroll:has(td .pj-v)>table.stack{overflow:clip}.scroll:has(td .pj-v) table.stack tr>:last-child{position:sticky;right:0;z-index:1;box-shadow:-6px 0 8px -7px rgba(0,0,0,.35)}.scroll:has(td .pj-v) table.stack tbody tr:nth-child(odd)>td:last-child{background:var(--card)}}
 /* ---------- mise en forme des formulaires et pages de travail (2026-12-20) ---------- */
 dialog form>h2{border-bottom:3px solid var(--sea);padding-bottom:8px;margin-top:0}
 dialog .two{gap:10px 12px}
@@ -2162,7 +2167,7 @@ const pjTous=(e,horsCol)=>{const r=reg(e?.registreId);if(!r)return[];const A=[];
   return A.filter((x,i)=>A.findIndex(y=>y.id===x.id)===i)};
 const pjNote=x=>pjList(x?.pj).length?`<div style="margin:4px 0 6px">${pjHtml(x.pj)}</div>`:'';
 /* Dans les listes et calendriers : un fichier s'ouvre d'un clic ; s'il y en a plusieurs, la fiche les montre tous. */
-const pjMarque=(e,multi)=>{const L=pjTous(e,multi);return!L.length?'':L.length===1?` <button class="sm pj-l" type="button" data-pj="${esc(L[0].id)}" data-pjn="${esc(pjNom(L[0],0))}" title="${esc(pjNom(L[0],0))}">📎 Voir le fichier</button>`:` <button class="sm pj-l" type="button" data-a="voirentree" data-id="${esc(e.id)}">📎 Voir les ${L.length} fichiers</button>`};
+const pjMarque=(e,multi)=>{const L=pjTous(e,multi);return!L.length?'':L.length===1?` <button class="sm pj-v" type="button" data-pj="${esc(L[0].id)}" data-pjn="${esc(pjNom(L[0],0))}" title="${esc(pjNom(L[0],0))}">📎 Voir le fichier</button>`:` <button class="sm pj-v" type="button" data-a="voirentree" data-id="${esc(e.id)}">📎 Voir les ${L.length} fichiers</button>`};
 /* En tête de la fiche : les fichiers d'abord, pour relire le courrier sans chercher. */
 const pjTete=e=>{const L=pjTous(e);return L.length?`<div class="pj-tete"><b>Fichier${L.length>1?'s':''} joint${L.length>1?'s':''} : cliquez sur « Voir » pour lire</b>${pjHtml(L)}</div>`:''};
 function pjChamp(f,v){const L=pjList(v);
@@ -2219,7 +2224,7 @@ async function migrTel(){
   }catch(e){console.warn('migration téléphone',e);S.migrT=false}
 }
 
-function valHtml(f,v){if(f.t==='fichier'&&(f.multi||Array.isArray(v)))return pjHtml(v);if(f.t==='fichier'&&v){const u=blobUrl(v);return u?`<a class="btn sm" href="${u}" target="_blank" rel="noopener">📎 Voir le fichier</a>`:pjLien({id:v,n:'Voir le fichier'},0)}
+function valHtml(f,v){if(f.t==='fichier'&&(f.multi||Array.isArray(v)))return pjHtml(v);if(f.t==='fichier'&&v){const u=blobUrl(v);return u?`<a class="btn sm" href="${u}" target="_blank" rel="noopener">📎 Voir le fichier</a>`:`<button class="sm pj-v" type="button" data-pj="${esc(v)}" data-pjn="${esc(String(f.l||'').replace(/\s*\(.*$/,''))}">📎 Voir le fichier</button>`}
   if(f.t==='telephone'&&v)return telHtml(v);return esc(fmtVal(f,v))}
 /* ---------- bilan du PDC (réalisations physiques et financières) ---------- */
 const pdcAxe=s=>String(s||'').replace(/\s*[—–]\s*/g,' : ');
@@ -4344,7 +4349,7 @@ function courFrise(e){if(!e||e.registreId!=='courrier'||e.v?.type!=='Arrivée')r
    <p style="margin:6px 0 0;font-size:14px"><b>Le dossier se trouve actuellement :</b> ${s.ou}.</p></div>`}
 function courCircuitBloc(p){const r=reg('courrier');if(!r)return'';const L=S.entrees.filter(e=>e.registreId==='courrier'&&e.v?.type==='Arrivée').sort((a,b)=>String(b.v?.numero||'').localeCompare(String(a.v?.numero||''),'fr',{numeric:true})).slice(0,40);if(!L.length)return'';
   return`<details class="card cour-circ" open><summary style="cursor:pointer"><b style="font-size:17px">Circuit des courriers arrivés</b> <span class="muted" style="font-size:13px">où se trouve chaque dossier</span></summary>
-   <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>N°</th><th>Arrivé le</th><th>Expéditeur</th><th>Libellé</th><th>Étape</th><th>Où se trouve le dossier</th><th></th></tr></thead><tbody>${L.map(e=>{const s=courEtat(e),c=s.fini?'c-vert':s.att?'c-orange':s.trt?'c-bleu':'';return`<tr><td><b>${esc(e.v?.numero||e.ref||'')}</b></td><td>${fmtD(e.v?.date)}</td><td>${esc(e.v?.correspondant||'')}</td><td>${esc(String(e.v?.libelle||'').slice(0,80))}</td><td><span class="tag ${c}">${esc(s.et[s.cur].l.split(' :')[0])}</span></td><td style="font-size:13px">${s.ou}</td><td><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${pjMarque(e)}</td></tr>`}).join('')}</tbody></table></div></details>`}
+   <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>N°</th><th>Arrivé le</th><th>Expéditeur</th><th>Libellé</th><th>Étape</th><th>Où se trouve le dossier</th><th></th></tr></thead><tbody>${L.map(e=>{const s=courEtat(e),c=s.fini?'c-vert':s.att?'c-orange':s.trt?'c-bleu':'';return`<tr><td><b>${esc(e.v?.numero||e.ref||'')}</b></td><td>${fmtD(e.v?.date)}</td><td>${esc(e.v?.correspondant||'')}</td><td>${esc(String(e.v?.libelle||'').slice(0,80))}</td><td><span class="tag ${c}">${esc(s.et[s.cur].l.split(' :')[0])}</span></td><td style="font-size:13px">${s.ou}</td><td><div class="row" style="gap:4px"><button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${pjMarque(e)}</div></td></tr>`}).join('')}</tbody></table></div></details>`}
 /* ---------- Fiche du Bureau du courrier : l'imputation saisie par le Cabinet y apparaît (même enregistrement) ---------- */
 function courImpHtml(e){if(!e||e.registreId!=='courrier'||e.v?.type!=='Arrivée')return'';return fiBoutons(e)+courFrise(e)+courImpHtml0(e)+courToursHtml(e)}
 function courImpHtml0(e){const v=e.v||{},nm=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''};
