@@ -434,6 +434,7 @@ dialog .two>label>span:first-child{color:var(--fc);font-size:12.5px;font-weight:
 dialog .two>label:nth-of-type(6n+1){--fc:#1a5fa0}dialog .two>label:nth-of-type(6n+2){--fc:#2e7d32}dialog .two>label:nth-of-type(6n+3){--fc:#c05a00}
 dialog .two>label:nth-of-type(6n+4){--fc:#6a3d9a}dialog .two>label:nth-of-type(6n+5){--fc:#0e7c86}dialog .two>label:nth-of-type(6n){--fc:#b3201c}
 dialog .two>label input,dialog .two>label select,dialog .two>label textarea{background:var(--card,var(--bg))}
+dialog .tel2{display:flex;flex-wrap:wrap;gap:8px}dialog .tel2 input{flex:1 1 150px;min-width:0;width:auto}dialog .two>label .tel2+small{display:block;margin-top:5px;font-size:12px;font-weight:400}
 dialog .two>label small,dialog .two>label .muted{text-transform:none;letter-spacing:0}
 dialog .two>h3{margin:12px 0 0!important;padding:7px 12px;border-radius:8px;background:var(--sea);color:#fff;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
 dialog .two>h3+label,dialog .two>h3+label+label{margin-top:2px}
@@ -1130,7 +1131,7 @@ function formDocStatut(k){
 }
 
 /* ---------- cahiers de bord ---------- */
-const TYPESCH=[['texte','Texte court'],['texte_long','Texte long'],['date','Date'],['heure','Heure'],['nombre','Nombre'],['montant','Montant (FCFA)'],['pourcent','Pourcentage'],['liste','Liste de choix'],['oui_non','Oui ou non'],['agent','Agent'],['service','Service'],['ligne_recette','Ligne budgétaire de recette (BP)'],['ligne_depense','Ligne budgétaire de dépense (BP)'],['telephone','Téléphone'],['fichier','Fichier joint (scan, PDF, photo)']];
+const TYPESCH=[['texte','Texte court'],['texte_long','Texte long'],['date','Date'],['heure','Heure'],['nombre','Nombre'],['montant','Montant (FCFA)'],['pourcent','Pourcentage'],['liste','Liste de choix'],['oui_non','Oui ou non'],['agent','Agent'],['service','Service'],['ligne_recette','Ligne budgétaire de recette (BP)'],['ligne_depense','Ligne budgétaire de dépense (BP)'],['telephone','Téléphone (deux numéros)'],['fichier','Fichier joint (scan, PDF, photo)']];
 const todayStr=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Dakar'});
 const addDays=(x,n)=>{const d=new Date(x+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const reg=id=>S.registres.find(r=>r.id===id);
@@ -1214,12 +1215,12 @@ function formEntree0(rid,id){
   const V={};for(const k in vals)V['v_'+k]=vals[k];V.bureauId=e?.bureauId||(n===4?p.bureauId:'');
   const users0=S.users.filter(u=>u.statut!=='suspendu'&&(u.divisionId===svc||lvl(u)<=2||!svc));
   const users=r.imputation||r.portee==='central'?S.users.filter(u=>u.statut!=='suspendu'):users0;
-  const F=champs(r).map(f=>({k:'v_'+f.k,l:esc(f.l)+(f.t==='fichier'&&e?.v?.[f.k]?' (laisser vide pour garder le fichier actuel)':f.t==='telephone'?' (77 777 77 77)':''),req:!!f.req,w:f.t==='texte_long',si:f.si?.k?{k:'v_'+f.si.k,v:f.si.v}:null,
+  const F=champs(r).map(f=>({k:'v_'+f.k,l:esc(f.l)+(f.t==='fichier'&&e?.v?.[f.k]?' (laisser vide pour garder le fichier actuel)':''),req:!!f.req,w:f.t==='texte_long',si:f.si?.k?{k:'v_'+f.si.k,v:f.si.v}:null,
     t:{texte_long:'area',date:'date',heure:'time',nombre:'number',montant:'number',pourcent:'number',telephone:'tel',fichier:'file'}[f.t]||(['liste','oui_non','agent','service','ligne_recette','ligne_depense'].includes(f.t)?'select':'text'),
     o:f.t==='ligne_recette'?ligRecOpts():f.t==='ligne_depense'?ligDepOpts():f.t==='liste'?(f.o||[]).map(x=>[x,x]):f.t==='oui_non'?[['Oui','Oui'],['Non','Non']]:f.t==='agent'?users.map(u=>[u.id,fullName(u)+(u.fonction?' · '+u.fonction:'')]):f.t==='service'?(n===3?divOpts().filter(o=>o[0]===p.divisionId):divOpts()):[],e:f.req?null:''}));
   if(r.portee!=='central'&&n<=3)F.push({k:'bureauId',l:'Bureau concerné',t:'select',o:burOpts(svc),e:'Aucun',w:1});
   openForm(`${e?'Modifier':'Nouvelle entrée'} · ${esc(r.nom)}${e?' · '+esc(e.ref):''}`,F,V,async v=>{
-    const nv={};for(const f of champs(r)){let x=v['v_'+f.k]??'';if(f.t==='fichier'){x=x&&x.size?(await CM.assets.upload(x)).id:(e?.v?.[f.k]||'')}if(f.t==='telephone')x=fmtTel(x);if(f.si?.k&&String(v['v_'+f.si.k]??'')!==String(f.si.v))x='';if(['nombre','montant','pourcent'].includes(f.t)&&x!=='')x=+x;nv[f.k]=x}
+    const nv={};for(const f of champs(r)){let x=v['v_'+f.k]??'';if(f.t==='fichier'){x=x&&x.size?(await CM.assets.upload(x)).id:(e?.v?.[f.k]||'')}if(f.si?.k&&String(v['v_'+f.si.k]??'')!==String(f.si.v))x='';if(['nombre','montant','pourcent'].includes(f.t)&&x!=='')x=+x;nv[f.k]=x}
     autoFix(r,e,nv);let serviceId=svc;if(r.portee==='central'){const sf=champs(r).find(f=>f.t==='service');if(sf&&nv[sf.k])serviceId=nv[sf.k]}
     if(!serviceId)return'Choisissez le service concerné.';
     if(n===3&&serviceId!==p.divisionId)return'Vous ne pouvez enregistrer que pour votre service.';
@@ -1656,7 +1657,7 @@ async function migrOrg4(){
   }catch(e){console.warn('migration cabinet',e);S.migrO4=false}
 }
 async function migrations(){
-  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();migrAcces();migrDep2();migrUrbDst();migrDst3();migrCirc();migrCirc2();migrReimp();migrMjsc();migrMjsc2();migrAdmSync();migrFiches();migrUrbActe();migrUrbActe2();migrCarb();migrDemol();migrDocs2612();migrBdl2();balPublie();
+  migrBdl();migrCos();migrOrg2();migrOrg3();migrOrg4();migrSuivi();migrRecettes();migrDepenses();migrUrb();migrTel();migrContact();migrCtb();migrCtb2();migrCtb3();migrPj();migrPj2();migrCtb4();migrCtb5();migrAuto();migrCahiers2();migrCab2();migrCos2();migrCab3();migrAcces();migrDep2();migrUrbDst();migrDst3();migrCirc();migrCirc2();migrReimp();migrMjsc();migrMjsc2();migrAdmSync();migrFiches();migrUrbActe();migrUrbActe2();migrCarb();migrDemol();migrDocs2612();migrBdl2();balPublie();
   if(S.migr||!S.paramsOk||!S.loaded.presentation||!S.loaded.users||!isAdmin(realProfile()))return;
   if(!S.presentation.length)return;
   if(S.params.migrSmDagf&&S.params.migrSaisieRec&&S.params.migrOrdre2)return;S.migr=true;
@@ -1975,7 +1976,7 @@ function urbCfgForm(){const c=urbCfg(),r=reg('urbanisme'),T=(champs(r||{}).find(
     {k:'h2',t:'h',l:'Arrêté du Maire'},{k:'visasMaire',l:'Visas (une ligne par « Vu … »)',t:'area',w:1},{k:'articles',l:'Articles 2 et suivants (un article par ligne, numérotés automatiquement)',t:'area',w:1},{k:'ampliations',l:'Ampliations (une par ligne)',t:'area'},{k:'maireNom',l:'Nom du Maire'},
     {k:'h3',t:'h',l:'Commun aux actes'},{k:'bureau',l:'Bureau (sous « Division des services techniques »)',w:1},{k:'ville',l:'Lieu de signature (« … , le »)'},
     {k:'h4',t:'h',l:'Imputation budgétaire par type d\'acte'},...T.map((t,i)=>({k:'imp'+i,l:t})),
-    {k:'h5',t:'h',l:'Déclaration de taxe d\'urbanisme'},{k:'delib',l:'Texte de la délibération (sous le titre)',t:'area',w:1},{k:'telUrb',l:'Téléphones du service'},{k:'imputTaxe',l:'Imputation'},
+    {k:'h5',t:'h',l:'Déclaration de taxe d\'urbanisme'},{k:'delib',l:'Texte de la délibération (sous le titre)',t:'area',w:1},{k:'telUrb',l:'Téléphones du service',t:'tel'},{k:'imputTaxe',l:'Imputation'},
     {k:'tHab',l:'Habitation, rez-de-chaussée (F CFA/m²)',t:'number'},{k:'tCom',l:'Commercial, rez-de-chaussée (F CFA/m²)',t:'number'},{k:'tEtHab',l:'Habitation, par étage (F CFA/m²)',t:'number'},{k:'tEtCom',l:'Commercial, par étage (F CFA/m²)',t:'number'}],
    {...c,tHab:c.tarifs.hab,tCom:c.tarifs.com,tEtHab:c.tarifs.etHab,tEtCom:c.tarifs.etCom,...Object.fromEntries(T.map((t,i)=>['imp'+i,c.imput?.[t]||''])),...Object.fromEntries(T.map((t,i)=>['mod'+i,c.modeles?.[t]||'dst']))},async v=>{const imput={},modeles={};
     T.forEach((t,i)=>{if(String(v['imp'+i]||'').trim())imput[t]=String(v['imp'+i]).trim();modeles[t]=v['mod'+i]||'dst'});const D={...URB_DEF,...urbRep()};
@@ -2096,8 +2097,51 @@ async function migrUrb(){
   }catch(e){console.warn('migration urbanisme',e);S.migrU=false}
 }
 
-/* Mise en forme du téléphone pendant la saisie */
-document.addEventListener('input',e=>{const i=e.target;if(i.type!=='tel'||!i.form)return;const d=i.value.replace(/\D/g,'').slice(0,9);if(i.value.startsWith('+'))return;i.value=[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ')});
+/* ---------- contacts : deux numéros, Sénégal (mobile et fixe) et étranger ----------
+   Les deux numéros sont gardés dans le même champ, séparés par « / » : les numéros déjà enregistrés restent valables. */
+const TEL_IND2='20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48 49 51 52 53 54 55 56 57 58 60 61 62 63 64 65 66 81 82 84 86 90 91 92 93 94 95 98'.split(' ');
+const TEL_AIDE='Sénégal : 77 123 45 67 ou 33 800 00 00. Autre pays : + et l\'indicatif, par exemple +33 6 12 34 56 78.';
+const telF9=d=>d.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');
+function telUn(v){const s=String(v??'').trim();if(!s||/[a-zà-ÿ@]/i.test(s))return s;
+  let d=s.replace(/\D/g,''),int=s.replace(/^\(/,'').startsWith('+');if(!int&&d.startsWith('00')){int=true;d=d.slice(2)}
+  if(d.length===12&&d.startsWith('221'))return'+221 '+telF9(d.slice(3));
+  if(!int)return d.length===9?telF9(d):s;
+  const n=/^[17]/.test(d)?1:TEL_IND2.includes(d.slice(0,2))?2:3,r=d.slice(n);if(!r)return'+'+d;
+  const g=n===1&&r.length===10?r.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'):(r.length%2?r[0]+' ':'')+r.slice(r.length%2).replace(/(\d{2})(?=\d)/g,'$1 ');
+  return'+'+d.slice(0,n)+' '+g}
+/* Sépare deux numéros écrits ensemble (« / », « ; », virgule, « ou », ou deux fois 9 chiffres). Un texte non reconnu reste entier. */
+function telSplit(v){const s=String(v??'').trim();if(!s)return[];const n=x=>x.replace(/\D/g,'').length;
+  const P=s.split(/\s*[\/;,|\n]+\s*|\s+(?:ou|et|-|–)\s+/i).map(x=>x.trim()).filter(Boolean);if(P.length>1&&P.every(x=>n(x)>=7))return P;
+  const d=s.replace(/\D/g,'');if(d.length===18&&/^[37]/.test(d)&&/^[37]/.test(d.slice(9))&&!/[a-z+]/i.test(s))return[d.slice(0,9),d.slice(9)];
+  return[s]}
+function fmtTel(v){return telSplit(v).map(telUn).join(' / ')}
+function telErr(v){const s=String(v??'').trim();if(!s)return'';const d=s.replace(/\D/g,''),int=/^\(?\+/.test(s)||d.startsWith('00'),n=d.replace(/^00/,'');
+  if(!/[a-zà-ÿ@]/i.test(s)&&(n.startsWith('221')&&(int||n.length===12)?n.length===12:int?n.length>=8&&n.length<=15:d.length===9))return'';
+  return`Le numéro « ${s} » n'est pas reconnu. ${TEL_AIDE}`}
+const telHtml=v=>telSplit(v).map(x=>{const t=telUn(x);return/[a-zà-ÿ@]/i.test(t)?esc(t):`<a href="tel:${esc(t.replace(/[^\d+]/g,''))}" style="white-space:nowrap">${esc(t)}</a>`}).join(' / ');
+/* Champ de saisie : deux cases. À l'enregistrement, telLit réunit les deux cases dans data[nom]. */
+function telChamp(k,val,req){const[a,...b]=telSplit(val).map(telUn),z=[a||'',b.join(' / ')];
+  return`<span class="tel2">${z.map((x,i)=>`<input name="${k}${i?'__2':''}" type="tel" data-tel="${i+1}" data-avant="${esc(x)}" value="${esc(x)}" autocomplete="off" aria-label="${i?'Deuxième':'Premier'} numéro" placeholder="${i?'2e numéro (facultatif)':'1er numéro'}"${req&&!i?' required':''}>`).join('')}</span><small class="muted">${TEL_AIDE}</small>`}
+function telLit(form,data){for(const i of form.querySelectorAll('input[data-tel="1"]')){if(i.disabled)continue;const j=form.elements[i.name+'__2'],N=[];
+    for(const x of[i,j]){const s=x.value.trim();if(!s)continue;if(s!==x.dataset.avant){const er=telErr(s);if(er){x.focus();return er}}N.push(s===x.dataset.avant?s:telUn(s))}
+    delete data[i.name+'__2'];data[i.name]=[...new Set(N)].join(' / ')}
+  return''}
+/* Mise en forme pendant la saisie : seulement les numéros du Sénégal, curseur en fin de case. Le reste est laissé tel qu'il est tapé. */
+document.addEventListener('input',e=>{const i=e.target;if(i.type!=='tel'||!i.form||e.inputType?.startsWith('delete')||i.selectionStart!==i.value.length||!/^[37][\d\s.\-]*$/.test(i.value))return;
+  const d=i.value.replace(/\D/g,'');i.value=d.length>9?d:[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ')});
+/* En quittant la case : mise en forme complète ; deux numéros collés dans la première case se répartissent. */
+document.addEventListener('change',e=>{const i=e.target;if(!i.dataset?.tel||!i.form)return;const P=telSplit(i.value),j=i.form.elements[i.name+'__2'];
+  if(i.dataset.tel==='1'&&P.length===2&&j&&!j.value.trim()){i.value=telUn(P[0]);j.value=telUn(P[1])}else i.value=P.map(telUn).join(' / ')});
+/* Registres : les champs « Contact » ou « Téléphone » encore en texte libre deviennent des champs à deux numéros (une seule fois, valeurs gardées). */
+async function migrContact(){
+  if(S.migrCt2n||S.params.migrContact||!S.params.migrTel||!S.params.migrPj||!S.params.migrUrbActe||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length)return;S.migrCt2n=true;
+  try{for(const r of S.registres){let mod=false;const tel=champs(r).some(f=>f.t==='telephone');
+      const ch=champs(r).flatMap(f=>{if(f.t!=='texte'||!/^\s*(contact|t[ée]l[ée]phone|(n°|num[ée]ro)s?\s+de\s+t[ée]l)/i.test(f.l||''))return f;
+        if(/courriel|mail/i.test(f.l)){mod=true;const c={...f,l:'Courriel ou autre contact'};return tel?c:[{k:'telephone',l:'Contact (téléphone)',t:'telephone',req:0,tab:0},c]}mod=true;return{...f,t:'telephone'}});
+      if(mod)await S.db.doc('registres/'+r.id).update({champs:ch,majLe:new Date().toISOString()})}
+    await S.db.doc('parametres/commune').update({migrContact:new Date().toISOString()});
+  }catch(e){console.warn('migration contacts',e);S.migrCt2n=false}
+}
 async function migrTel(){
   if(S.migrT||S.params.migrTel||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile())||!S.registres.length)return;S.migrT=true;
   const tel={k:'telephone',l:'Téléphone',t:'telephone',req:0,tab:0},pj={k:'piece_jointe',l:'Pièce jointe (scan du courrier ou du document)',t:'fichier',req:0,tab:1};
@@ -2110,9 +2154,8 @@ async function migrTel(){
   }catch(e){console.warn('migration téléphone',e);S.migrT=false}
 }
 
-function fmtTel(v){const d=String(v||'').replace(/\D/g,'');const f=x=>x.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');if(d.length===9)return f(d);if(d.length===12&&d.startsWith('221'))return'+221 '+f(d.slice(3));return String(v||'').trim()}
 function valHtml(f,v){if(f.t==='fichier'&&v){const u=blobUrl(v);return u?`<a class="btn sm" href="${u}" target="_blank" rel="noopener">📎 Voir le fichier</a>`:'<span class="muted">📎 Fichier joint</span>'}
-  if(f.t==='telephone'&&v)return`<a href="tel:${esc(String(v).replace(/\s/g,''))}">${esc(fmtTel(v))}</a>`;return esc(fmtVal(f,v))}
+  if(f.t==='telephone'&&v)return telHtml(v);return esc(fmtVal(f,v))}
 /* ---------- bilan du PDC (réalisations physiques et financières) ---------- */
 const pdcAxe=s=>String(s||'').replace(/\s*[—–]\s*/g,' : ');
 function pdcBars(items){
@@ -2253,7 +2296,7 @@ function ctBody(p){
   const kp=`<div class="grid">${kpiCard('Contribuables',String(all.length),t,'#2370cd','▤')}${kpiCard(cf.mens?'Taxe due à ce jour':'Taxes dues (titres)',nf(S0('attD')),cf.mens?'FCFA, mois échus de '+an:'FCFA, année '+an,'#2370cd','◆')}${kpiCard('Encaissé',nf(S0('enc')),'Taux : '+(ftx(tx(S0('enc'),S0('attD')))||'0 %'),'#2e9d63','✓')}${kpiCard('Reste à recouvrer',nf(S0('reste')),ret+' en retard, '+rel+' à relancer','#c62828','!')}</div>`;
   const head=`<th>Code</th><th>Contact</th><th>Nature</th><th>Personne</th><th>Responsable</th><th>Adresse</th><th>${cf.mens?'Taxe due (par mois)':'Taxe due'}</th>${extra.map(f=>`<th>${esc(f.l)}</th>`).join('')}${cf.mens?`<th>Mois payés en ${an}</th>`:'<th>Payé</th><th>Reste</th>'}<th>Situation</th><th>Relances</th><th></th>`;
   const mois=c=>`<div class="ctm">${CT_MOIS.map((m,i)=>{const n=i+1,ok=c.payes.has(n),du=n>=c.deb&&n<=c.fin;return`<span class="${ok?'ok':du?'ko':n===c.cour?'co':n<c.deb?'na':'fu'}" title="${m} : ${ok?'payé':du?'impayé':n===c.cour?'à payer avant le '+c.cf.jour:n<c.deb?'non assujetti':'à venir'}">${m.slice(0,1)}</span>`}).join('')}</div>`;
-  const rows=L.map(({e,c})=>{const v=e.v||{};return`<tr><td style="white-space:nowrap"><a href="#contribuables" data-ct="voir" data-id="${esc(e.id)}"><b>${esc(v.code||'')}</b></a></td><td style="white-space:nowrap">${v.telephone?`<a href="tel:${esc(String(v.telephone).replace(/\s/g,''))}">${esc(v.telephone)}</a>`:''}</td><td><b>${esc(v.nature||'')}</b></td><td>${esc(v.personne||'')}${v.ninea?`<br><span class="muted" style="font-size:12px">NINEA ${esc(v.ninea)}</span>`:''}</td><td>${esc(v.responsable||'')}</td><td>${esc(v.adresse||'')}${v.zone?`<br><span class="muted" style="font-size:12px">Zone : ${esc(v.zone)}</span>`:''}</td><td class="num">${nf(c.m)}</td>${extra.map(f=>`<td>${valHtml(f,v[f.k])}</td>`).join('')}
+  const rows=L.map(({e,c})=>{const v=e.v||{};return`<tr><td style="white-space:nowrap"><a href="#contribuables" data-ct="voir" data-id="${esc(e.id)}"><b>${esc(v.code||'')}</b></a></td><td style="white-space:nowrap">${telHtml(v.telephone).replace(' / ','<br>')}</td><td><b>${esc(v.nature||'')}</b></td><td>${esc(v.personne||'')}${v.ninea?`<br><span class="muted" style="font-size:12px">NINEA ${esc(v.ninea)}</span>`:''}</td><td>${esc(v.responsable||'')}</td><td>${esc(v.adresse||'')}${v.zone?`<br><span class="muted" style="font-size:12px">Zone : ${esc(v.zone)}</span>`:''}</td><td class="num">${nf(c.m)}</td>${extra.map(f=>`<td>${valHtml(f,v[f.k])}</td>`).join('')}
     ${cf.mens?`<td>${mois(c)}<span class="muted" style="font-size:12px">${nf(c.enc)} encaissés${c.reste?', reste '+nf(c.reste):''}</span></td>`:`<td class="num">${nf(c.enc)}${c.der?`<br><span class="muted" style="font-size:12px">le ${fmtD(c.der)}</span>`:''}</td><td class="num"><b>${nf(c.reste)}</b></td>`}
     <td><span class="tag ${c.et[1]}">${esc(c.et[0])}</span></td><td class="num">${c.R.length}${c.derR?`<br><span class="muted" style="font-size:12px">${fmtD(c.derR)}</span>`:''}</td>
     <td><div class="row" style="gap:4px;flex-wrap:nowrap">${recDroit(p,'pay')?`<button class="sm pri" type="button" data-ct="pay" data-id="${esc(e.id)}">Encaisser</button>`:''}${recDroit(p,'rel')?`<button class="sm" type="button" data-ct="rel" data-id="${esc(e.id)}">Relancer</button>`:''}${recDroit(p,'plaque')?`<button class="sm" type="button" data-ct="plaque" data-id="${esc(e.id)}" title="${e.plaqueLe?'Plaque imprimée le '+fmtD(String(e.plaqueLe).slice(0,10)):'Plaque pas encore imprimée'}">Plaque${e.plaqueLe?' ✓':''}</button>`:''}<button class="sm" type="button" data-ct="voir" data-id="${esc(e.id)}">Fiche</button></div></td></tr>`}).join('');
@@ -2772,7 +2815,7 @@ function mpBcForm(id){
   const rows=L.map((l,i)=>mpBcLigne(i,l)).join('');
   onSave=async f=>{const lignes=[];for(let i=0;i<200;i++){if(!(('l_des_'+i) in f))continue;const x={des:f['l_des_'+i]||'',u:f['l_u_'+i]||'',q:f['l_q_'+i]===''?'':+f['l_q_'+i],pu:f['l_pu_'+i]===''?'':+f['l_pu_'+i]};if(x.des||x.q||x.pu)lignes.push(x)}
     if(!lignes.length)return'Ajoutez au moins une ligne de commande.';if(!f.fournisseur)return'Indiquez le fournisseur.';
-    const d={exercice:+f.exercice||+mpAn(),date:f.date||todayStr(),objet:f.objet||'',nature:f.nature||'Fournitures',ligne:f.ligne||'',engagement:f.engagement||'',credit:f.credit===''?'':+f.credit,fournisseur:f.fournisseur,ninea:f.ninea||'',adresse:f.adresse||'',delai:f.delai||'',lieu:f.lieu||'',tva:f.tva||'Oui',marcheId:f.marcheId||'',statut:f.statut||'Établi',lignes};
+    const d={exercice:+f.exercice||+mpAn(),date:f.date||todayStr(),objet:f.objet||'',nature:f.nature||'Fournitures',ligne:f.ligne||'',engagement:f.engagement||'',credit:f.credit===''?'':+f.credit,fournisseur:f.fournisseur,ninea:f.ninea||'',adresse:f.adresse||'',tel:f.tel||'',delai:f.delai||'',lieu:f.lieu||'',tva:f.tva||'Oui',marcheId:f.marcheId||'',statut:f.statut||'Établi',lignes};
     const now=new Date().toISOString(),qui=fullName(realProfile());
     if(b){if(adm&&f.numero)d.numero=f.numero;await S.db.doc('marches/'+b.id).update({...d,majLe:now,majPar:qui});toast('Bon de commande enregistré')}
     else{d.numero=await mpNumBc(d.exercice);await S.db.collection('marches').add({type:'bc',...d,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui});toast('Bon de commande n° '+d.numero+' créé')}
@@ -2786,7 +2829,7 @@ function mpBcForm(id){
    <label style="grid-column:1/-1"><span>Imputation budgétaire (ligne du budget 2027)</span><select name="ligne">${sel(lig,v.ligne||'','Choisir')}</select></label>
    <label><span>N° de la fiche d'engagement</span><input name="engagement" value="${esc(v.engagement||'')}"></label><label><span>Crédit disponible avant engagement (vide = calculé depuis Finances)</span><input name="credit" type="number" value="${esc(v.credit??'')}"></label>
    <label><span>Fournisseur *</span><input name="fournisseur" required value="${esc(v.fournisseur||'')}"></label><label><span>NINEA ou RCCM</span><input name="ninea" value="${esc(v.ninea||'')}"></label>
-   <label style="grid-column:1/-1"><span>Adresse et téléphone du fournisseur</span><input name="adresse" value="${esc(v.adresse||'')}"></label>
+   <label><span>Adresse du fournisseur</span><input name="adresse" value="${esc(v.adresse||'')}"></label><label><span>Contact du fournisseur</span>${telChamp('tel',v.tel)}</label>
    <label><span>Délai de livraison</span><input name="delai" value="${esc(v.delai||'')}" placeholder="Ex. 15 jours"></label><label><span>Lieu de livraison</span><input name="lieu" value="${esc(v.lieu||'')}"></label>
    <label><span>TVA applicable (${mpPct(P.tva)})</span><select name="tva">${sel([['Oui','Oui'],['Non','Non (exonéré)']],v.tva||'Oui')}</select></label><label><span>Situation</span><select name="statut">${sel([['Établi','Établi'],['Transmis au fournisseur','Transmis au fournisseur'],['Livré','Livré'],['Mandaté','Mandaté'],['Annulé','Annulé']],v.statut||'Établi')}</select></label></div>
    <h3>Désignation</h3><div class="scroll"><table class="stack" id="mpbcl"><thead><tr><th>Désignation</th><th>Unité</th><th>Quantité</th><th>Prix unitaire HT</th><th>Montant HT</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -2813,7 +2856,7 @@ function mpSfForm(id){const b=S.marches.find(x=>x.id===id);if(!b)return;const s=
 /* impressions */
 const mpEntete=t=>`<div class="mpi-tete">${logoHtml(54)}<div><small>République du Sénégal</small><b>COMMUNE DE THIAROYE SUR MER</b><small>Direction de l'administration générale et des finances</small></div></div><h1 class="mpi-titre">${t}</h1>`;
 function mpBcHtml(b,ex){const c=mpCalcBc(b);return`<div class="mpi">${mpEntete('BON DE COMMANDE')}<p class="mpi-ex">Exemplaire : <b>${esc(ex)}</b></p>
-  <table class="mpi-t"><tbody>${[['N° du bon de commande',esc(b.numero||'')],['Date',fmtD(b.date)],['Exercice',esc(b.exercice||'')],['Objet',esc(b.objet||'')],['Imputation budgétaire',esc(b.ligne||'')],['N° de la fiche d\'engagement',esc(b.engagement||'')],['Crédit disponible avant engagement',c.dispo!=null?nf(c.dispo)+' FCFA':''],['Fournisseur',esc(b.fournisseur||'')],['NINEA ou RCCM',esc(b.ninea||'')],['Adresse et téléphone',esc(b.adresse||'')],['Délai de livraison',esc(b.delai||'')],['Lieu de livraison',esc(b.lieu||'')]].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+  <table class="mpi-t"><tbody>${[['N° du bon de commande',esc(b.numero||'')],['Date',fmtD(b.date)],['Exercice',esc(b.exercice||'')],['Objet',esc(b.objet||'')],['Imputation budgétaire',esc(b.ligne||'')],['N° de la fiche d\'engagement',esc(b.engagement||'')],['Crédit disponible avant engagement',c.dispo!=null?nf(c.dispo)+' FCFA':''],['Fournisseur',esc(b.fournisseur||'')],['NINEA ou RCCM',esc(b.ninea||'')],['Adresse et téléphone',esc([b.adresse,b.tel].filter(Boolean).join(' · '))],['Délai de livraison',esc(b.delai||'')],['Lieu de livraison',esc(b.lieu||'')]].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
   <table class="mpi-l"><thead><tr><th>N°</th><th>Désignation</th><th>Unité</th><th>Quantité</th><th>Prix unitaire HT</th><th>Montant HT</th></tr></thead><tbody>${c.L.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.des||'')}</td><td>${esc(l.u||'')}</td><td class="num">${esc(l.q??'')}</td><td class="num">${nf(l.pu)}</td><td class="num">${nf(Math.round((+l.q||0)*(+l.pu||0)))}</td></tr>`).join('')}
    <tr><td colspan="5" class="num">Total HT</td><td class="num">${nf(c.ht)}</td></tr><tr><td colspan="5" class="num">TVA ${b.tva==='Non'?'(exonéré)':mpPct(c.tvaT)}</td><td class="num">${nf(c.tva)}</td></tr><tr><td colspan="5" class="num"><b>Total TTC</b></td><td class="num"><b>${nf(c.ttc)}</b></td></tr></tbody></table>
   <p>Arrêté le présent bon de commande à la somme de <b>${esc(majPrem(enLettres(c.ttc)))} francs CFA TTC</b>.</p>
@@ -4344,12 +4387,12 @@ async function mjMaj(e,mj,etape,txt){const now=new Date().toISOString(),qui=full
   await S.db.doc('entrees/'+e.id).update({mj:{...(e.mj||{}),...mj,etape},v:{...(e.v||{}),statut:MJ_STATUT[etape]},majLe:now,majPar:qui,hist:h});await log('Modification','Salle MJSC',`${e.ref} : ${txt}`)}
 /* ---- formulaires ---- */
 function mjDemande(){const x=mjCtx(),r=reg('salle_mjsc');if(!r||!x.d){toast('Le registre de la salle n\'est pas encore installé : ouvrez la plateforme avec le compte administrateur.');return}
-  openForm('Demande de la salle de la Maison de la Jeunesse',[{k:'demandeur',l:'Demandeur (nom de la personne, association, institution…)',req:1,w:1},{k:'type_demandeur',l:'Type de demandeur',t:'select',o:['Personne','Association','Institution','Entreprise','Autre'].map(a=>[a,a]),req:1},{k:'contact',l:'Téléphone (77 777 77 77)',t:'tel'},
+  openForm('Demande de la salle de la Maison de la Jeunesse',[{k:'demandeur',l:'Demandeur (nom de la personne, association, institution…)',req:1,w:1},{k:'type_demandeur',l:'Type de demandeur',t:'select',o:['Personne','Association','Institution','Entreprise','Autre'].map(a=>[a,a]),req:1},{k:'contact',l:'Contact (téléphone)',t:'tel'},
     {k:'nature',l:'Nature',t:'select',o:MJ_NATURES.map(a=>[a,a]),req:1},{k:'participants',l:'Nombre de participants prévu',t:'number'},{k:'objet',l:'Objet de la demande',t:'area',w:1,req:1},
     {k:'date_debut',l:'Date souhaitée',t:'date',req:1},{k:'date_fin',l:'Jusqu\'au (si plusieurs jours)',t:'date'},{k:'heure_debut',l:'Heure de début',t:'time'},{k:'heure_fin',l:'Heure de fin',t:'time'},{k:'observations',l:'Observations',t:'area',w:1}],{type_demandeur:'Association',nature:'Événementiel'},async v=>{
     if(v.date_fin&&v.date_fin<v.date_debut)return'La date de fin précède la date souhaitée.';
     const an=todayStr().slice(0,4),pre=(r.prefixe||'SMJ')+'-'+an+'-',mx=mjE().filter(e=>String(e.ref||'').startsWith(pre)).reduce((m,e)=>Math.max(m,+String(e.ref).slice(pre.length)||0),0),now=new Date().toISOString(),qui=fullName(realProfile());
-    const nv={...v,contact:fmtTel(v.contact||''),participants:v.participants===''?'':+v.participants,statut:MJ_STATUT.demande};nv.numero=await mjNumDemande(nv);
+    const nv={...v,contact:v.contact||'',participants:v.participants===''?'':+v.participants,statut:MJ_STATUT.demande};nv.numero=await mjNumDemande(nv);
     await S.db.collection('entrees').add({registreId:'salle_mjsc',ref:pre+String(mx+1).padStart(4,'0'),serviceId:x.d.id,bureauId:x.b?.id||'',v:nv,mj:{etape:'demande',dem:{le:now,par:qui}},creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Demande enregistrée'}]});
     await log('Création','Salle MJSC',`Demande de ${v.demandeur} pour le ${fmtD(v.date_debut)}`);toast(`Demande n° ${nv.numero} enregistrée : elle apparaît chez le Directeur comme nouvelle date sollicitée.`,6000);return true})}
 function mjValider(id){const e=mjE().find(x=>x.id===id);if(!e)return;const C=mjConflits(e),si={k:'decision',v:'proposee'};
@@ -4748,7 +4791,7 @@ function ctImport(){
       const adm=isAdmin(realProfile()),v={taxe:f.taxe,numero:adm&&c[0]?c[0]:'',nature:c[1]||'',personne:pers,responsable:c[3]||'',adresse:c[4]||'',telephone:fmtTel(c[5]||''),montant:mt,date_debut:'',etat:'Actif',ninea:c[7]||'',observations:c[8]||'',zone:ctZones().find(z=>zNorm(z)===zNorm(c[9]))||c[9]||''};v.code=ctCodeSuiv(f.taxe,pris);if(!v.numero)v.numero=String(ctSeq(f.taxe,pris));pris.push(v.code);
       await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(++max).padStart(4,'0'),serviceId:svc,bureauId:p?.bureauId||'',v,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Import'}]});n++}
     await log('Création','Contribuables',`${n} contribuables ${f.taxe} importés`);toast(`${n} contribuables importés`);return true;
-  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N° (ignoré, le code est attribué automatiquement), Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact, Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations, Zone (quartier ou secteur, facultatif). Chaque contribuable reçoit automatiquement son code. Vous pouvez aussi joindre directement le fichier Excel ou CSV du recensement (une ligne d'en-tête est reconnue et ignorée).</p>`);
+  },`<p class="muted" style="font-size:14px">Ordre des colonnes : N° (ignoré, le code est attribué automatiquement), Nature, Personne physique ou morale, Nom et prénom du responsable, Adresse, Contact (deux numéros possibles, séparés par « / »), Taxe due (par mois pour l'OVP et les halls et marchés, annuelle sinon), NINEA (personnes morales, facultatif), Observations, Zone (quartier ou secteur, facultatif). Chaque contribuable reçoit automatiquement son code. Vous pouvez aussi joindre directement le fichier Excel ou CSV du recensement (une ligne d'en-tête est reconnue et ignorée).</p>`);
   tableurChamp('txt',{entete:r=>r.filter(x=>/^(n°|no\b|num|nature|nom|pr[ée]nom|responsable|adresse|contact|t[ée]l|taxe|montant|ninea|zone|observ)/i.test(x)).length>=2});
 }
 document.addEventListener('click',e=>{
@@ -5171,7 +5214,7 @@ const RH={statut:['Fonctionnaire','Non Fonctionnaire','Contractuel','Stagiaire',
 const RHF=[['sexe','Sexe','select',[['F','Femme'],['H','Homme']]],['naissance','Date de naissance','date'],['statut','Statut','select',RH.statut],['categorie','Catégorie ou hiérarchie'],['grade','Grade ou emploi'],
   ['poste_ref','Poste type du manuel de procédures','select',RH.postes],['fiche_signee','Fiche de poste signée','select',['Oui','Non']],['missions','Missions effectives','select',['Oui','Non']],
   ['recrutement','Date de recrutement','date'],['acte','Acte de recrutement (référence)'],['contrat','Type de contrat','select',RH.contrat],['fin_contrat','Fin du contrat','date'],
-  ['position','Position','select',RH.position],['salaire','Salaire brut mensuel (FCFA)','number'],['adresse','Adresse'],['urgence','Personne à prévenir et contact'],
+  ['position','Position','select',RH.position],['salaire','Salaire brut mensuel (FCFA)','number'],['adresse','Adresse'],['urgence','Personne à prévenir (nom et lien)'],['urgence_tel','Contact de la personne à prévenir','tel'],
   ['prestations','Prestations assurées (missions, travaux, services rendus)','area'],['fiche_poste','Fiche de poste : missions et tâches principales','area'],['observations','Observations','area']];
 const ageRetraite=()=>+(S.params.ageRetraite||60);
 function anc(d){if(!d)return'';const a=new Date(d),b=new Date();if(isNaN(a))return'';let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;if(m<0)return'';const y=Math.floor(m/12),r=m%12;return`${y?y+' an'+(y>1?'s':''):''}${y&&r?' et ':''}${r?r+' mois':''}`||'Moins d\'un mois'}
@@ -5231,7 +5274,7 @@ function voirAgent(id){
   const u=S.users.find(x=>x.id===id),p=profile();if(!u)return;onSave=null;const h=u.rh||{};
   const L=[['Matricule',u.matricule],['Fonction ou poste occupé',u.fonction],['Affectation',[bur(u.bureauId)?.nom,div(u.divisionId)?.nom].filter(Boolean).join(' · ')],['Rôle sur la plateforme',ROLES[u.roleCode]?.l],
     ...RHF.filter(f=>f[0]!=='salaire'||voitSalaire(p)).map(f=>[f[1],f[2]==='date'?fmtD(h[f[0]]):f[0]==='sexe'?({F:'Femme',H:'Homme'})[h.sexe]:f[2]==='number'?nf(h[f[0]]):h[f[0]]]),
-    ['Âge',ageDe(h.naissance)!=null?ageDe(h.naissance)+' ans':''],['Ancienneté',anc(h.recrutement)],['Date prévue de départ à la retraite',fmtD(retraite(h.naissance))],['Téléphone',u.telephone],['Courriel',u.email]];
+    ['Âge',ageDe(h.naissance)!=null?ageDe(h.naissance)+' ans':''],['Ancienneté',anc(h.recrutement)],['Date prévue de départ à la retraite',fmtD(retraite(h.naissance))],['Téléphone',fmtTel(u.telephone)],['Courriel',u.email]];
   df.innerHTML=`<h2>${esc(fullName(u))}</h2>${u.photoId?`<img src="${blobUrl(u.photoId)}" alt="Photo de ${esc(fullName(u))}" style="width:120px;height:120px;object-fit:cover;border-radius:12px;display:block;margin:0 0 10px">`:''}<p class="row">${rhAlertes(u).map(a=>`<span class="tag ${a[0]}">${esc(a[1])}</span>`).join('')}${u.rh?.fichePdf?`<a class="btn sm" href="${blobUrl(u.rh.fichePdf)}" target="_blank" rel="noopener">Fiche de poste signée (PDF)</a>`:''}</p>
    <table class="stack"><tbody>${L.filter(x=>x[1]!=null&&x[1]!==''&&!/^Fiche de poste :/.test(x[0])).map(x=>`<tr><th style="width:38%">${esc(x[0])}</th>${/^Fiche de poste/.test(x[0])?`<td>${fpHtml(x[1])}</td>`:`<td style="white-space:pre-line">${esc(x[1])}</td>`}</tr>`).join('')}</tbody></table>${fpBloc(u)}
    <div class="row" style="justify-content:flex-end;margin-top:12px">${isAdmin(p)?`<button type="button" data-a="edituser" data-id="${esc(u.id)}">Modifier</button>`:''}<button type="button" class="pri" data-a="close">Fermer</button></div>`;
@@ -5253,7 +5296,7 @@ function formImportRH(){
       for(const k in rh)if(rh[k]==='')delete rh[k];
       const aff=matchAffect(g(8));if(!aff.divisionId&&g(8))sa.push(`${mat} : service « ${g(8)} » non reconnu`);
       const ex=S.users.find(u=>u.matricule&&u.matricule===mat);
-      const o={prenom:g(1),nom:g(2),matricule:mat,fonction:g(9),telephone:g(18),...aff,majLe:now};for(const k in o)if(o[k]==='')delete o[k];
+      const o={prenom:g(1),nom:g(2),matricule:mat,fonction:g(9),telephone:fmtTel(g(18)),...aff,majLe:now};for(const k in o)if(o[k]==='')delete o[k];
       if(ex){await S.db.doc('utilisateurs/'+ex.id).update({...o,rh:{...(ex.rh||{}),...rh}});mj++}
       else{await S.db.collection('utilisateurs').add({...o,rh,roleCode:'AGENT',niveau:5,statut:(rh.position==='Sorti des effectifs'||rh.position==='Suspendu')?'suspendu':'actif',provisoire:false,creeLe:now});cr++}}
     await log('Import','Personnel',`${cr} fiches créées, ${mj} mises à jour`);toast(`${cr} fiche(s) créée(s), ${mj} mise(s) à jour`);
@@ -5402,7 +5445,7 @@ const dlg=$('#dlg'),df=$('#dform');
 function field(f,v){
   if(f.t==='h')return`<h3 style="grid-column:1/-1;margin:14px 0 0">${f.l}</h3>`;
   const val=v[f.k];
-  const inner=f.t==='select'?`<select name="${f.k}"${f.req?' required':''}>${sel(val!=null&&val!==''&&Array.isArray(f.o)&&!f.o.some(o=>String(o[0])===String(val))?[...f.o,[val,val+' (ancienne valeur)']]:f.o,val,f.e)}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(val)}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(val)}"${f.req?' required':''}>`;
+  const inner=f.t==='select'?`<select name="${f.k}"${f.req?' required':''}>${sel(val!=null&&val!==''&&Array.isArray(f.o)&&!f.o.some(o=>String(o[0])===String(val))?[...f.o,[val,val+' (ancienne valeur)']]:f.o,val,f.e)}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(val)}</textarea>`:f.t==='tel'?telChamp(f.k,val,f.req):`<input name="${f.k}" type="${f.t||'text'}" value="${esc(val)}"${f.req?' required':''}>`;
   return`<label${f.w?' style="grid-column:1/-1"':''}${f.si?` data-sik="${esc(f.si.k)}" data-siv="${esc(f.si.v)}"`:''}><span>${f.l}${f.req?' *':''}</span>${inner}</label>`;
 }
 let onSave=null;
@@ -5426,6 +5469,7 @@ df.addEventListener('submit',async e=>{
   e.preventDefault();if(!onSave)return;
   if(S.view){$('#ferr').textContent='Aperçu « Voir comme » : vous voyez ce que cette personne peut saisir, mais rien n\'est enregistré. Cliquez sur « Revenir à mon profil » pour saisir.';return}
   const data=Object.fromEntries(new FormData(df));for(const k in data)if(typeof data[k]==='string')data[k]=data[k].trim();
+  {const er=telLit(df,data);if(er){$('#ferr').textContent=er;return}}
   const btn=df.querySelector('[type=submit]');btn.disabled=true;
   try{const r=await onSave(data);if(r===true){dlg.close();}else if(typeof r==='string'){$('#ferr').textContent=r}}
   catch(err){$('#ferr').textContent=err?.code==='invalid_argument'?'Enregistrement refusé : votre compte n\'a pas les droits d\'administration.':err?.code==='quota_exceeded'?'La base est pleine : supprimez des éléments anciens.':'Enregistrement impossible : '+(err?.message||'réessayez.')}
