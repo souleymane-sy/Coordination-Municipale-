@@ -1936,7 +1936,7 @@ async function migrDepenses(){
 /* ---------- Actes d'urbanisme imprimables (modèle « Autorisation de démolir » de la DST) ---------- */
 const URB_DEF={visas:"Vu la Constitution ;\nVu le Code de l'urbanisme ;\nVu la Loi n° 2013-10 du 28 décembre 2013 portant Code général des collectivités territoriales ;\nVu le procès-verbal n° 537 en date du 23 juillet 2014 portant élection du Maire ;\nVu les avis favorables émis par les services compétents ;\nSur proposition du Chef de l'Urbanisme.",
   qualite:'Le Chef des Services Techniques',nom:'',ville:'Thiaroye',bureau:"Bureau du Patrimoine, des Domaines, de l'Aménagement urbain et de la Gestion du Cadre de vie",imput:{'Permis de démolir':'705','Autorisation de démolir':'705'}};
-const urbRep=()=>({maireNom:REP().maire||'',telUrb:REP().telUrbanisme||''});
+const urbRep=()=>({maireNom:REP().maire||'',telUrb:fmtTel(REP().telUrbanisme)});
 const urbCfg=()=>{const c=S.params?.urbActe||{};return{...URB_DEF,...urbRep(),...c,imput:{...URB_DEF.imput,...(c.imput||{})},modeles:{...URB_DEF.modeles,...(c.modeles||{})},tarifs:{...URB_DEF.tarifs,...(c.tarifs||{})}}};
 const urbTitre=t=>({'Permis de démolir':'Autorisation de démolir','Autorisation de démolir':'Autorisation de démolir','Autorisation de mise en valeur':"Autorisation d'aménagement et de mise en valeur"}[t]||t||'Autorisation');
 const urbAutor=t=>/autorisation|permis/i.test(t||'');
@@ -2045,7 +2045,7 @@ function urbDeclHtml(e){const c=urbCfg(),v=e.v||{},d=e.taxe||{},L=urbDecompte(d,
     <div class="ud-imp"><b>Imputation : ${esc(c.imputTaxe||'')}</b><br><b>GESTION ${esc(an)}</b></div></div>
    <h1 class="ud-titre">DÉCLARATION DE TAXE D'URBANISME</h1><p class="ud-delib">(${esc(c.delib||'')})</p>
    <h2>IDENTIFICATION DU DÉCLARANT</h2>
-   <div class="ud-g"><span>Nom : <b>${esc(v.demandeur||'')||P}</b></span><span>Adresse : <b>${esc(v.adresse||'')||P}</b></span><span>Téléphone : <b>${esc(d.tel||'')||P}</b></span><span>CNI / Passeport : <b>${esc(d.cni||'')||P}</b></span></div>
+   <div class="ud-g"><span>Nom : <b>${esc(v.demandeur||'')||P}</b></span><span>Adresse : <b>${esc(v.adresse||'')||P}</b></span><span>Téléphone : <b>${esc(fmtTel(d.tel))||P}</b></span><span>CNI / Passeport : <b>${esc(d.cni||'')||P}</b></span></div>
    <h2>LOCALISATION DU TERRAIN</h2>
    <div class="ud-g"><span>Quartier : <b>${esc(d.quartier||v.localisation||'')||P}</b></span><span>Lot : <b>${esc(d.lot||'')||P}</b></span><span>Superficie à construire : <b>${d.superficie?nf(d.superficie):'…………'}</b> m²</span>
     <span>${['Titre foncier','Bail','Délibération','Autres'].map(x=>`${ck(d.regime===x)} ${x}`).join('  ')}</span></div>
@@ -2101,14 +2101,16 @@ async function migrUrb(){
    Les deux numéros sont gardés dans le même champ, séparés par « / » : les numéros déjà enregistrés restent valables. */
 const TEL_IND2='20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48 49 51 52 53 54 55 56 57 58 60 61 62 63 64 65 66 81 82 84 86 90 91 92 93 94 95 98'.split(' ');
 const TEL_AIDE='Sénégal : 77 123 45 67 ou 33 800 00 00. Autre pays : + et l\'indicatif, par exemple +33 6 12 34 56 78.';
-const telF9=d=>d.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');
+/* Séparateurs selon l'usage de chaque pays (indicatif : taille des groupes). Autres pays : groupes de 3. */
+const TEL_PAYS={1:'334',7:'3322',20:'334',27:'234',31:'12222',32:'3222',33:'12222',34:'333',39:'334',41:'2322',44:'46',49:'344',55:'254',86:'344',90:'3322',91:'55',212:'12222',213:'3222',216:'233',220:'34',221:'2322',222:'2222',223:'2222',224:'3222',225:'22222',226:'2222',227:'2222',228:'2222',229:'22222',233:'234',234:'334',237:'12222',238:'322',241:'2222',242:'234',243:'333',245:'333',351:'333',352:'333',965:'44',966:'234',971:'234',974:'44'};
+const telGr=(d,G)=>{const o=[];let i=0;for(const n of G){if(i>=d.length)break;o.push(d.slice(i,i+ +n));i+=+n}if(i<d.length)o.push(d.slice(i));return o.join(' ')};
+const telF9=d=>telGr(d,'2322');
+function telInt(d){const n=/^[17]/.test(d)?1:TEL_IND2.includes(d.slice(0,2))?2:3,c=d.slice(0,n),r=d.slice(n);if(!r)return'+'+c;
+  return'+'+c+' '+telGr(r,TEL_PAYS[c]||(r.length%3===1&&r.length>3?'3'.repeat((r.length-4)/3)+'4':'33333'))}
 function telUn(v){const s=String(v??'').trim();if(!s||/[a-zà-ÿ@]/i.test(s))return s;
   let d=s.replace(/\D/g,''),int=s.replace(/^\(/,'').startsWith('+');if(!int&&d.startsWith('00')){int=true;d=d.slice(2)}
-  if(d.length===12&&d.startsWith('221'))return'+221 '+telF9(d.slice(3));
-  if(!int)return d.length===9?telF9(d):s;
-  const n=/^[17]/.test(d)?1:TEL_IND2.includes(d.slice(0,2))?2:3,r=d.slice(n);if(!r)return'+'+d;
-  const g=n===1&&r.length===10?r.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'):(r.length%2?r[0]+' ':'')+r.slice(r.length%2).replace(/(\d{2})(?=\d)/g,'$1 ');
-  return'+'+d.slice(0,n)+' '+g}
+  if(!int&&d.length===12&&d.startsWith('221'))int=true;
+  return int?(d?telInt(d):s):d.length===9?telF9(d):s}
 /* Sépare deux numéros écrits ensemble (« / », « ; », virgule, « ou », ou deux fois 9 chiffres). Un texte non reconnu reste entier. */
 function telSplit(v){const s=String(v??'').trim();if(!s)return[];const n=x=>x.replace(/\D/g,'').length;
   const P=s.split(/\s*[\/;,|\n]+\s*|\s+(?:ou|et|-|–)\s+/i).map(x=>x.trim()).filter(Boolean);if(P.length>1&&P.every(x=>n(x)>=7))return P;
@@ -2126,9 +2128,12 @@ function telLit(form,data){for(const i of form.querySelectorAll('input[data-tel=
     for(const x of[i,j]){const s=x.value.trim();if(!s)continue;if(s!==x.dataset.avant){const er=telErr(s);if(er){x.focus();return er}}N.push(s===x.dataset.avant?s:telUn(s))}
     delete data[i.name+'__2'];data[i.name]=[...new Set(N)].join(' / ')}
   return''}
-/* Mise en forme pendant la saisie : seulement les numéros du Sénégal, curseur en fin de case. Le reste est laissé tel qu'il est tapé. */
-document.addEventListener('input',e=>{const i=e.target;if(i.type!=='tel'||!i.form||e.inputType?.startsWith('delete')||i.selectionStart!==i.value.length||!/^[37][\d\s.\-]*$/.test(i.value))return;
-  const d=i.value.replace(/\D/g,'');i.value=d.length>9?d:[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ')});
+/* Séparateurs posés pendant la saisie, Sénégal et étranger, curseur conservé. */
+function telVif(v){if(!/^\s*\+?[\d\s.\-]*$/.test(v))return v;const d=v.replace(/\D/g,'');
+  if(/^\s*\+/.test(v))return d?telInt(d):'+';if(/^00\d{2}/.test(d))return telInt(d.slice(2));
+  return/^[37]/.test(d)?d.length>9?d:telF9(d):v}
+document.addEventListener('input',e=>{const i=e.target;if(i.type!=='tel'||!i.form)return;const a=i.value,b=telVif(a);if(a===b)return;
+  const n=a.slice(0,i.selectionStart).replace(/[^\d+]/g,'').length;const fin=i.selectionStart===a.length;i.value=b;if(fin)return;let p=0,k=0;while(p<b.length&&k<n){if(/[\d+]/.test(b[p]))k++;p++}i.setSelectionRange(p,p)});
 /* En quittant la case : mise en forme complète ; deux numéros collés dans la première case se répartissent. */
 document.addEventListener('change',e=>{const i=e.target;if(!i.dataset?.tel||!i.form)return;const P=telSplit(i.value),j=i.form.elements[i.name+'__2'];
   if(i.dataset.tel==='1'&&P.length===2&&j&&!j.value.trim()){i.value=telUn(P[0]);j.value=telUn(P[1])}else i.value=P.map(telUn).join(' / ')});
@@ -2856,7 +2861,7 @@ function mpSfForm(id){const b=S.marches.find(x=>x.id===id);if(!b)return;const s=
 /* impressions */
 const mpEntete=t=>`<div class="mpi-tete">${logoHtml(54)}<div><small>République du Sénégal</small><b>COMMUNE DE THIAROYE SUR MER</b><small>Direction de l'administration générale et des finances</small></div></div><h1 class="mpi-titre">${t}</h1>`;
 function mpBcHtml(b,ex){const c=mpCalcBc(b);return`<div class="mpi">${mpEntete('BON DE COMMANDE')}<p class="mpi-ex">Exemplaire : <b>${esc(ex)}</b></p>
-  <table class="mpi-t"><tbody>${[['N° du bon de commande',esc(b.numero||'')],['Date',fmtD(b.date)],['Exercice',esc(b.exercice||'')],['Objet',esc(b.objet||'')],['Imputation budgétaire',esc(b.ligne||'')],['N° de la fiche d\'engagement',esc(b.engagement||'')],['Crédit disponible avant engagement',c.dispo!=null?nf(c.dispo)+' FCFA':''],['Fournisseur',esc(b.fournisseur||'')],['NINEA ou RCCM',esc(b.ninea||'')],['Adresse et téléphone',esc([b.adresse,b.tel].filter(Boolean).join(' · '))],['Délai de livraison',esc(b.delai||'')],['Lieu de livraison',esc(b.lieu||'')]].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+  <table class="mpi-t"><tbody>${[['N° du bon de commande',esc(b.numero||'')],['Date',fmtD(b.date)],['Exercice',esc(b.exercice||'')],['Objet',esc(b.objet||'')],['Imputation budgétaire',esc(b.ligne||'')],['N° de la fiche d\'engagement',esc(b.engagement||'')],['Crédit disponible avant engagement',c.dispo!=null?nf(c.dispo)+' FCFA':''],['Fournisseur',esc(b.fournisseur||'')],['NINEA ou RCCM',esc(b.ninea||'')],['Adresse et téléphone',esc([b.adresse,fmtTel(b.tel)].filter(Boolean).join(' · '))],['Délai de livraison',esc(b.delai||'')],['Lieu de livraison',esc(b.lieu||'')]].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
   <table class="mpi-l"><thead><tr><th>N°</th><th>Désignation</th><th>Unité</th><th>Quantité</th><th>Prix unitaire HT</th><th>Montant HT</th></tr></thead><tbody>${c.L.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.des||'')}</td><td>${esc(l.u||'')}</td><td class="num">${esc(l.q??'')}</td><td class="num">${nf(l.pu)}</td><td class="num">${nf(Math.round((+l.q||0)*(+l.pu||0)))}</td></tr>`).join('')}
    <tr><td colspan="5" class="num">Total HT</td><td class="num">${nf(c.ht)}</td></tr><tr><td colspan="5" class="num">TVA ${b.tva==='Non'?'(exonéré)':mpPct(c.tvaT)}</td><td class="num">${nf(c.tva)}</td></tr><tr><td colspan="5" class="num"><b>Total TTC</b></td><td class="num"><b>${nf(c.ttc)}</b></td></tr></tbody></table>
   <p>Arrêté le présent bon de commande à la somme de <b>${esc(majPrem(enLettres(c.ttc)))} francs CFA TTC</b>.</p>
@@ -4419,7 +4424,7 @@ function mjReponse(id){const e=mjE().find(x=>x.id===id);if(!e||!e.mj?.prop)retur
       toast('Date proposée acceptée : le circuit est lancé, le gestionnaire est prévenu.',6000);return true}
     await mjMaj(e,{rep:{le:now,par:qui,rep:'Refuse la date proposée',obs:v.obs||''},annul:{le:now,par:qui,motif:v.obs||'La date proposée ne convient pas au demandeur'}},'annulee','Demande annulée : la date proposée ne convient pas au demandeur');
     toast('Demande annulée.',5000);return true},
-   `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px"><b>${esc(e.v?.demandeur||'')}</b>${e.v?.contact?' · '+esc(e.v.contact):''}<br>Date demandée : ${mjDates(e)}<br>Date proposée par le Directeur : <b>${mjDates({v:pr})}</b>${e.mj?.valid?.motif?'<br>'+esc(e.mj.valid.motif):''}</div>`)}
+   `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px"><b>${esc(e.v?.demandeur||'')}</b>${e.v?.contact?' · '+esc(fmtTel(e.v.contact)):''}<br>Date demandée : ${mjDates(e)}<br>Date proposée par le Directeur : <b>${mjDates({v:pr})}</b>${e.mj?.valid?.motif?'<br>'+esc(e.mj.valid.motif):''}</div>`)}
 async function mjNumDemande(nv){const r=reg('salle_mjsc'),f=champs(r).find(x=>x.k==='numero');if(f&&typeof autoNext==='function'){const n=autoNext(r,f,nv);if(n)return n}
   const an=todayStr().slice(0,4),mx=mjE().reduce((m,e)=>{const x=String(e.v?.numero||'').match(/^(\d+)\/(\d{4})$/);return x&&x[2]===an?Math.max(m,+x[1]):m},0);return String(mx+1).padStart(4,'0')+'/'+an}
 function mjFacturer(id){const e=mjE().find(x=>x.id===id);if(!e)return;const T=mjTarifs(),v0=e.v||{};
@@ -4464,8 +4469,8 @@ function mjReglages(){const c=mjCfg(),x=mjCtx(),M=x.b&&S.users.some(u=>u.bureauI
   const ta=df.elements.tarifs;if(ta)ta.rows=6}
 /* ---- impressions : facture et titre de recette ---- */
 function mjImprimer(id,quoi){const e=mjE().find(x=>x.id===id);if(!e)return;const v=e.v||{},f=e.mj?.fact||{},t=e.mj?.titre||{},pay=e.mj?.pay,tit=quoi==='titre'?'TITRE DE RECETTE':'FACTURE';
-  const tete=`<div class="cosr-tete"><div>${logoHtml(70)}</div><div style="text-align:center;line-height:1.4"><b>RÉPUBLIQUE DU SÉNÉGAL</b><br>Ville de Pikine<br><b>COMMUNE DE THIAROYE SUR MER</b><br>${quoi==='titre'?'Direction de l\'Administration générale et des Finances':'<b>MAISON DE LA JEUNESSE, DES SPORTS ET DE LA CULTURE - Makhou Lebou Gui</b><br><span style="font-size:9pt">Adresse : Arrêt Cinéma Thiaroye, Rte de Rufisque'+(REP().telMjsc?'<br>Contact : '+esc(REP().telMjsc):'')+'</span>'}</div><div></div></div>`;
-  const L=[['Demandeur',esc(v.demandeur||'')+(v.type_demandeur?' ('+esc(v.type_demandeur)+')':'')],['Contact',esc(v.contact||'')],['Objet',esc(v.nature||'')+' · '+esc(v.objet||'')],['Date(s) d\'occupation de la salle',mjDates(e)],
+  const tete=`<div class="cosr-tete"><div>${logoHtml(70)}</div><div style="text-align:center;line-height:1.4"><b>RÉPUBLIQUE DU SÉNÉGAL</b><br>Ville de Pikine<br><b>COMMUNE DE THIAROYE SUR MER</b><br>${quoi==='titre'?'Direction de l\'Administration générale et des Finances':'<b>MAISON DE LA JEUNESSE, DES SPORTS ET DE LA CULTURE - Makhou Lebou Gui</b><br><span style="font-size:9pt">Adresse : Arrêt Cinéma Thiaroye, Rte de Rufisque'+(REP().telMjsc?'<br>Contact : '+esc(fmtTel(REP().telMjsc)):'')+'</span>'}</div><div></div></div>`;
+  const L=[['Demandeur',esc(v.demandeur||'')+(v.type_demandeur?' ('+esc(v.type_demandeur)+')':'')],['Contact',esc(fmtTel(v.contact))],['Objet',esc(v.nature||'')+' · '+esc(v.objet||'')],['Date(s) d\'occupation de la salle',mjDates(e)],
     ['Facture',esc(f.num||'')+(f.le?' du '+fmtD(f.le.slice(0,10)):'')],f.tarif?['Tarif arrêté',`${esc(f.tarif)}${f.pu!==''&&f.pu!=null?' · '+nf(f.pu)+' FCFA':''}${f.quantite?' × '+esc(f.quantite):''}`]:null,
     quoi==='titre'?['Titre de recette',`n° ${esc(t.num||'')} du ${fmtD(t.date)}`]:null,quoi==='titre'&&t.imputation?['Imputation',esc(t.imputation)]:null].filter(Boolean);
   const etat=pay?`<p style="text-align:center;font-size:14pt;color:#1f8a4c;border:2px solid #1f8a4c;padding:2mm"><b>PAYÉE</b> le ${fmtD(pay.date)} (${esc(pay.mode)})</p>`:`<p style="text-align:center;font-size:14pt;color:#b3201c;border:2px solid #b3201c;padding:2mm"><b>NON PAYÉE</b></p>`;
@@ -4864,7 +4869,7 @@ function carbDeclHtml(e){const v=e.v||{},an=ctAn(),n=+v.bras||0,mois=+v.montant|
    <h1 class="ud-titre">DÉCLARATION DE LA TAXE SUR LES DISTRIBUTEURS DE CARBURANT (GESTION ${esc(String(an))})</h1>
    <p class="ud-delib">(En application de la Délibération n° 013 M-CTSM du Conseil municipal en sa séance du 22 juin 2022, approuvée par arrêté préfectoral)</p>
    <div class="cd-l"><p>Nom ou raison sociale : ${b(v.nature||v.responsable)}</p><p>Nom et adresse du responsable : ${b([v.responsable,v.adresse].filter(Boolean).join(', '))}</p>
-    <p>Nature des activités : ${b(v.activite||'Distribution de carburant')}</p><p>Téléphone : ${b(v.telephone)}</p></div>
+    <p>Nature des activités : ${b(v.activite||'Distribution de carburant')}</p><p>Téléphone : ${b(fmtTel(v.telephone))}</p></div>
    <table class="ud-t"><thead><tr><th>Date</th><th>Lieu d'implantation</th><th>Nombre de bras</th><th>Redevance bras / mois</th><th>Redevance annuelle${nm!==12?` (${nm} mois)`:''}</th><th>Forfait d'implantation</th></tr></thead>
     <tbody><tr><td>${fmtD(dd)||'&nbsp;'}</td><td>${esc(v.adresse||'')}</td><td class="n">${n||''}</td><td class="n">${mois?nf(mois):''}</td><td class="n">${annu?nf(annu):''}</td><td class="n">${forf?nf(forf):''}</td></tr>
     <tr class="tot"><td colspan="4">Montant bras de pompes</td><td class="n" colspan="2">${annu?nf(annu)+' F CFA':''}</td></tr>
