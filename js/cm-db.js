@@ -79,8 +79,11 @@
       const { rh, ...reste } = data; data = reste;
       await ecritRh(id, rh);
     }
-    const { error } = await sb.from('docs').upsert({ col, id, data }, { onConflict: 'col,id' });
+    // le serveur donne lui-même le code et la référence d'un contribuable : on relit ce qu'il a enregistré
+    const q = sb.from('docs').upsert({ col, id, data }, { onConflict: 'col,id' });
+    const { data: L, error } = await (col === 'entrees' && data?.registreId === 'contribuables' ? q.select('data') : q);
     if (error) throw erreur(error);
+    if (L?.[0]?.data) data = L[0].data;
     coll(col).set(id, data); signale(col);
   }
   async function fusionne(col, id, patch) {
@@ -93,6 +96,23 @@
     if (error) throw erreur(error);
     if (data == null) throw erreur({ message: 'Fiche introuvable ou non autorisée', code: '42501' });
     coll(col).set(id, data); signale(col);
+  }
+  // Opérations faites en une seule fois par le serveur (paiements, reçus, relances, archivage : correctif 15).
+  // Erreur « sans_reponse » : on ne sait pas si le serveur a enregistré ; la même demande peut être renvoyée sans risque de doublon.
+  async function operation(fn, args) {
+    const stop = new AbortController(), delai = setTimeout(() => stop.abort(), 20000); let r;
+    try { r = await sb.rpc(fn, args).abortSignal(stop.signal) } catch (e) { r = { error: { message: String(e?.message || e) }, status: 0 } } finally { clearTimeout(delai) }
+    const { data, error, status } = r;
+    if (error) {
+      const x = new Error(error.message || ''); x.code = 'refus';
+      if (error.code === 'PGRST202' || error.code === '42883') x.message = 'Le serveur n\'a pas encore reçu le correctif 15 : aucun paiement ne peut être enregistré. Prévenez l\'administrateur.';
+      else if (status === 401 || /^PGRST30/.test(error.code || '')) x.message = 'Votre session a expiré : reconnectez-vous, puis recommencez.';
+      else if (!status || status >= 500 && !error.code) x.code = 'sans_reponse';
+      throw x;
+    }
+    if (!data || !data.data && !data.annulation) { const x = new Error(''); x.code = 'sans_reponse'; throw x }
+    if (data.data) coll('entrees').set(data.fiche || args.p_id, data.data); if (data.annulation) { coll('annulations').set(data.annulation.id, data.annulation.data); signale('annulations') } if (data.recouvrement) coll('entrees').set(data.recouvrement.id, data.recouvrement.data);
+    signale('entrees'); return data;
   }
   async function supprime(col, id) {
     const { error } = await sb.from('docs').delete().eq('col', col).eq('id', id);
@@ -220,5 +240,7 @@
     surChangement(fn) { sb.auth.onAuthStateChange((ev, s) => fn(ev, s)) }
   };
 
-  window.CM = { db, assets, auth, ecrit };
+  // annulations déjà lues par ce compte ; sans correctif 15 : null
+  async function annulationsVues(ids) { const { data, error } = await sb.rpc('cm_annulations_vues', { p_ids: ids || [] }); if (error) { if (error.code === 'PGRST202') return null; throw erreur(error) } return data || [] }
+  window.CM = { db, assets, auth, ecrit, operation, annulationsVues };
 })();
