@@ -2439,13 +2439,17 @@ const annPeut=p=>!!p&&(lvl(p)<=2||annDemandeur(p));
 const annL=()=>(S.annulations||[]).slice().sort((a,b)=>String(b.numero||'').slice(-4).localeCompare(String(a.numero||'').slice(-4))||String(b.numero||'').localeCompare(String(a.numero||'')));
 const annAttente=()=>annL().filter(a=>a.statut==='demande'&&!a.restauree);
 const annDuPaiement=(id,le)=>annAttente().find(a=>a.fiche===id&&a.paiement===le);
+const annDoc=a=>a.salle?'facture n° '+(a.recu||'sans numéro'):'reçu n° '+(a.recu||'sans numéro');
+const annDocM=a=>annDoc(a).replace(/^./,c=>c.toUpperCase());
 const annJour=t=>fmtD(String(t||'').slice(0,10));
-const annPer=a=>a.mois?.length?ctPeriode({mois:a.mois,annee:a.annee}):'année '+(a.annee||'');
-const annResume=a=>`<p class="note"><b>Demande n° ${esc(a.numero)}</b> · reçu n° ${esc(a.recu||'sans numéro')} · <b>${nf(a.montant)} FCFA</b><br>${esc(a.code)} · ${esc(a.contribuable)} · ${esc(a.taxe)}, ${esc(annPer(a))}<br>Encaissé le ${fmtD(a.jour)} par ${esc(a.encaissePar||'')}<br>Demandée le ${annJour(a.demande.le)} par ${esc(a.demande.par)} : ${esc(a.demande.motif)}${a.demande.verse?`<br>Versé au receveur, selon le demandeur : ${esc(a.demande.verse.toLowerCase())}`:''}</p>`;
+const annPer=a=>a.salle?(a.periode||'')+(a.titre?' · titre '+a.titre:''):a.mois?.length?ctPeriode({mois:a.mois,annee:a.annee}):'année '+(a.annee||'');
+const annResume=a=>`<p class="note"><b>Demande n° ${esc(a.numero)}</b> · ${esc(annDoc(a))} · <b>${nf(a.montant)} FCFA</b><br>${esc(a.code)} · ${esc(a.contribuable)} · ${esc(a.taxe)}, ${esc(annPer(a))}<br>Encaissé le ${fmtD(a.jour)} par ${esc(a.encaissePar||'')}<br>Demandée le ${annJour(a.demande.le)} par ${esc(a.demande.par)} : ${esc(a.demande.motif)}${a.demande.verse?`<br>Versé au ${a.salle?'régisseur':'receveur'}, selon le demandeur : ${esc(a.demande.verse.toLowerCase())}`:''}${a.salle?'<br>'+annSuite(a):''}</p>`;
 const annSpTxt='Cet encaissement a été saisi par le SP lui-même : il ne peut pas en valider l\'annulation.';
 /* argent déjà chez le receveur : dépôt direct au Trésor, ou recouvrement marqué « Versé au receveur : Oui » (le serveur vérifie aussi) */
 const annVerse=x=>!!x&&(x.mode==='Dépôt direct au Trésor'||!!x.recouv&&S.entrees.find(r=>r.id===x.recouv)?.v?.versement==='Oui');
-const annVerseA=a=>annVerse((S.entrees.find(e=>e.id===a.fiche)?.pay||[]).find(x=>x.le===a.paiement));
+const annVerseA=a=>a.salle?!!S.entrees.find(e=>e.id===a.fiche)?.mj?.vers:annVerse((S.entrees.find(e=>e.id===a.fiche)?.pay||[]).find(x=>x.le===a.paiement));
+const annReg=a=>a.salle?MJ_REG:ANN_REG;
+const annSuite=a=>a.salle?(a.suite==='liberer'?'La réservation est annulée aussi, la date redevient libre.':'La réservation est maintenue, la demande reste à payer.'):'';
 const ANN_REG='Régularisation avec le receveur : l\'argent de ce paiement est déjà versé au receveur, l\'annulation simple est bloquée.';
 function annDemander(id,le){
   const e=S.entrees.find(x=>x.id===id),x=(e?.pay||[]).find(y=>y.le===le);if(!e||!x||ctAnnule(x))return;if(annVerse(x))return toast(ANN_REG,7000);
@@ -2459,23 +2463,23 @@ function annDemander(id,le){
   df.querySelector('[type=submit]').textContent='Envoyer la demande';df.querySelector('[data-a=close]').textContent='Fermer';
 }
 function annValider(id){
-  const a=(S.annulations||[]).find(x=>x.id===id);if(!a||a.statut!=='demande'||!annSp())return;if(a.saisiParSp)return toast(annSpTxt,6000);if(annVerseA(a))return toast(ANN_REG,7000);let piece='';
+  const a=(S.annulations||[]).find(x=>x.id===id);if(!a||a.statut!=='demande'||!annSp())return;if(a.saisiParSp)return toast(annSpTxt,6000);if(annVerseA(a))return toast(annReg(a),7000);let piece='';
   openForm(`Valider l'annulation · ${esc(a.numero)}`,[{k:'type',l:'Ordre du Maire',t:'select',o:[['Verbal','Verbal'],['Écrit','Écrit']],e:'Verbal ou écrit ?',req:1},{k:'date',l:'Date de l\'ordre',t:'date',req:1},
     {k:'motif',l:'Motif de l\'ordre',t:'area',req:1,w:1},{k:'piece',l:'Pièce jointe (photo ou PDF de l\'ordre, facultatif)',t:'file',w:1}],{},async f=>{
     if(!f.type)return'Ordre du Maire : indiquez s\'il est verbal ou écrit.';if(!f.date)return'Indiquez la date de l\'ordre du Maire.';if(f.date>todayStr())return'La date de l\'ordre est dans le futur.';if(String(f.motif||'').trim().length<5)return'Écrivez le motif de l\'ordre.';
     const fi=df.querySelector('[name=piece]')?.files?.[0];if(fi&&!piece){try{piece=(await CM.assets.upload(fi)).id}catch(x){return'Pièce refusée par le serveur : '+(x?.message||'erreur')+'. L\'annulation n\'est pas validée.'}}
-    let r;try{r=await CM.operation('cm_annulation_valider',{p_demande:id,p_ordre:{type:f.type,date:f.date,motif:f.motif,piece}})}catch(z){return ctErreur(z)}
-    if(!r.deja)await log('Annulation','Contribuables',`${a.numero} · ${a.code} · reçu n° ${a.recu||'sans numéro'} · ${nf(a.montant)} FCFA`);
-    toast('Annulation validée. Le Maire et le SM sont prévenus dans l\'application.'+(r.deja||r.recouvrement?'':' Aucun recouvrement correspondant n\'a été trouvé : vérifiez le registre des recouvrements.'),r.deja||r.recouvrement?4500:8000);return true},
-   annResume(a)+'<p class="muted" style="font-size:14px">Le paiement et son reçu restent visibles avec la mention « Annulé ». Les mois redeviennent à payer. Une ligne négative du même montant est inscrite dans les recouvrements à la date d\'aujourd\'hui. Cette décision est définitive.</p>');
+    let r;try{r=await CM.operation(a.salle?'cm_salle_annulation_valider':'cm_annulation_valider',{p_demande:id,p_ordre:{type:f.type,date:f.date,motif:f.motif,piece}})}catch(z){return ctErreur(z)}
+    if(!r.deja)await log('Annulation',a.salle?'Salle MJSC':'Contribuables',`${a.numero} · ${a.code} · ${annDoc(a)} · ${nf(a.montant)} FCFA`);
+    toast('Annulation validée. Le Maire et le SM sont prévenus dans l\'application.'+(r.deja||r.recouvrement||a.salle?'':' Aucun recouvrement correspondant n\'a été trouvé : vérifiez le registre des recouvrements.'),r.deja||r.recouvrement||a.salle?4500:8000);return true},
+   annResume(a)+(a.salle?`<p class="muted" style="font-size:14px">Le paiement reste visible dans la demande avec la mention « Annulé », et la facture garde son numéro. ${annSuite(a)} Cette décision est définitive.</p>`:'<p class="muted" style="font-size:14px">Le paiement et son reçu restent visibles avec la mention « Annulé ». Les mois redeviennent à payer. Une ligne négative du même montant est inscrite dans les recouvrements à la date d\'aujourd\'hui. Cette décision est définitive.</p>'));
   const d=df.elements.date;if(d)d.max=todayStr();const b=df.querySelector('[type=submit]');b.textContent='Valider l\'annulation';b.style.cssText='background:var(--red);border-color:var(--red);color:#fff';df.querySelector('[data-a=close]').textContent='Fermer';
 }
 function annRefuser(id){
   const a=(S.annulations||[]).find(x=>x.id===id);if(!a||a.statut!=='demande'||!annSp())return;
   openForm(`Refuser l'annulation · ${esc(a.numero)}`,[{k:'motif',l:'Motif du refus',t:'area',req:1,w:1}],{},async f=>{
     if(String(f.motif||'').trim().length<5)return'Écrivez le motif du refus.';
-    let r;try{r=await CM.operation('cm_annulation_refuser',{p_demande:id,p_motif:f.motif})}catch(z){return ctErreur(z)}
-    if(!r.deja)await log('Refus d\'annulation','Contribuables',`${a.numero} · ${a.code} · reçu n° ${a.recu||'sans numéro'}`);toast('Demande refusée. Le paiement reste valable.');return true},annResume(a)+'<p class="muted" style="font-size:14px">Cette décision est définitive. Une nouvelle demande reste possible.</p>');
+    let r;try{r=await CM.operation(a.salle?'cm_salle_annulation_refuser':'cm_annulation_refuser',{p_demande:id,p_motif:f.motif})}catch(z){return ctErreur(z)}
+    if(!r.deja)await log('Refus d\'annulation',a.salle?'Salle MJSC':'Contribuables',`${a.numero} · ${a.code} · ${annDoc(a)}`);toast('Demande refusée. Le paiement reste valable.');return true},annResume(a)+'<p class="muted" style="font-size:14px">Cette décision est définitive. Une nouvelle demande reste possible.</p>');
   df.querySelector('[type=submit]').textContent='Refuser la demande';df.querySelector('[data-a=close]').textContent='Fermer';
 }
 /* notifications : Maire et SM à chaque validation, demandeur à chaque décision ; « J'ai lu » est retenu par le serveur, sur tous ses appareils */
@@ -2485,9 +2489,9 @@ async function annLire(ids){if(S.view)return;const v=await CM.annulationsVues(id
 function annSuivi(){if(!S.meId||S.view||!S.loaded.annulations||!ready())return;
   if(!S.annVues){if(!S.annCharge&&(S.annulations||[]).length){S.annCharge=1;annLire([]).catch(()=>{S.annCharge=0})}return}
   S.annDit=S.annDit||new Set();const N=annNonLues().filter(a=>!S.annDit.has(a.id));if(!N.length)return;N.forEach(a=>S.annDit.add(a.id));
-  toast(N.length>1?`${N.length} décisions d'annulation de paiement à lire`:`Annulation ${N[0].statut==='validee'?'validée':'refusée'} : reçu n° ${N[0].recu||''}, ${nf(N[0].montant)} FCFA`,7000)}
+  toast(N.length>1?`${N.length} décisions d'annulation de paiement à lire`:`Annulation ${N[0].statut==='validee'?'validée':'refusée'} : ${annDoc(N[0])}, ${nf(N[0].montant)} FCFA`,7000)}
 function annNotif(){const N=annNonLues();if(!N.length)return'';
-  return`<div class="wrap"><div class="note ann-notif" role="status"><b>🔔 ${N.length>1?N.length+' annulations de paiement à lire':'Annulation de paiement à lire'}</b><ul>${N.slice(0,5).map(a=>`<li>${a.statut==='validee'?'<span class="tag c-rouge">Validée</span>':'<span class="tag">Refusée</span>'} le ${annJour(a.decision.le)} : reçu n° ${esc(a.recu||'sans numéro')}, ${esc(a.contribuable)}, <b>${nf(a.montant)} FCFA</b>${a.decision.ordre?`, ordre du Maire ${esc(a.decision.ordre.toLowerCase())} du ${fmtD(a.decision.ordreDate)}`:''}</li>`).join('')}${N.length>5?`<li>et ${N.length-5} autre(s)</li>`:''}</ul>
+  return`<div class="wrap"><div class="note ann-notif" role="status"><b>🔔 ${N.length>1?N.length+' annulations de paiement à lire':'Annulation de paiement à lire'}</b><ul>${N.slice(0,5).map(a=>`<li>${a.statut==='validee'?'<span class="tag c-rouge">Validée</span>':'<span class="tag">Refusée</span>'} le ${annJour(a.decision.le)} : ${esc(annDoc(a))}, ${esc(a.contribuable)}, <b>${nf(a.montant)} FCFA</b>${a.decision.ordre?`, ordre du Maire ${esc(a.decision.ordre.toLowerCase())} du ${fmtD(a.decision.ordreDate)}`:''}</li>`).join('')}${N.length>5?`<li>et ${N.length-5} autre(s)</li>`:''}</ul>
    <div class="row" style="gap:8px;flex-wrap:wrap">${S.v==='annulations'?'':'<a class="btn sm" href="#annulations" data-ann="ouvrir">Voir le détail</a>'}<button type="button" class="sm pri" data-ann="lu">J'ai lu</button></div></div></div>`}
 function annMontre(){let el=$('#annnotif');if(!el){el=document.createElement('div');el.id='annnotif';$('#main').before(el)}const h=S.session&&!S.code2&&ready()?annNotif():'';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}clearTimeout(S.annT);S.annT=setTimeout(annSuivi,60)}
 const annBadge=p=>S.view?0:annSp()?annAttente().length:annNonLues().length;
@@ -2497,11 +2501,11 @@ const annMoisL=m=>MOIS[+m.slice(5)-1]+' '+m.slice(0,4);
 function vAnnulations(p){
   const L=annL(),m=annMois(),du=a=>String(a.decision?.le||'').slice(0,7)===m,sp=annSp();
   const G={demande:L.filter(a=>a.statut==='demande'),validee:L.filter(a=>a.statut==='validee'&&du(a)),refusee:L.filter(a=>a.statut==='refusee'&&du(a))},o=S.annO=S.annO||'demande',X=G[o];
-  const role=sp?'Vous validez ou refusez chaque demande sur ordre du Maire. Vous ne pouvez pas annuler un encaissement que vous avez saisi.':annDemandeur(p)?'Pour demander une annulation, ouvrez la fiche du contribuable, puis « Demander l\'annulation » en face du paiement.':'Vous consultez toutes les demandes et toutes les annulations. Vous recevez une notification à chaque validation.';
+  const role=sp?'Vous validez ou refusez chaque demande sur ordre du Maire. Vous ne pouvez pas annuler un encaissement que vous avez saisi.':annDemandeur(p)?'Pour demander une annulation, ouvrez la fiche du contribuable, puis « Demander l\'annulation » en face du paiement. Pour la salle de la Maison de la Jeunesse, ouvrez la demande de salle.':'Vous consultez toutes les demandes et toutes les annulations. Vous recevez une notification à chaque validation.';
   const lig=a=>`<tr><td><b style="white-space:nowrap">${esc(a.numero)}</b><br><span class="muted">${annJour(a.demande.le)}</span>${a.restauree?'<br><span class="tag">Rechargée d\'une sauvegarde</span>':''}</td>
-    <td><b>Reçu n° ${esc(a.recu||'sans numéro')}</b> · <b style="white-space:nowrap">${nf(a.montant)} FCFA</b><br>${esc(a.code)} · ${esc(a.contribuable)}<br><span class="muted">${esc(a.taxe)}, ${esc(annPer(a))} · encaissé le ${fmtD(a.jour)} par ${esc(a.encaissePar||'')}</span></td>
-    <td><b>${esc(a.demande.par)}</b><br>${esc(a.demande.motif)}</td>
-    <td>${a.statut==='demande'?`<span class="tag c-orange">En attente du SP</span>${a.saisiParSp?`<br><small>${annSpTxt}</small>`:annVerseA(a)?`<br><small><b>${ANN_REG}</b></small>`:''}`:a.statut==='validee'?`<span class="tag c-rouge">Annulation validée</span> le ${annJour(a.decision.le)} par ${esc(a.decision.par)}<br><b>Ordre du Maire : ${esc(a.decision.ordre.toLowerCase())}</b>, le ${fmtD(a.decision.ordreDate)}<br>${esc(a.decision.motif)}${a.decision.piece?'<br>'+pjLien({id:a.decision.piece,n:'Pièce de l\'ordre'},0):''}`:`<span class="tag">Refusée</span> le ${annJour(a.decision.le)} par ${esc(a.decision.par)}<br>${esc(a.decision.motif)}`}</td>
+    <td><b>${esc(annDocM(a))}</b> · <b style="white-space:nowrap">${nf(a.montant)} FCFA</b><br>${esc(a.code)} · ${esc(a.contribuable)}<br><span class="muted">${esc(a.taxe)}, ${esc(annPer(a))} · encaissé le ${fmtD(a.jour)} par ${esc(a.encaissePar||'')}</span></td>
+    <td><b>${esc(a.demande.par)}</b><br>${esc(a.demande.motif)}${a.salle?`<br><span class="muted">${annSuite(a)}</span>`:''}</td>
+    <td>${a.statut==='demande'?`<span class="tag c-orange">En attente du SP</span>${a.saisiParSp?`<br><small>${annSpTxt}</small>`:annVerseA(a)?`<br><small><b>${annReg(a)}</b></small>`:''}`:a.statut==='validee'?`<span class="tag c-rouge">Annulation validée</span> le ${annJour(a.decision.le)} par ${esc(a.decision.par)}<br><b>Ordre du Maire : ${esc(a.decision.ordre.toLowerCase())}</b>, le ${fmtD(a.decision.ordreDate)}<br>${esc(a.decision.motif)}${a.decision.piece?'<br>'+pjLien({id:a.decision.piece,n:'Pièce de l\'ordre'},0):''}`:`<span class="tag">Refusée</span> le ${annJour(a.decision.le)} par ${esc(a.decision.par)}<br>${esc(a.decision.motif)}`}</td>
     ${sp&&o==='demande'?`<td>${a.saisiParSp||a.restauree||annVerseA(a)?'':`<button type="button" class="sm pri" data-ann="valider" data-id="${esc(a.id)}">Valider</button> `}<button type="button" class="sm" data-ann="refuser" data-id="${esc(a.id)}">Refuser</button></td>`:''}</tr>`;
   return`<section class="band"><div class="wrap"><h1>Annulations de paiements</h1><p class="muted">${role} Aucune demande ne peut être modifiée ni effacée.</p>
    <nav class="subnav" aria-label="État des demandes">${[['demande','En attente'],['validee','Validées'],['refusee','Refusées']].map(([k,l])=>`<a href="#annulations" data-ann="onglet" data-id="${k}"${o===k?' aria-current="page"':''}>${l} <span class="muted">(${G[k].length})</span></a>`).join('')}</nav>
@@ -2513,7 +2517,7 @@ function annEtatHtml(m){
   const T=annL(),L=T.filter(a=>a.statut==='validee'&&String(a.decision.le).slice(0,7)===m).reverse(),ref=T.filter(a=>a.statut==='refusee'&&String(a.decision.le).slice(0,7)===m).length,att=annAttente().length;
   return`<div class="cosr"><div class="cosr-tete"><div>${logoHtml(70)}</div><div style="text-align:center;line-height:1.4"><b>RÉPUBLIQUE DU SÉNÉGAL</b><br>Ville de Pikine<br><b>COMMUNE DE THIAROYE SUR MER</b><br>Secrétariat permanent du Comité d'orientation stratégique</div><div></div></div>
    <div class="cosr-titre"><b>ÉTAT DES ANNULATIONS DE PAIEMENTS</b><br><span style="font-size:11pt">Mois de ${annMoisL(m)}</span></div>
-   <table class="cosr-t"><thead><tr><th>N°</th><th>Reçu</th><th>Contribuable</th><th>Montant (FCFA)</th><th>Demandeur</th><th>Motif</th><th>Ordre du Maire</th><th>Validation</th></tr></thead><tbody>${L.map(a=>`<tr><td style="white-space:nowrap">${esc(a.numero)}</td><td><b style="white-space:nowrap">${esc(a.recu||'sans numéro')}</b><br>du ${fmtD(a.jour)}</td><td>${esc(a.contribuable)}<br>${esc(a.code)}</td><td class="n">${nf(a.montant)}</td><td>${esc(a.demande.par)}<br>le ${annJour(a.demande.le)}</td><td>${esc(a.demande.motif)}</td><td>${esc(a.decision.ordre)}, le ${fmtD(a.decision.ordreDate)}<br>${esc(a.decision.motif)}</td><td>${esc(a.decision.par)}<br>le ${annJour(a.decision.le)}</td></tr>`).join('')||'<tr class="c"><td colspan="8">Aucune annulation validée ce mois.</td></tr>'}
+   <table class="cosr-t"><thead><tr><th>N°</th><th>Reçu ou facture</th><th>Contribuable ou demandeur de salle</th><th>Montant (FCFA)</th><th>Demandeur</th><th>Motif</th><th>Ordre du Maire</th><th>Validation</th></tr></thead><tbody>${L.map(a=>`<tr><td style="white-space:nowrap">${esc(a.numero)}</td><td><b style="white-space:nowrap">${esc(a.recu||'sans numéro')}</b><br>du ${fmtD(a.jour)}</td><td>${esc(a.contribuable)}<br>${esc(a.code)}</td><td class="n">${nf(a.montant)}</td><td>${esc(a.demande.par)}<br>le ${annJour(a.demande.le)}</td><td>${esc(a.demande.motif)}</td><td>${esc(a.decision.ordre)}, le ${fmtD(a.decision.ordreDate)}<br>${esc(a.decision.motif)}</td><td>${esc(a.decision.par)}<br>le ${annJour(a.decision.le)}</td></tr>`).join('')||'<tr class="c"><td colspan="8">Aucune annulation validée ce mois.</td></tr>'}
    <tr><th colspan="3" style="text-align:right">Total : ${L.length} annulation${L.length>1?'s':''}</th><td class="n"><b>${nf(L.reduce((s,a)=>s+ +a.montant,0))||0}</b></td><td colspan="4"></td></tr></tbody></table>
    <p class="cosr-m">Demandes refusées ce mois : ${ref}. Demandes en attente au ${fmtD(todayStr())} : ${att}.</p>
    <div class="cosr-sign"><u>Le Maire</u><span style="font-size:9pt">(date, signature et cachet)</span><i>&nbsp;</i></div></div>`}
@@ -2626,10 +2630,9 @@ function plaqueHtml(e){
    <div class="pl-pied">Plaque à afficher de façon visible devant la place. Exigez un reçu numéroté pour tout paiement.</div></div>`;
 }
 async function plaqueNumeros(L){
-  const sans=L.filter(e=>!e.plaqueNum);if(!sans.length)return;const Y=todayStr().slice(0,4);let mx=0;
-  for(const e of S.tous){const x=String(e.plaqueNum||'').match(/^0*(\d+)\/(\d{4})$/);if(x&&x[2]===Y)mx=Math.max(mx,+x[1])}
-  let d=mx+1;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:'plaque',p_annee:+Y,p_min:mx+sans.length,p_nombre:sans.length});if(error)throw error;d=+data-sans.length+1}catch(x){console.warn('numéros de plaque (compteur serveur absent, numéros calculés sur l\'appareil)',x)}
-  for(const e of sans){e.plaqueNum=String(d++).padStart(4,'0')+'/'+Y;try{await S.db.doc('entrees/'+e.id).update({plaqueNum:e.plaqueNum})}catch(x){console.warn('plaque',x)}}
+  const sans=L.filter(e=>!e.plaqueNum);if(!sans.length)return;
+  const r=await CM.operation('cm_plaques_numeros',{p_ids:sans.map(e=>e.id)}),N=new Map(r.fiches.map(x=>[x.id,x.data.plaqueNum]));
+  for(const e of sans)e.plaqueNum=N.get(e.id);
 }
 function ctPlaques(ids){
   const L=ids.map(id=>S.entrees.find(x=>x.id===id)).filter(Boolean);if(!L.length){toast('Aucun contribuable à imprimer.');return}
@@ -2659,7 +2662,8 @@ document.addEventListener('click',ev=>{
   else if(a==='plaque')ctPlaques([b.dataset.id]);
   else if(a==='plaques')ctPlaquesListe();
   else if(a==='plaqimp'&&S.plaqIds){const L=S.plaqIds.map(id=>S.entrees.find(x=>x.id===id)).filter(Boolean).map(e=>({...e}));b.disabled=true;b.textContent='Attribution des numéros de plaque…';
-    plaqueNumeros(L).then(()=>{b.disabled=false;b.textContent='Imprimer ou enregistrer en PDF';cmImprimer(L.map(plaqueHtml).join(''),'a4l');plaquesMarquer(L)})}
+    const fin=()=>{b.disabled=false;b.textContent='Imprimer ou enregistrer en PDF'};if(S.view&&L.some(e=>!e.plaqueNum)){fin();return toast('Aperçu « Voir comme » : aucun numéro n\'est attribué.')}
+    plaqueNumeros(L).then(()=>{fin();cmImprimer(L.map(plaqueHtml).join(''),'a4l');plaquesMarquer(L)},x=>{fin();toast('Aucune plaque imprimée. '+ctErreur(x,'Le serveur n\'a pas répondu : vérifiez la connexion, puis recommencez. Une plaque déjà numérotée gardera son numéro.'),8000)})}
 });
 async function migrCtb5(){
   const r=reg('contribuables');if(S.migrCt5||S.params.migrCtb5||!S.params.migrCtb4||!S.paramsOk||!isAdmin(realProfile())||!r)return;S.migrCt5=true;
@@ -2905,10 +2909,14 @@ function mpCalcSf(b){const s=b.sf||{},ttc=mpTtc(b),f=+s.montant||0,ecart=f-ttc,p
   const decision=vide?'Contrôle à compléter':nc||ecart>0?'SERVICE FAIT NON CERTIFIÉ':re||s.reserves?'SERVICE FAIT CERTIFIÉ AVEC RÉSERVES':'SERVICE FAIT CERTIFIÉ';
   return{ttc,f,ecart,ctl:!s.montant?'':ecart===0?'Conforme au montant commandé':ecart>0?`Facture supérieure de ${nf(ecart)} FCFA au bon de commande`:`Facture inférieure de ${nf(-ecart)} FCFA au bon de commande`,decision,nc,re,vide}}
 
-/* numéros automatiques (série annuelle tenue par le serveur, sinon calculée) */
-async function mpNumero(nom,an,locMax){let n=0;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:nom,p_annee:+an,p_min:locMax+1,p_nombre:1});if(error)throw error;n=+data}catch(x){n=locMax+1}return n}
+/* numéros automatiques : série annuelle tenue par le serveur SEUL. Sans réponse, aucun numéro et rien n'est enregistré ;
+   un numéro donné mais non utilisé (coupure juste après) laisse un trou dans la série, jamais un doublon. */
+async function mpNumero(nom,an,locMax){let r;const c=new AbortController(),d=setTimeout(()=>c.abort(),20000);
+  try{r=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:nom,p_annee:+an,p_min:locMax+1,p_nombre:1}).abortSignal(c.signal)}catch(x){r={error:x}}finally{clearTimeout(d)}
+  const n=r.error?0:+r.data;if(!(n>0))throw new Error('le serveur n\'a pas donné de numéro, rien n\'est enregistré. Vérifiez la connexion, puis recommencez.');return n}
 async function mpNumMarche(an,nat){const c=MP_NATC[nat]||'X',re=new RegExp(`^TSM/CPM/${an}/${c}/(\\d+)$`),mx=mpMarches().reduce((a,m)=>{const x=String(m.numero||'').match(re);return x?Math.max(a,+x[1]):a},0);
   const n=await mpNumero('marche-'+c,an,mx);return`TSM/CPM/${an}/${c}/${String(n).padStart(3,'0')}`}
+const mpId=()=>crypto.randomUUID().replace(/-/g,''),mpNumPris=(type,num,id)=>S.marches.some(x=>x.type===type&&x.id!==id&&String(x.numero||'')===num);
 async function mpNumBc(an){const re=new RegExp(`^0*(\\d+)/${an}$`),mx=S.marches.filter(d=>d.type==='bc').reduce((a,b)=>{const x=String(b.numero||'').match(re);return x?Math.max(a,+x[1]):a},0);const n=await mpNumero('bon-commande',an,mx);return String(n).padStart(4,'0')+'/'+an}
 
 /* ---------- affichage ---------- */
@@ -2953,7 +2961,7 @@ function mpTabTb(p){
   return`<div class="kpis">${kpiCard('Plan de passation '+an,String(L.length),nf(tot)+' FCFA estimés','#2370cd','▤')}${kpiCard('Soumis à la DCMP',String(dcmp),'Contrôle a priori','#7b3fa0','◆')}${kpiCard('À faire approuver',String(appro),'Représentant de l\'État (seuil '+nf(mpSeuilApprob())+')','#e08a1e','✎')}${kpiCard('Alertes à traiter',String(A.length),'Voir le détail ci dessous',A.length?'#c62828':'#2e9d63','!')}${kpiCard('Reste à exécuter',nf(reste),'FCFA, marchés en cours ; nets à payer '+nf(netsA),'#2e9d63','✓')}</div>
    <div class="two" style="gap:18px;margin-top:18px"><div class="card"><h2 style="margin-top:0">Par procédure</h2><table class="stack"><thead><tr><th>Procédure</th><th>Nombre</th><th>Montant estimé</th></tr></thead><tbody>${parP.map(([k,n,v])=>`<tr><td>${esc(MP_PROCL[k]||k)}</td><td class="num">${n}</td><td class="num">${nf(v)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${L.length}</b></td><td class="num"><b>${nf(tot)}</b></td></tr></tbody></table></div>
    <div class="card"><h2 style="margin-top:0">Par statut</h2><table class="stack"><thead><tr><th>Statut</th><th>Nombre</th><th>Montant estimé</th></tr></thead><tbody>${parS.map(([k,n,v])=>`<tr><td>${esc(k)}</td><td class="num">${n}</td><td class="num">${nf(v)}</td></tr>`).join('')}</tbody></table></div></div>
-   <div class="card" style="margin:18px 0"><h2 style="margin-top:0">Alertes à traiter</h2>${A.length?Object.entries(G).map(([g,X])=>`<h3 style="margin:12px 0 4px">${esc(g)} <span class="muted">(${X.length})</span></h3><ul style="margin:0">${X.map(a=>`<li>${a.id?`<a href="#marches" data-mp="doss" data-id="${esc(a.id)}">${esc(a.num||'')}</a> ${esc(a.objet?'· '+a.objet.slice(0,60):'')} : `:''}<span class="tag ${a.c}">${esc(a.txt)}</span></li>`).join('')}</ul>`).join(''):'<p class="muted">Aucune alerte.</p>'}</div>
+   <div class="card" style="margin:18px 0"><h2 style="margin-top:0">Alertes à traiter</h2>${A.length?Object.entries(G).map(([g,X])=>`<h3 style="margin:12px 0 4px">${esc(g)} <span class="muted">(${X.length})</span></h3><ul style="margin:0">${X.map(a=>`<li>${a.id?`<a href="#marches" data-mp="doss" data-id="${esc(a.id)}">${esc(a.num||'')}</a> ${esc(a.objet?'· '+a.objet.slice(0,60):'')} : `:''}<span class="tag ${a.c}" style="white-space:normal">${esc(a.txt)}</span></li>`).join('')}</ul>`).join(''):'<p class="muted">Aucune alerte.</p>'}</div>
    <div class="card" style="margin:18px 0"><h2 style="margin-top:0">Part des PME nationales et de l'économie sociale et solidaire (marchés signés en ${esc(an)})</h2><p>${ms?`${mpPct(pme/ms)} des montants signés (minimum ${mpPct(P.pl.ess)}), dont ${mpPct(pmeF/ms)} à des PME à direction féminine (minimum ${mpPct(P.pl.essF)}).`:'Aucun marché signé sur l\'exercice.'}</p><p class="muted" style="font-size:14px">Obligation pour les autorités dont le budget dépasse le seuil fixé par arrêté (art. 6). Renseignez « PME nationale ou ESS » dans la fiche de chaque marché.</p></div>`;
 }
 function mpTabCal(p){const an=+mpAn(),t=todayStr(),ed=mpEcrit(p);return`<p class="muted">Échéances annuelles de la Cellule de passation et de la DAGF pour ${an}. Cochez une obligation quand elle est accomplie. Les échéances apparaissent aussi dans l'agenda.</p><div class="scroll"><table class="stack"><thead><tr><th>Obligation</th><th>Échéance</th><th>Jours restants</th><th>Fait</th><th>Référence</th></tr></thead><tbody>
@@ -2998,15 +3006,15 @@ function mpTabBc(p){const an=mpAn(),ed=mpEcrit(p),L=S.marches.filter(d=>d.type==
      <td><div class="row" style="gap:4px;flex-wrap:nowrap">${ed?`<button class="sm" type="button" data-mp="bcedit" data-id="${esc(b.id)}">Modifier</button>`:''}<button class="sm" type="button" data-mp="bcimp" data-id="${esc(b.id)}">Imprimer</button>${ed?`<button class="sm" type="button" data-mp="sf" data-id="${esc(b.id)}">Service fait</button>`:''}${b.sf?`<button class="sm" type="button" data-mp="sfimp" data-id="${esc(b.id)}">Certificat</button>`:''}${isAdmin(realProfile())?`<button class="sm del" type="button" data-mp="bcsuppr" data-id="${esc(b.id)}">Supprimer</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">Aucun bon de commande en ${esc(an)}.${ed?' Cliquez sur « + Nouveau bon de commande ».':''}</p>`}`}
 function mpBcForm(id){
   const b=id?S.marches.find(x=>x.id===id):null,v=b?{...b}:{exercice:mpAn(),date:todayStr(),nature:'Fournitures',tva:'Oui',lignes:[{},{},{}],lieu:'Magasin de la mairie'},P=mpP(),adm=isAdmin(realProfile());
-  const lig=[...ligDepOpts()];if(v.ligne&&!lig.some(o=>o[0]===v.ligne))lig.push([v.ligne,v.ligne+' (ancienne valeur)']);
+  const lig=[...ligDepOpts()];if(v.ligne&&!lig.some(o=>o[0]===v.ligne))lig.push([v.ligne,v.ligne+' (ancienne valeur)']);let neuf=null;/* même bon si on recommence après une coupure */
   const L=(v.lignes&&v.lignes.length?v.lignes:[{}]).concat(b?[{}]:[]);
   const rows=L.map((l,i)=>mpBcLigne(i,l)).join('');
   onSave=async f=>{const lignes=[];for(let i=0;i<200;i++){if(!(('l_des_'+i) in f))continue;const x={des:f['l_des_'+i]||'',u:f['l_u_'+i]||'',q:f['l_q_'+i]===''?'':+f['l_q_'+i],pu:f['l_pu_'+i]===''?'':+f['l_pu_'+i]};if(x.des||x.q||x.pu)lignes.push(x)}
     if(!lignes.length)return'Ajoutez au moins une ligne de commande.';if(!f.fournisseur)return'Indiquez le fournisseur.';
     const d={exercice:+f.exercice||+mpAn(),date:f.date||todayStr(),objet:f.objet||'',nature:f.nature||'Fournitures',ligne:f.ligne||'',engagement:f.engagement||'',credit:f.credit===''?'':+f.credit,fournisseur:f.fournisseur,ninea:f.ninea||'',adresse:f.adresse||'',tel:f.tel||'',delai:f.delai||'',lieu:f.lieu||'',tva:f.tva||'Oui',marcheId:f.marcheId||'',statut:f.statut||'Établi',lignes};
     const now=new Date().toISOString(),qui=fullName(realProfile());
-    if(b){if(adm&&f.numero)d.numero=f.numero;await S.db.doc('marches/'+b.id).update({...d,majLe:now,majPar:qui});toast('Bon de commande enregistré')}
-    else{d.numero=await mpNumBc(d.exercice);await S.db.collection('marches').add({type:'bc',...d,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui});toast('Bon de commande n° '+d.numero+' créé')}
+    if(b){if(adm&&f.numero&&f.numero!==b.numero){if(mpNumPris('bc',f.numero,b.id))return`Le numéro ${f.numero} est déjà celui d'un autre bon de commande.`;d.numero=f.numero}await S.db.doc('marches/'+b.id).update({...d,majLe:now,majPar:qui});toast('Bon de commande enregistré')}
+    else{if(neuf?.ex!==d.exercice)neuf={ex:d.exercice,numero:await mpNumBc(d.exercice),id:neuf?.id||mpId()};d.numero=neuf.numero;await S.db.doc('marches/'+neuf.id).set({type:'bc',...d,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui});toast('Bon de commande n° '+d.numero+' créé')}
     await log(b?'Modification':'Création','Marchés publics','Bon de commande '+(d.numero||b?.numero||''));return true};
   const mOpts=mpMarches().filter(m=>m.statut!=='Annulé').map(m=>[m.id,`${m.numero} · ${String(m.objet||'').slice(0,60)}`]);
   df.innerHTML=`<h2>${b?'Bon de commande n° '+esc(b.numero||''):'Nouveau bon de commande'}</h2><div class="two">
@@ -3067,7 +3075,7 @@ function mpForm(id,secn){
   const m=id?S.marches.find(x=>x.id===id):null,v=m?{...m}:{exercice:+mpAn(),statut:'Prévu',international:'Non',financement:'Budget communal'},adm=isAdmin(realProfile()),P=mpP();
   const lig=[...ligDepOpts()];if(v.ligne&&!lig.some(o=>o[0]===v.ligne))lig.push([v.ligne,v.ligne+' (ancienne valeur)']);
   const divs=S.divs.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom))).map(d=>[d.id,d.nom]),O=a=>a.map(x=>[x,x]),ON=[['Oui','Oui'],['Non','Non']];
-  let F=[],t='';
+  let F=[],t='',neuf=null;
   if(!m||secn==='ppm'){t=m?'Plan de passation':'Nouveau marché au plan de passation';F=[
     ...(m&&adm?[{k:'numero',l:'Numéro (modifiable par le SP seulement)'}]:[]),
     {k:'exercice',l:'Exercice',t:'number',req:1},{k:'nature',l:'Nature',t:'select',o:O(MP_NAT),req:1,e:'Choisir'},
@@ -3090,8 +3098,9 @@ function mpForm(id,secn){
     for(const x of F){let val=f[x.k];if(val===undefined)continue;if(num.has(x.k))val=val===''?'':+val;d[x.k]=val}
     if(d.nature&&!MP_NAT.includes(d.nature))return'Choisissez la nature.';
     const now=new Date().toISOString(),qui=fullName(realProfile());
+    if(m&&'numero'in d){if(!d.numero)delete d.numero;else if(d.numero!==m.numero&&mpNumPris('marche',d.numero,m.id))return`Le numéro ${d.numero} est déjà celui d'un autre marché.`}
     if(m){const h=(m.hist||[]).slice(-39);h.push({d:now,qui,txt:'Modification : '+t.toLowerCase()});if(d.nature&&d.nature!==m.nature&&!adm)delete d.nature;await S.db.doc('marches/'+m.id).update({...d,hist:h,majLe:now,majPar:qui});toast('Enregistré')}
-    else{d.numero=await mpNumMarche(d.exercice||mpAn(),d.nature);const r=await S.db.collection('marches').add({type:'marche',...d,statut:d.statut||'Prévu',chk:{},avenants:[],decomptes:[],creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Inscription au plan de passation'}]});S.mp.doss=r.id;toast('Marché '+d.numero+' inscrit au plan de passation')}
+    else{const cle=(d.exercice||mpAn())+d.nature;if(neuf?.cle!==cle)neuf={cle,numero:await mpNumMarche(d.exercice||mpAn(),d.nature),id:neuf?.id||mpId()};d.numero=neuf.numero;const r={id:neuf.id};await S.db.doc('marches/'+neuf.id).set({type:'marche',...d,statut:d.statut||'Prévu',chk:{},avenants:[],decomptes:[],creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Inscription au plan de passation'}]});S.mp.doss=r.id;toast('Marché '+d.numero+' inscrit au plan de passation')}
     await log(m?'Modification':'Création','Marchés publics',(d.numero||m?.numero||'')+' · '+(d.objet||m?.objet||''));return true},
    !m?'<p class="muted" style="font-size:14px">Le numéro (TSM/CPM/année/nature/n°) est attribué automatiquement. La procédure, le contrôle a priori, l\'approbation et les dates prévues se calculent.</p>':secn==='exec'?'<p class="muted" style="font-size:14px">Les avenants et les décomptes se saisissent dans leurs tableaux de la fiche.</p>':'');
 }
@@ -3145,7 +3154,7 @@ document.addEventListener('click',async ev=>{
   if(a==='new')mpForm(null);else if(a==='edit')mpForm(id,b.dataset.sec);else if(a==='statut')mpStatutForm(id);else if(a==='aven')mpAvenantForm(id);else if(a==='dec')mpDecForm(id,b.dataset.i);
   else if(a==='avsup'){const m=S.marches.find(x=>x.id===id);if(!m)return;const i=+b.dataset.i;ask(`Retirer l'avenant n° ${i+1} (${nf(m.avenants?.[i]?.montant)} FCFA) ?`,async()=>{const av=(m.avenants||[]).filter((x,j)=>j!==i);await S.db.doc('marches/'+m.id).update({avenants:av})})}
   else if(a==='bcsuppr'&&isAdmin(realProfile())){const b=S.marches.find(x=>x.id===id&&x.type==='bc');if(!b)return;ask(`Supprimer définitivement le bon de commande n° ${esc(b.numero||'')} (${esc(b.fournisseur||'')}, ${esc(b.objet||'')}) ?${b.sf?' <b>Le service fait enregistré sera aussi supprimé.</b>':''}`,async()=>{await S.db.doc('marches/'+b.id).delete();await log('Suppression','Marchés publics','Bon de commande '+(b.numero||''));toast('Bon de commande supprimé')})}
-  else if(a==='suppr'){const m=S.marches.find(x=>x.id===id);if(!m)return;ask(`Supprimer définitivement le marché ${esc(m.numero||'')} (${esc(m.objet||'')}) et tout son suivi ?`,async()=>{await S.db.doc('marches/'+m.id).delete();await log('Suppression','Marchés publics',m.numero||'');S.mp.doss=null})}
+  else if(a==='suppr'){const m=S.marches.find(x=>x.id===id);if(!m)return;ask(`Supprimer définitivement le marché ${esc(m.numero||'')} (${esc(m.objet||'')}) et tout son suivi ?`,async()=>{await S.db.doc('marches/'+m.id).delete();await log('Suppression','Marchés publics',m.numero||'');S.mp.doss=null;render()})}
   else if(a==='bcnew')mpBcForm(null);else if(a==='bcedit')mpBcForm(id);else if(a==='sf')mpSfForm(id);else if(a==='regles')mpReglesForm();else if(a==='agents'&&isAdmin(realProfile()))mpAgentsForm();
 });
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='mpq'&&S.mp){S.mp.q=t.value;const l=$('#mplist');if(l)l.innerHTML=S.mp.tab==='ppm'?mpListePpm(profile()):S.mp.tab==='proc'?mpListeProc(profile()):mpListeExec(profile());return}
@@ -3182,7 +3191,7 @@ function cmxFiche(aid,jusqua,sansInv){
 }
 const cmxMvtL=m=>m.mouvement||(m.sens==='E'?'Entrée':'Sortie');
 async function cmxNumero(sens,an){const pre=sens==='E'?'BE':'BS',re=new RegExp(`^${pre} 0*(\\d+)/${an}$`),mx=S.matieres.filter(d=>d.type==='mvt').reduce((a,m)=>{const x=String(m.numero||'').match(re);return x?Math.max(a,+x[1]):a},0);
-  let n=0;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:sens==='E'?'bon-entree':'bon-sortie',p_annee:+an,p_min:mx+1,p_nombre:1});if(error)throw error;n=+data}catch(x){n=mx+1}
+  const n=await mpNumero(sens==='E'?'bon-entree':'bon-sortie',an,mx);
   return`${pre} ${String(n).padStart(4,'0')}/${an}`}
 const cmxServices=()=>{const L=[];for(const d of S.divs.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom)))){L.push([d.nom,d.nom]);for(const b of S.burs.filter(x=>x.divisionId===d.id).sort((a,b)=>String(a.nom).localeCompare(String(b.nom))))L.push([b.nom,' · '+b.nom])}return L};
 
@@ -3258,7 +3267,8 @@ function cmxInvSaisie(id){const inv=S.matieres.find(x=>x.id===id);if(!inv)return
 async function cmxInvRegul(id){const inv=S.matieres.find(x=>x.id===id);if(!inv)return;const c=cmxInvCalc(inv),X=c.L.filter(x=>x.eq);
   if(c.L.some(x=>x.ph==null)){toast('Saisissez d\'abord l\'existant physique de tous les articles.');return}
   onSave=async()=>{const now=new Date().toISOString(),qui=fullName(realProfile()),an=String(inv.date).slice(0,4);
-    for(const x of X){const sens=x.eq>0?'E':'S',numero=await cmxNumero(sens,an);await S.db.collection('matieres').add({type:'mvt',date:inv.date,articleId:x.l.articleId,qte:Math.abs(x.eq),sens,pu:sens==='E'?x.vu:'',mouvement:'Régularisation d\'inventaire',origine:sens==='E'?'Excédent constaté à l\'inventaire':'',service:sens==='S'?'Manquant constaté à l\'inventaire':'',obs:[x.l.cause,x.l.regul].filter(Boolean).join(' · '),inventaireId:inv.id,numero,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui})}
+    const nums=[];for(const x of X)nums.push(await cmxNumero(x.eq>0?'E':'S',an));
+    for(const[i,x]of X.entries()){const sens=x.eq>0?'E':'S',numero=nums[i];await S.db.collection('matieres').add({type:'mvt',date:inv.date,articleId:x.l.articleId,qte:Math.abs(x.eq),sens,pu:sens==='E'?x.vu:'',mouvement:'Régularisation d\'inventaire',origine:sens==='E'?'Excédent constaté à l\'inventaire':'',service:sens==='S'?'Manquant constaté à l\'inventaire':'',obs:[x.l.cause,x.l.regul].filter(Boolean).join(' · '),inventaireId:inv.id,numero,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui})}
     await S.db.doc('matieres/'+inv.id).update({statut:'Clôturé',clotureLe:now,cloturePar:qui,majLe:now,majPar:qui});await log('Modification','Comptabilité des matières','Inventaire du '+fmtD(inv.date)+' clôturé');toast('Inventaire clôturé');return true};
   df.innerHTML=`<h2>Régulariser et clôturer l'inventaire</h2><p>${X.length?`${X.length} écart(s) seront passés en mouvement « Régularisation d'inventaire » à la date du ${fmtD(inv.date)} (excédent = entrée au coût moyen pondéré, manquant = sortie), pour une valeur nette de ${nf(c.T.ev)} FCFA.`:'Aucun écart : l\'inventaire sera simplement clôturé.'}</p><p class="muted">Après clôture, l'inventaire n'est plus modifiable.</p><p class="muted" id="ferr" style="color:var(--red)"></p><div class="row" style="justify-content:flex-end"><button type="button" data-a="close">Annuler</button><button class="pri" type="submit">Régulariser et clôturer</button></div>`;
   if(!dlg.open)dlg.showModal()}
@@ -3603,7 +3613,7 @@ function cmxInvImport(){
 const BON_LIG=8;
 const cmxBons=k=>S.matieres.filter(d=>d.type==='bon'&&(!k||d.kind===k)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.numero||'').localeCompare(String(a.numero||''),'fr',{numeric:true}));
 async function cmxNumeroBci(an){const re=new RegExp(`^BCI 0*(\\d+)/${an}$`),mx=cmxBons('BCI').reduce((a,m)=>{const x=String(m.numero||'').match(re);return x?Math.max(a,+x[1]):a},0);
-  let n=0;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:'bon-commande-interne',p_annee:+an,p_min:mx+1,p_nombre:1});if(error)throw error;n=+data}catch(x){n=mx+1}
+  const n=await mpNumero('bon-commande-interne',an,mx);
   return`BCI ${String(n).padStart(4,'0')}/${an}`}
 /* contrôle : une sortie ne doit jamais rendre le stock négatif, à sa date ni après */
 function cmxSortieOk(aid,date,qte){let st=0,mini=Infinity;for(const x of [...cmxMvts(aid),{id:'_n',date,qte,sens:'S'}].sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.id==='_n')-(b.id==='_n'))){st=cmxQ(st+(x.sens==='E'?1:-1)*(+x.qte||0));mini=Math.min(mini,st)}return mini>=0}
@@ -3696,7 +3706,7 @@ const brTot=b=>(b.lignes||[]).reduce((s,l)=>s+(+l.qte||0)*(+l.pu||0),0);
 const brNat=b=>CM_NATURES.filter(n=>(b.lignes||[]).some(l=>l.nature===n));
 const brEstBr=m=>{const b=m?.bonId&&S.matieres.find(x=>x.id===m.bonId);return b&&b.kind==='BR'?b:null};
 async function brNumero(an){const re=new RegExp(`^BR 0*(\\d+)/${an}$`),mx=cmxBons('BR').reduce((a,m)=>{const x=String(m.numero||'').match(re);return x?Math.max(a,+x[1]):a},0);
-  let n=0;try{const{data,error}=await CM.auth.sb.rpc('cm_numero_suivant',{p_nom:'bordereau-reception',p_annee:+an,p_min:mx+1,p_nombre:1});if(error)throw error;n=+data}catch(x){n=mx+1}
+  const n=await mpNumero('bordereau-reception',an,mx);
   return`BR ${String(n).padStart(4,'0')}/${an}`}
 /* code automatique d'un nouvel article laissé sans code : C 0001 (consommable), D 0001 (durable) */
 function brCode(nature,pris){const p=nature==='Durable'?'D':'C';let n=0;for(const c of pris){const x=c.match(new RegExp('^'+p+' 0*(\\d+)$','i'));if(x)n=Math.max(n,+x[1])}return`${p} ${String(n+1).padStart(4,'0')}`}
@@ -4362,7 +4372,7 @@ function ppmLireTexte(txt){
     R.push({objet,nature,montant:Math.round(m),categorie:g(r,'categorie'),ligne:g(r,'ligne'),financement:ppmFin(g(r,'financement')),service:d?.id||'',lancement:ppmDate(g(r,'lancement')),finPrevue:ppmDate(g(r,'finPrevue')),
       obs:[g(r,'mode')?'Mode de passation prévu au PPM : '+g(r,'mode'):'',g(r,'numero')?'N° au PPM : '+g(r,'numero'):'',!d&&g(r,'service')?'Service : '+g(r,'service'):'',g(r,'obs')].filter(Boolean).join('\n')})}
   return{R,err,entete:h>=0}}
-function mpPpmImport(){const an=mpAn();
+function mpPpmImport(){const an=mpAn(),faits=new Map();
   openForm('Importer les lignes du PPM',[{k:'exercice',l:'Exercice',t:'number',req:1},{k:'mode',l:'Si un marché du même objet est déjà inscrit cet exercice',t:'select',o:[['maj','Mettre à jour ses informations (montant, catégorie, ligne, financement, dates)'],['garder','Le garder tel quel et ignorer la ligne du fichier']],w:1},{k:'txt',l:'Lignes du PPM (avec la ligne d\'en-tête)',t:'area',w:1}],{exercice:an,mode:'maj'},async f=>{
     const ex=+f.exercice;if(!(ex>2000))return'Indiquez l\'exercice.';
     const{R,err,entete}=ppmLireTexte(f.txt);if(!R.length)return'Aucun marché reconnu. Il faut au moins l\'objet, la nature (travaux, fournitures, services, prestations intellectuelles) et le montant de chaque ligne.'+(err.length?' Lignes écartées : '+err.slice(0,5).join(' ; '):'');
@@ -4373,8 +4383,8 @@ function mpPpmImport(){const an=mpAn();
       const d={montant:x.montant,categorie:x.categorie,ligne:x.ligne,financement:x.financement,service:x.service,lancement:x.lancement,finPrevue:x.finPrevue};
       if(m){if(f.mode==='garder'){ig++;continue}const u={};for(const k in d)if(d[k]!==''&&d[k]!=null)u[k]=d[k];const h=(m.hist||[]).slice(-39);h.push({d:now,qui,txt:'Mise à jour par import du PPM'});
         await S.db.doc('marches/'+m.id).update({...u,hist:h,majLe:now,majPar:qui});mj++;continue}
-      let num=await mpNumMarche(ex,x.nature);while(pris.has(num)){const z=num.match(/^(.*\/)(\d+)$/);num=z[1]+String(+z[2]+1).padStart(3,'0')}pris.add(num);
-      await S.db.collection('marches').add({type:'marche',numero:num,exercice:ex,nature:x.nature,objet:x.objet,...d,international:'Non',obs:x.obs,statut:'Prévu',chk:{},avenants:[],decomptes:[],creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Inscription au plan de passation (import du PPM)'}]});cr++}
+      const cle=ex+x.nature+normTxt(x.objet);let nv=faits.get(cle);if(!nv){let num=await mpNumMarche(ex,x.nature);while(pris.has(num))num=await mpNumMarche(ex,x.nature);nv={id:mpId(),num};faits.set(cle,nv)}const num=nv.num;pris.add(num);
+      await S.db.doc('marches/'+nv.id).set({type:'marche',numero:num,exercice:ex,nature:x.nature,objet:x.objet,...d,international:'Non',obs:x.obs,statut:'Prévu',chk:{},avenants:[],decomptes:[],creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Inscription au plan de passation (import du PPM)'}]});cr++}
     await log('Import','Marchés publics',`PPM ${ex} : ${cr} marché(s) inscrit(s), ${mj} mis à jour, ${ig} ignoré(s)`);
     toast(`${cr} marché(s) inscrit(s), ${mj} mis à jour${ig?', '+ig+' déjà inscrit(s) ignoré(s)':''}${err.length?', '+err.length+' ligne(s) écartée(s)':''}${entete?'':' (colonnes prises dans l\'ordre)'}`);
     if(String(ex)!==String(mpAn())){S.mp.an=String(ex);try{localStorage.setItem('cm-mpan',S.mp.an)}catch(x){}}return true},
@@ -4682,70 +4692,91 @@ function mjConflits(e){const a=e.v||{},a1=a.date_debut,a2=a.date_fin||a.date_deb
   return mjE().filter(o=>o.id!==e.id&&!['demande','refusee','proposee','annulee'].includes(mjEt(o))).filter(o=>{const b=o.v||{},b1=b.date_debut,b2=b.date_fin||b.date_debut;if(!b1||b2<a1||b1>a2)return false;
     if(a1===a2&&b1===b2&&a.heure_debut&&a.heure_fin&&b.heure_debut&&b.heure_fin)return!(a.heure_fin<=b.heure_debut||b.heure_fin<=a.heure_debut);return true})}
 function mjTarifs(){return Array.isArray(mjCfg().tarifs)?mjCfg().tarifs:[]}
-function mjNum(cle,pre){const an=todayStr().slice(0,4),mx=mjE().reduce((m,e)=>{const s=String(e.mj?.[cle]?.num||'');const r=s.match(/(\d+)\/(\d{4})$/);return r&&r[2]===an?Math.max(m,+r[1]):m},0);return`${pre} ${String(mx+1).padStart(4,'0')}/${an}`}
-async function mjMaj(e,mj,etape,txt){const now=new Date().toISOString(),qui=fullName(realProfile());const h=[...(Array.isArray(e.hist)?e.hist:[]).slice(-29),{d:now,qui,txt}];
-  await S.db.doc('entrees/'+e.id).update({mj:{...(e.mj||{}),...mj,etape},v:{...(e.v||{}),statut:MJ_STATUT[etape]},majLe:now,majPar:qui,hist:h});await log('Modification','Salle MJSC',`${e.ref} : ${txt}`)}
+/* ---------- Salle MJSC : chaque étape est une seule opération du serveur (2026-12-25, correctif 17) ----------
+   L'appareil ne réécrit plus la fiche et ne calcule plus de numéro : il envoie UNE demande, le serveur enregistre tout ou rien. */
+const MJ_SANS='Le serveur n\'a pas répondu : l\'opération n\'est pas confirmée. Vérifiez la connexion, puis cliquez de nouveau sur « Enregistrer » : elle ne sera pas faite deux fois.';
+const MJ_SANS_PAY='Le serveur n\'a pas répondu : le paiement n\'est pas confirmé, ne remettez pas la facture payée. Vérifiez la connexion, puis cliquez de nouveau sur « Enregistrer ». Si le serveur l\'avait déjà reçu, il ne sera pas compté deux fois.';
+const SP_VERS='Le SP du COS ne reçoit pas d\'argent : le régisseur doit enregistrer ce versement.';
+/* renvoie {r} ou {err} ; la clé est gardée sur l'appareil tant que le serveur n'a pas répondu */
+async function mjOp(fn,cible,args,sans){const k='mj:'+fn+':'+cible,cle=ctSuspens.cle(k,JSON.stringify(args));
+  try{const r=await CM.operation(fn,{...args,p_cle:cle});ctSuspens.fin(k);return{r}}catch(x){if(x.code!=='sans_reponse')ctSuspens.fin(k);return{err:ctErreur(x,sans||MJ_SANS)}}}
+const mjLog=(e,r,txt)=>r.deja?null:log('Modification','Salle MJSC',`${e.v?.numero?'N° '+e.v.numero:e.ref} : ${txt}`);
+const mjPaye=e=>!!(e?.mj?.pay||e?.mj?.vers||e?.mj?.annules?.length);
+const MJ_REG='Régularisation avec le régisseur : l\'argent de ce paiement est déjà versé au régisseur, l\'annulation simple est bloquée.';
+const MJ_GARDE='Cette demande a reçu un paiement : elle ne peut pas être supprimée. En cas d\'erreur, le chef du Bureau des recettes ou le chef de la DAGF demande l\'annulation du paiement.';
+function mjAnnDemander(id){const e=mjE().find(x=>x.id===id),x=e?.mj?.pay;if(!e||!x||!annDemandeur(profile()))return;if(e.mj.vers)return toast(MJ_REG,7000);
+  openForm(`Demander une annulation · facture ${esc(e.mj?.fact?.num||'')}`,[{k:'verse',l:'L\'argent est-il déjà versé au régisseur ?',t:'select',o:[['Non','Non'],['Oui','Oui']],e:'Oui ou non ?',req:1,w:1},
+    {k:'suite',l:'Après l\'annulation, que devient la réservation ?',t:'select',o:[['repayer','Elle est maintenue : la demande reste à payer'],['liberer','Elle est annulée aussi : la date redevient libre']],e:'Choisir',req:1,w:1},{k:'motif',l:'Motif de la demande',t:'area',req:1,w:1}],{},async f=>{
+    if(!f.verse)return'Indiquez si l\'argent est déjà versé au régisseur.';if(f.verse==='Oui')return MJ_REG;if(!f.suite)return'Indiquez ce que devient la réservation.';
+    if(String(f.motif||'').trim().length<5)return'Écrivez le motif de la demande.';let r;
+    try{r=await CM.operation('cm_salle_annulation_demander',{p_id:id,p_le:x.le,p_motif:f.motif,p_verse:f.verse,p_suite:f.suite})}catch(z){return ctErreur(z)}
+    if(!r.deja)await log('Demande d\'annulation','Salle MJSC',`${r.annulation.data.numero} · facture ${e.mj?.fact?.num||''} · ${nf(x.montant)} FCFA`);
+    toast(`Demande n° ${r.annulation.data.numero} envoyée au SP.`+(r.annulation.data.saisiParSp?' '+annSpTxt:''),r.annulation.data.saisiParSp?8000:4500);return true},
+   `<p class="note"><b>${nf(x.montant)} FCFA</b>, ${esc(e.v?.demandeur||'')}, salle du ${mjDates(e)}, encaissé le ${fmtD(x.date)} par ${esc(x.par||'')}.<br>Le paiement reste valable jusqu'à la décision. Le SP valide ou refuse sur ordre du Maire. Une demande envoyée ne se modifie pas et ne s'efface pas.</p>`);
+  df.querySelector('[type=submit]').textContent='Envoyer la demande';df.querySelector('[data-a=close]').textContent='Fermer'}
+/* ligne « Paiement » de la fiche : bouton de demande, état de l'annulation, paiements annulés */
+function mjAnnHtml(e){const p=profile(),x=e.mj?.pay;if(!x)return'';if(annPeut(p)&&annDuPaiement(e.id,x.le))return` <span class="tag c-orange">Annulation demandée</span> <button class="sm" type="button" data-ann="voir">Voir</button>`;
+  if(!annDemandeur(p))return'';return e.mj.vers?` <small title="${esc(MJ_REG)}"><b>Argent versé : régularisation avec le régisseur</b></small>`:` <button class="sm del ann-dem" type="button" data-mj="annuler" data-id="${esc(e.id)}">Demander l'annulation</button>`}
+const mjAnnules=e=>(e.mj?.annules||[]).map(x=>`<li>Paiement annulé : <s>${nf(x.montant)} FCFA</s> du ${fmtD(x.date)} · ${esc(x.mode||'')}, encaissé par ${esc(x.par||'')}. <span class="tag c-rouge">Annulé</span> le ${annJour(x.annule?.le)} : ${esc(x.annule?.motif||'')}<br><span class="muted" style="font-size:12px">Demande ${esc(x.annule?.numero||'')} de ${esc(x.annule?.demandeur||'')}, validée par ${esc(x.annule?.par||'')} sur ordre du Maire du ${fmtD(x.annule?.ordre)}</span></li>`).join('');
 /* ---- formulaires ---- */
 function mjDemande(){const x=mjCtx(),r=reg('salle_mjsc');if(!r||!x.d){toast('Le registre de la salle n\'est pas encore installé : ouvrez la plateforme avec le compte administrateur.');return}
   openForm('Demande de la salle de la Maison de la Jeunesse',[{k:'demandeur',l:'Demandeur (nom de la personne, association, institution…)',req:1,w:1},{k:'type_demandeur',l:'Type de demandeur',t:'select',o:['Personne','Association','Institution','Entreprise','Autre'].map(a=>[a,a]),req:1},{k:'contact',l:'Contact (téléphone)',t:'tel'},
     {k:'nature',l:'Nature',t:'select',o:MJ_NATURES.map(a=>[a,a]),req:1},{k:'participants',l:'Nombre de participants prévu',t:'number'},{k:'objet',l:'Objet de la demande',t:'area',w:1,req:1},
     {k:'date_debut',l:'Date souhaitée',t:'date',req:1},{k:'date_fin',l:'Jusqu\'au (si plusieurs jours)',t:'date'},{k:'heure_debut',l:'Heure de début',t:'time'},{k:'heure_fin',l:'Heure de fin',t:'time'},{k:'observations',l:'Observations',t:'area',w:1}],{type_demandeur:'Association',nature:'Événementiel'},async v=>{
     if(v.date_fin&&v.date_fin<v.date_debut)return'La date de fin précède la date souhaitée.';
-    const an=todayStr().slice(0,4),pre=(r.prefixe||'SMJ')+'-'+an+'-',mx=mjE().filter(e=>String(e.ref||'').startsWith(pre)).reduce((m,e)=>Math.max(m,+String(e.ref).slice(pre.length)||0),0),now=new Date().toISOString(),qui=fullName(realProfile());
-    const nv={...v,contact:v.contact||'',participants:v.participants===''?'':+v.participants,statut:MJ_STATUT.demande};nv.numero=await mjNumDemande(nv);
-    await S.db.collection('entrees').add({registreId:'salle_mjsc',ref:pre+String(mx+1).padStart(4,'0'),serviceId:x.d.id,bureauId:x.b?.id||'',v:nv,mj:{etape:'demande',dem:{le:now,par:qui}},creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Demande enregistrée'}]});
-    await log('Création','Salle MJSC',`Demande de ${v.demandeur} pour le ${fmtD(v.date_debut)}`);toast(`Demande n° ${nv.numero} enregistrée : elle apparaît chez le Directeur comme nouvelle date sollicitée.`,6000);return true})}
+    const now=new Date().toISOString(),qui=fullName(realProfile());
+    const nv={...v,contact:v.contact||'',participants:v.participants===''?'':+v.participants,statut:MJ_STATUT.demande,numero:''};
+    const cree=await S.db.collection('entrees').add({registreId:'salle_mjsc',ref:'',serviceId:x.d.id,bureauId:x.b?.id||'',v:nv,mj:{etape:'demande',dem:{le:now,par:qui}},creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Demande enregistrée'}]});
+    await log('Création','Salle MJSC',`Demande de ${v.demandeur} pour le ${fmtD(v.date_debut)}`);toast(`Demande n° ${(await CM.db.doc('entrees/'+cree.id).lu()).v?.numero||''} enregistrée : elle apparaît chez le Directeur comme nouvelle date sollicitée.`,6000);return true})}
 function mjValider(id){const e=mjE().find(x=>x.id===id);if(!e)return;const C=mjConflits(e),si={k:'decision',v:'proposee'};
   openForm(`Date sollicitée · ${esc(e.v?.numero?'N° '+e.v.numero:e.ref)}`,[{k:'decision',l:'Décision du Directeur',t:'select',o:[['validee','Valider la date'],['proposee','Refuser cette date et proposer une autre date'],['refusee','Refuser la demande']],req:1,w:1},
     {k:'p_debut',l:'Date proposée',t:'date',req:1,si},{k:'p_fin',l:'Jusqu\'au (si plusieurs jours)',t:'date',si},{k:'p_hd',l:'Heure de début',t:'time',si},{k:'p_hf',l:'Heure de fin',t:'time',si},
     {k:'motif',l:'Observation ou motif du refus',t:'area',w:1}],{decision:C.length?'proposee':'validee',p_hd:e.v?.heure_debut||'',p_hf:e.v?.heure_fin||''},async v=>{
     if(v.decision==='validee'&&mjConflits(e).length)return'La salle est déjà accordée à cette date : proposez une autre date ou refusez.';
     if(v.decision==='refusee'&&!v.motif)return'Indiquez le motif du refus.';
-    const now=new Date().toISOString(),qui=fullName(realProfile());
-    if(v.decision==='proposee'){if(!v.p_debut)return'Indiquez la date proposée.';if(v.p_fin&&v.p_fin<v.p_debut)return'La date de fin précède la date proposée.';
-      const prop={date_debut:v.p_debut,date_fin:v.p_fin||'',heure_debut:v.p_hd||'',heure_fin:v.p_hf||''};if(mjConflits({...e,v:{...e.v,...prop}}).length)return'La salle est déjà accordée à la date proposée : choisissez une autre date.';
-      await mjMaj(e,{valid:{le:now,par:qui,motif:v.motif||''},prop},'proposee',`Date refusée, autre date proposée : ${mjDates({v:prop})}`+(v.motif?' · '+v.motif:''));
-      toast('Autre date proposée : la secrétaire recueille la réponse du demandeur.',6000);return true}
-    await mjMaj(e,{valid:{le:now,par:qui,motif:v.motif||''}},v.decision,v.decision==='validee'?'Date validée par le Directeur : circuit lancé':'Demande refusée : '+v.motif);
-    toast(v.decision==='validee'?'Date validée : le circuit est lancé, le gestionnaire est prévenu pour établir la facture.':'Demande refusée.',6000);return true},
+    let prop=null;if(v.decision==='proposee'){if(!v.p_debut)return'Indiquez la date proposée.';if(v.p_fin&&v.p_fin<v.p_debut)return'La date de fin précède la date proposée.';
+      prop={date_debut:v.p_debut,date_fin:v.p_fin||'',heure_debut:v.p_hd||'',heure_fin:v.p_hf||''};if(mjConflits({...e,v:{...e.v,...prop}}).length)return'La salle est déjà accordée à la date proposée : choisissez une autre date.'}
+    const{r,err}=await mjOp('cm_salle_decider',id,{p_id:id,p:{decision:v.decision,motif:v.motif||'',prop}});if(err)return err;
+    await mjLog(e,r,v.decision==='validee'?'Date validée par le Directeur : circuit lancé':v.decision==='refusee'?'Demande refusée : '+v.motif:`Date refusée, autre date proposée : ${mjDates({v:prop})}`);
+    toast(v.decision==='validee'?'Date validée : le circuit est lancé, le gestionnaire est prévenu pour établir la facture.':v.decision==='refusee'?'Demande refusée.':'Autre date proposée : la secrétaire recueille la réponse du demandeur.',6000);return true},
    `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px"><b>${esc(e.v?.demandeur||'')}</b> · ${esc(e.v?.nature||'')}<br>${mjDates(e)}<br>${esc(e.v?.objet||'')}</div>${C.length?`<p class="note" style="color:var(--red)">Attention : la salle est déjà accordée sur cette période à ${C.map(o=>esc(o.v?.demandeur||o.ref)+' ('+mjDates(o)+')').join(', ')}.</p>`:'<p class="muted">La date est libre dans le calendrier.</p>'}`)}
 /* réponse du demandeur à la date proposée (secrétaire) : accepte = date validée, circuit lancé ; refuse = annulation */
 function mjReponse(id){const e=mjE().find(x=>x.id===id);if(!e||!e.mj?.prop)return;const pr=e.mj.prop;
   openForm(`Réponse du demandeur · ${esc(e.v?.numero?'N° '+e.v.numero:e.ref)}`,[{k:'rep',l:'Réponse du demandeur',t:'select',o:[['accepte','Il accepte la date proposée'],['annule','La date ne lui convient pas : annuler la demande']],req:1,w:1},{k:'obs',l:'Observation',t:'area',w:1}],{rep:'accepte'},async v=>{
-    const now=new Date().toISOString(),qui=fullName(realProfile());
-    if(v.rep==='accepte'){const e2={...e,v:{...e.v,date_debut:pr.date_debut,date_fin:pr.date_fin||'',heure_debut:pr.heure_debut||'',heure_fin:pr.heure_fin||''}};
-      if(mjConflits(e2).length)return'La salle a été accordée entre-temps à cette date : le Directeur doit proposer une autre date.';
-      await mjMaj(e2,{rep:{le:now,par:qui,rep:'Accepte la date proposée',obs:v.obs||''}},'validee','Le demandeur accepte la date proposée : date validée, circuit lancé');
-      toast('Date proposée acceptée : le circuit est lancé, le gestionnaire est prévenu.',6000);return true}
-    await mjMaj(e,{rep:{le:now,par:qui,rep:'Refuse la date proposée',obs:v.obs||''},annul:{le:now,par:qui,motif:v.obs||'La date proposée ne convient pas au demandeur'}},'annulee','Demande annulée : la date proposée ne convient pas au demandeur');
-    toast('Demande annulée.',5000);return true},
+    const oui=v.rep==='accepte',{r,err}=await mjOp('cm_salle_repondre',id,{p_id:id,p:{rep:v.rep,obs:v.obs||''}});if(err)return err;
+    await mjLog(e,r,oui?'Le demandeur accepte la date proposée : date validée, circuit lancé':'Demande annulée : la date proposée ne convient pas au demandeur');
+    toast(oui?'Date proposée acceptée : le circuit est lancé, le gestionnaire est prévenu.':'Demande annulée.',6000);return true},
    `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px"><b>${esc(e.v?.demandeur||'')}</b>${e.v?.contact?' · '+esc(fmtTel(e.v.contact)):''}<br>Date demandée : ${mjDates(e)}<br>Date proposée par le Directeur : <b>${mjDates({v:pr})}</b>${e.mj?.valid?.motif?'<br>'+esc(e.mj.valid.motif):''}</div>`)}
-async function mjNumDemande(nv){const r=reg('salle_mjsc'),f=champs(r).find(x=>x.k==='numero');if(f&&typeof autoNext==='function'){const n=autoNext(r,f,nv);if(n)return n}
-  const an=todayStr().slice(0,4),mx=mjE().reduce((m,e)=>{const x=String(e.v?.numero||'').match(/^(\d+)\/(\d{4})$/);return x&&x[2]===an?Math.max(m,+x[1]):m},0);return String(mx+1).padStart(4,'0')+'/'+an}
 function mjFacturer(id){const e=mjE().find(x=>x.id===id);if(!e)return;const T=mjTarifs(),v0=e.v||{};
   const jours=v0.date_fin&&v0.date_debut?Math.round((Date.parse(v0.date_fin)-Date.parse(v0.date_debut))/864e5)+1:1;const t0=T.findIndex(t=>t.nature===v0.nature);
   openForm(`Facture · ${esc(e.ref)}`,[{k:'tarif',l:'Tarif arrêté',t:'select',o:T.map((t,i)=>[String(i),`${t.libelle||t.nature} · ${nf(t.montant)} FCFA${t.unite?' par '+t.unite:''}`]),e:T.length?'Choisir':'Aucun tarif réglé'},{k:'quantite',l:'Quantité (jours, heures… selon le tarif)',t:'number'},{k:'montant',l:'Montant total (FCFA)',t:'number',req:1},{k:'detail',l:'Détail (facultatif)',t:'area',w:1}],
    {tarif:t0>=0?String(t0):'',quantite:jours,montant:t0>=0?(+T[t0].montant||0)*(T[t0].unite==='forfait'?1:jours):''},async v=>{
     const m=Math.round(+v.montant||0);if(!(m>0))return'Indiquez le montant de la facture.';const t=v.tarif!==''?T[+v.tarif]:null;
-    await mjMaj(e,{fact:{num:mjNum('fact','FMJ'),tarif:t?(t.libelle||t.nature):'',pu:t?+t.montant:'',quantite:v.quantite===''?'':+v.quantite,montant:m,detail:v.detail||'',le:new Date().toISOString(),par:fullName(realProfile())}},'facturee','Facture établie : '+nf(m)+' FCFA');
-    toast('Facture établie (NON PAYÉE) : la DAGF est prévenue pour émettre le titre de recette.',6000);return true},
+    const{r,err}=await mjOp('cm_salle_facturer',id,{p_id:id,p:{tarif:t?(t.libelle||t.nature):'',pu:t?+t.montant:'',quantite:v.quantite===''?'':+v.quantite,montant:m,detail:v.detail||''}});if(err)return err;
+    const n=r.data.mj.fact.num;await mjLog(e,r,`Facture ${n} établie : ${nf(m)} FCFA`);
+    toast(`Facture n° ${n} établie (NON PAYÉE) : la DAGF est prévenue pour émettre le titre de recette.`,6000);return true},
    `${T.length?'':'<p class="note">Aucun tarif n\'est encore réglé : le SP peut les saisir dans « Réglages de la salle ». Indiquez le montant directement.</p>'}`);
   const f=df.elements,calc=()=>{const t=f.tarif.value!==''?T[+f.tarif.value]:null;if(t)f.montant.value=Math.round((+t.montant||0)*(t.unite==='forfait'?1:(+f.quantite.value||1)))};f.tarif?.addEventListener('change',calc);f.quantite?.addEventListener('input',calc)}
 function mjTitre(id){const e=mjE().find(x=>x.id===id);if(!e)return;
-  openForm(`Titre de recette · ${esc(e.ref)}`,[{k:'num',l:'Numéro du titre de recette',req:1},{k:'date',l:'Date d\'émission',t:'date',req:1},{k:'imputation',l:'Imputation budgétaire (ligne de recette)'}],{num:mjNum('titre','TR'),date:todayStr()},async v=>{
-    await mjMaj(e,{titre:{num:v.num,date:v.date,imputation:v.imputation||'',le:new Date().toISOString(),par:fullName(realProfile())}},'titre','Titre de recette n° '+v.num+' émis');
-    toast('Titre de recette émis : imprimez-le pour le remettre au demandeur.',6000);setTimeout(()=>mjImprimer(id,'titre'),400);return true},
-   `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px">Facture <b>${esc(e.mj?.fact?.num||'')}</b> · ${esc(e.v?.demandeur||'')} · <b>${nf(e.mj?.fact?.montant)} FCFA</b></div>`)}
+  openForm(`Titre de recette · ${esc(e.ref)}`,[{k:'date',l:'Date d\'émission',t:'date',req:1},{k:'imputation',l:'Imputation budgétaire (ligne de recette)'}],{date:todayStr()},async v=>{
+    const{r,err}=await mjOp('cm_salle_titre',id,{p_id:id,p:{date:v.date,imputation:v.imputation||''}});if(err)return err;
+    const n=r.data.mj.titre.num;await mjLog(e,r,`Titre de recette n° ${n} émis`);
+    toast(`Titre de recette n° ${n} émis : imprimez-le pour le remettre au demandeur.`,6000);setTimeout(()=>mjImprimer({...e,...r.data},'titre'),400);return true},
+   `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px">Facture <b>${esc(e.mj?.fact?.num||'')}</b> · ${esc(e.v?.demandeur||'')} · <b>${nf(e.mj?.fact?.montant)} FCFA</b></div><p class="muted" style="font-size:14px">Le numéro du titre est donné par le serveur à l'enregistrement.</p>`)}
 function mjEncaisser(id){if(spSansCaisse(profile()))return toast(SP_CAISSE,6000);const e=mjE().find(x=>x.id===id);if(!e)return;const m=e.mj?.fact?.montant||0;
-  openForm(`Encaissement · ${esc(e.ref)}`,[{k:'date',l:'Date du paiement',t:'date',req:1},{k:'mode',l:'Mode de paiement',t:'select',o:['Espèces','Chèque','Virement','Mobile money'].map(a=>[a,a]),req:1},{k:'reference',l:'Référence (n° de chèque, de transaction…)'},{k:'montant',l:'Montant encaissé (FCFA)',t:'number',req:1}],{date:todayStr(),mode:'Espèces',montant:m},async v=>{
+  openForm(`Encaissement · ${esc(e.ref)}`,[{k:'date',l:'Date du paiement',t:'date',req:1},{k:'mode',l:'Mode de paiement',t:'select',o:['Espèces','Chèque','Virement','Mobile money'].map(a=>[a,a]),req:1},{k:'reference',l:'Référence (n° de chèque obligatoire, n° de transaction…)'},{k:'montant',l:'Montant encaissé (FCFA)',t:'number',req:1}],{date:todayStr(),mode:'Espèces',montant:m},async v=>{
     if(Math.round(+v.montant)!==Math.round(m))return`Le montant doit être celui de la facture : ${nf(m)} FCFA.`;
-    await mjMaj(e,{pay:{date:v.date,mode:v.mode,reference:v.reference||'',montant:+v.montant,le:new Date().toISOString(),par:fullName(realProfile())}},'payee','Paiement encaissé : '+nf(v.montant)+' FCFA');
-    toast('Facture PAYÉE. À verser au régisseur contre quittance.',6000);return true},
-   `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px">Le demandeur présente le titre de recette n° <b>${esc(e.mj?.titre?.num||'')}</b> · facture ${esc(e.mj?.fact?.num||'')} · <b>${nf(m)} FCFA</b></div>`)}
-function mjVersement(){const L=mjE().filter(e=>mjEt(e)==='payee');if(!L.length){toast('Aucun paiement à verser.');return}
+    if(v.mode==='Chèque'&&!v.reference)return'Indiquez le numéro du chèque.';
+    const{r,err}=await mjOp('cm_salle_encaisser',id,{p_id:id,p:{date:v.date,mode:v.mode,reference:v.reference||'',montant:+v.montant}},MJ_SANS_PAY);if(err)return err;
+    await mjLog(e,r,'Paiement encaissé : '+nf(m)+' FCFA');
+    toast((r.deja?'Ce paiement était déjà enregistré. ':'')+'Facture PAYÉE. À verser au régisseur contre quittance.',6000);return true},
+   `<div class="card" style="margin:8px 0;padding:10px 12px;font-size:14px">Le demandeur présente le titre de recette n° <b>${esc(e.mj?.titre?.num||'')}</b> · facture ${esc(e.mj?.fact?.num||'')} · <b>${nf(m)} FCFA</b></div>`);
+  const i=df.elements.montant;if(i){i.readOnly=true;i.insertAdjacentHTML('afterend','<small class="muted">Montant de la facture.</small>')}const j=df.elements.date;if(j)j.max=todayStr()}
+function mjVersement(){if(spSansCaisse(profile()))return toast(SP_VERS,6000);const L=mjE().filter(e=>mjEt(e)==='payee');if(!L.length){toast('Aucun paiement à verser.');return}
   openForm('Versement au régisseur contre quittance',[{k:'quittance',l:'Numéro de la quittance',req:1},{k:'date',l:'Date du versement',t:'date',req:1}],{date:todayStr()},async v=>{
     const ids=[...df.querySelectorAll('[data-mjv]:checked')].map(c=>c.dataset.mjv);if(!ids.length)return'Cochez les paiements versés.';
-    for(const id of ids){const e=L.find(x=>x.id===id);if(e)await mjMaj(e,{vers:{quittance:v.quittance,date:v.date,le:new Date().toISOString(),par:fullName(realProfile())}},'versee','Versé au régisseur, quittance n° '+v.quittance)}
+    ids.sort();const{r,err}=await mjOp('cm_salle_verser',ids.join('+'),{p_ids:ids,p:{quittance:v.quittance,date:v.date}},MJ_SANS);if(err)return err;
+    if(!r.deja)await log('Modification','Salle MJSC',`Versement au régisseur, quittance n° ${v.quittance} : ${ids.length} paiement(s), ${nf(r.total)} FCFA (${r.fiches.map(x=>x.data.mj?.fact?.num).join(', ')})`);
     toast(`${ids.length} paiement(s) reçu(s) contre la quittance n° ${v.quittance}.`,6000);return true},
    `<div class="scroll"><table class="stack"><thead><tr><th></th><th>Facture</th><th>Demandeur</th><th>Payé le</th><th>Montant</th></tr></thead><tbody>${L.map(e=>`<tr><td><input type="checkbox" data-mjv="${esc(e.id)}" checked></td><td>${esc(e.mj?.fact?.num||'')}</td><td>${esc(e.v?.demandeur||'')}</td><td>${fmtD(e.mj?.pay?.date)}</td><td>${nf(e.mj?.pay?.montant)} FCFA</td></tr>`).join('')}</tbody></table></div><p><b>Total coché : <span id="mjvt"></span> FCFA</b></p>`);
   const tot=()=>{$('#mjvt').textContent=nf([...df.querySelectorAll('[data-mjv]:checked')].reduce((s,c)=>s+(+L.find(e=>e.id===c.dataset.mjv)?.mj?.pay?.montant||0),0))};tot();df.querySelectorAll('[data-mjv]').forEach(c=>c.addEventListener('change',tot))}
@@ -4763,7 +4794,7 @@ function mjReglages(){const c=mjCfg(),x=mjCtx(),M=x.b&&S.users.some(u=>u.bureauI
    '<p class="muted" style="font-size:13px">Les listes ne proposent que les agents de la Maison de la Jeunesse (secrétaire, directeur, gestionnaire) ou de la DAGF (titres de recette, régisseur), selon leur fiche dans Personnel.</p><p class="muted" style="font-size:13px">Exemple de ligne : Événementiel ; Cérémonie ou événement ; 50000 ; jour. La nature reprend celle de la demande (Événementiel, Activité, Réunion, Formation, Culturel, Sportif, Autre) pour proposer le tarif d\'office.</p>');
   const ta=df.elements.tarifs;if(ta)ta.rows=6}
 /* ---- impressions : facture et titre de recette ---- */
-function mjImprimer(id,quoi){const e=mjE().find(x=>x.id===id);if(!e)return;const v=e.v||{},f=e.mj?.fact||{},t=e.mj?.titre||{},pay=e.mj?.pay,tit=quoi==='titre'?'TITRE DE RECETTE':'FACTURE';
+function mjImprimer(id,quoi){const e=typeof id==='object'?id:mjE().find(x=>x.id===id);if(!e)return;const v=e.v||{},f=e.mj?.fact||{},t=e.mj?.titre||{},pay=e.mj?.pay,tit=quoi==='titre'?'TITRE DE RECETTE':'FACTURE';
   const tete=`<div class="cosr-tete"><div>${logoHtml(70)}</div><div style="text-align:center;line-height:1.4"><b>RÉPUBLIQUE DU SÉNÉGAL</b><br>Ville de Pikine<br><b>COMMUNE DE THIAROYE SUR MER</b><br>${quoi==='titre'?'Direction de l\'Administration générale et des Finances':'<b>MAISON DE LA JEUNESSE, DES SPORTS ET DE LA CULTURE - Makhou Lebou Gui</b><br><span style="font-size:9pt">Adresse : Arrêt Cinéma Thiaroye, Rte de Rufisque'+(REP().telMjsc?'<br>Contact : '+esc(fmtTel(REP().telMjsc)):'')+'</span>'}</div><div></div></div>`;
   const L=[['Demandeur',esc(v.demandeur||'')+(v.type_demandeur?' ('+esc(v.type_demandeur)+')':'')],['Contact',esc(fmtTel(v.contact))],['Objet',esc(v.nature||'')+' · '+esc(v.objet||'')],['Date(s) d\'occupation de la salle',mjDates(e)],
     ['Facture',esc(f.num||'')+(f.le?' du '+fmtD(f.le.slice(0,10)):'')],f.tarif?['Tarif arrêté',`${esc(f.tarif)}${f.pu!==''&&f.pu!=null?' · '+nf(f.pu)+' FCFA':''}${f.quantite?' × '+esc(f.quantite):''}`]:null,
@@ -4791,7 +4822,7 @@ function mjBloc(p){const R=mjRoles(p),E=mjE().sort((a,b)=>String(b.creeLe||'').l
   if(R.includes('secretaire'))todo+=lst('Autre date proposée par le Directeur : recueillir la réponse du demandeur',E.filter(e=>mjEt(e)==='proposee'),e=>`· proposée : <b>${mjDates({v:e.mj?.prop||{}})}</b> `+b('reponse','Réponse du demandeur',e));
   if(R.includes('gestionnaire'))todo+=lst('Demandes approuvées : établir la facture',E.filter(e=>mjEt(e)==='validee'),e=>b('facturer','Établir la facture',e))+lst('Titres de recette émis : encaisser au retour du demandeur',E.filter(e=>mjEt(e)==='titre'),e=>spSansCaisse(p)?'':b('encaisser','Encaisser',e));
   if(R.includes('dagf'))todo+=lst('Nouvelles factures : émettre le titre de recette',E.filter(e=>mjEt(e)==='facturee'),e=>b('titre','Émettre le titre de recette',e));
-  if(R.includes('regisseur')){const L=E.filter(e=>mjEt(e)==='payee');if(L.length)todo+=`<div class="card mj-todo"><b>Paiements à recevoir du gestionnaire (${L.length}) · ${nf(L.reduce((s,e)=>s+(+e.mj?.pay?.montant||0),0))} FCFA</b> <button type="button" class="sm pri" data-mj="verser">Recevoir le versement contre quittance</button></div>`}
+  if(R.includes('regisseur')){const L=E.filter(e=>mjEt(e)==='payee');if(L.length)todo+=`<div class="card mj-todo"><b>Paiements à recevoir du gestionnaire (${L.length}) · ${nf(L.reduce((s,e)=>s+(+e.mj?.pay?.montant||0),0))} FCFA</b> ${spSansCaisse(p)?'':'<button type="button" class="sm pri" data-mj="verser">Recevoir le versement contre quittance</button>'}</div>`}
   const fact=E.filter(e=>['facturee','titre','payee','versee'].includes(mjEt(e))),tot=k=>fact.filter(e=>k(mjEt(e))).reduce((s,e)=>s+(+e.mj?.fact?.montant||0),0);
   return`<div class="card mj-bloc"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0;font-size:18px">Salle de la Maison de la Jeunesse : attribution</h2><div class="row" style="gap:6px">${R.includes('secretaire')&&S.db?`<button type="button" class="pri" data-mj="demande">+ Demande de salle</button>`:''}${isAdmin(p)?`<button type="button" class="sm" data-mj="reglages">Réglages de la salle</button>`:''}</div></div>
    ${r?'':'<p class="note">Le registre de la salle s\'installe à la prochaine ouverture de la plateforme par le compte administrateur.</p>'}
@@ -4803,9 +4834,9 @@ function mjBloc(p){const R=mjRoles(p),E=mjE().sort((a,b)=>String(b.creeLe||'').l
 /* détail des étapes dans la fiche (Voir) */
 function mjFicheHtml(e){if(!e||e.registreId!=='salle_mjsc')return'';const m=e.mj||{},k=mjEt(e),l=(t,x)=>x?`<li>${t} : ${x}</li>`:'';
   return`<div class="card" style="margin:0 0 12px;padding:10px 12px;font-size:14px;border-left:4px solid ${['payee','versee'].includes(k)?'#1f8a4c':['facturee','titre'].includes(k)?'#b3201c':'#e08a00'}"><b>${MJ_ET[k][0]}</b><ul style="margin:4px 0 0;padding-inline-start:18px">
-   ${l('Demande enregistrée',m.dem?fmtD(m.dem.le.slice(0,10))+' par '+esc(m.dem.par):fmtD(String(e.creeLe||'').slice(0,10)))}${l('Numéro de la demande',e.v?.numero?esc(e.v.numero):'')}${m.prop?l('Autre date proposée par le Directeur',mjDates({v:m.prop})):''}${l('Réponse du demandeur',m.rep?`${esc(m.rep.rep)} · ${fmtD(m.rep.le.slice(0,10))}, noté par ${esc(m.rep.par)}${m.rep.obs?' · '+esc(m.rep.obs):''}`:'')}${l('Annulée',m.annul?`${fmtD(m.annul.le.slice(0,10))} par ${esc(m.annul.par)}`:'')}${l(k==='refusee'?'Refusée':m.prop?'Décision du Directeur':'Date validée',m.valid?fmtD(m.valid.le.slice(0,10))+' par '+esc(m.valid.par)+(m.valid.motif?' · '+esc(m.valid.motif):''):'')}
+   ${l('Demande enregistrée',m.dem?fmtD(m.dem.le.slice(0,10))+' par '+esc(m.dem.par):fmtD(String(e.creeLe||'').slice(0,10)))}${l('Numéro de la demande',e.v?.numero?esc(e.v.numero):'')}${m.prop?l('Autre date proposée par le Directeur',mjDates({v:m.prop})):''}${l('Réponse du demandeur',m.rep?`${esc(m.rep.rep)} · ${fmtD(m.rep.le.slice(0,10))}, noté par ${esc(m.rep.par)}${m.rep.obs?' · '+esc(m.rep.obs):''}`:'')}${l('Réservation annulée',m.annul?`${fmtD(m.annul.le.slice(0,10))} par ${esc(m.annul.par)}`:'')}${l(k==='refusee'?'Refusée':m.prop?'Décision du Directeur':'Date validée',m.valid?fmtD(m.valid.le.slice(0,10))+' par '+esc(m.valid.par)+(m.valid.motif?' · '+esc(m.valid.motif):''):'')}
    ${l('Facture',m.fact?`${esc(m.fact.num)} · ${nf(m.fact.montant)} FCFA · ${fmtD(m.fact.le.slice(0,10))} par ${esc(m.fact.par)}`:'')}${l('Titre de recette',m.titre?`n° ${esc(m.titre.num)} du ${fmtD(m.titre.date)} par ${esc(m.titre.par)}`:'')}
-   ${l('Paiement',m.pay?`${fmtD(m.pay.date)} · ${esc(m.pay.mode)}${m.pay.reference?' '+esc(m.pay.reference):''} · ${nf(m.pay.montant)} FCFA, encaissé par ${esc(m.pay.par)}`:'')}${l('Versement au régisseur',m.vers?`${fmtD(m.vers.date)} · quittance n° ${esc(m.vers.quittance)} · reçu par ${esc(m.vers.par)}`:'')}</ul></div>`}
+   ${l('Paiement',m.pay?`${fmtD(m.pay.date)} · ${esc(m.pay.mode)}${m.pay.reference?' '+esc(m.pay.reference):''} · ${nf(m.pay.montant)} FCFA, encaissé par ${esc(m.pay.par)}${mjAnnHtml(e)}`:'')}${mjAnnules(e)}${l('Versement au régisseur',m.vers?`${fmtD(m.vers.date)} · quittance n° ${esc(m.vers.quittance)} · reçu par ${esc(m.vers.par)}`:'')}</ul></div>`}
 {const v1=voirEntree;voirEntree=function(id){v1(id);const e=S.entrees.find(x=>x.id===id),h=mjFicheHtml(e);if(h)df.querySelector('h2+p')?.insertAdjacentHTML('afterend',h)}}
 /* Le Directeur de la MJSC valide ou refuse les demandes de salle : il ne les modifie ni ne les supprime (règle de l'utilisateur, 2026-12-20) */
 function mjDirSeul(p,e){return!!p&&!!e&&e.registreId==='salle_mjsc'&&!isAdmin(p)&&(mjRoles(p).includes('directeur')||mjEt(e)!=='demande')}
@@ -4813,6 +4844,8 @@ const mjVerrouTxt=e=>mjEt(e)==='demande'?'Le Directeur valide ou refuse la deman
 {const c0=canEditE;canEditE=function(p,e){return mjDirSeul(p,e)?false:c0(p,e)}}
 {const v2=voirEntree;voirEntree=function(id){v2(id);const e=S.entrees.find(x=>x.id===id);if(mjDirSeul(profile(),e))df.querySelectorAll('[data-a=delentree],[data-a=editentree]').forEach(b=>b.remove())}}
 {const d0=delEntree;delEntree=function(id){const e=S.entrees.find(x=>x.id===id);if(mjDirSeul(profile(),e))return toast(mjVerrouTxt(e),6000);return d0(id)}}
+{const d0=delEntree;delEntree=function(id){const e=S.entrees.find(x=>x.id===id);if(e?.registreId==='salle_mjsc'&&mjPaye(e))return toast(MJ_GARDE,7000);return d0(id)}}
+{const v3=voirEntree;voirEntree=function(id){v3(id);const e=S.entrees.find(x=>x.id===id);if(e?.registreId==='salle_mjsc'&&mjPaye(e))df.querySelectorAll('[data-a=delentree]').forEach(b=>b.remove())}}
 {const f0=formEntree;formEntree=function(rid,id,...r){const e=id&&S.entrees.find(x=>x.id===id);if(e&&mjDirSeul(profile(),e))return toast(mjVerrouTxt(e),6000);return f0(rid,id,...r)}}
 /* ---------- Agents de recouvrement : profils « terrain » et « saisie », zones, balance des recettes (2026-12-22) ----------
    Le profil et les zones sont réglés par le SP (champs recouv et recouvZones de la fiche de l'agent).
@@ -4926,7 +4959,7 @@ function balBloc(){
    ${['RF','RI'].map(s=>{const L=R.filter(o=>o.l.s===s);return L.length?L.map(o=>`<tr><td>${esc(o.l.c)}</td><td><b>${esc(o.l.l)}</b></td><td class="num">${nf(o.l.p)}</td><td class="num">${nf(o.r)}${o.dateSit?`<br><span class="muted" style="font-size:12px">au ${fmtD(o.dateSit)}</span>`:''}</td><td>${ftx(o.t)}${bar(o.t)}</td><td class="num">${nf(o.l.p-o.r)}</td></tr>`).join('')+tot('Total '+SECL[s].toLowerCase(),L):''}).join('')}${tot('Total général',R)}</tbody></table></div>`}
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mj]');if(!b)return;ev.preventDefault();const a=b.dataset.mj,id=b.dataset.id;
-  if(a==='demande')mjDemande();else if(a==='valider')mjValider(id);else if(a==='facturer')mjFacturer(id);else if(a==='titre')mjTitre(id);else if(a==='encaisser')mjEncaisser(id);else if(a==='verser')mjVersement();else if(a==='reponse')mjReponse(id);
+  if(a==='demande')mjDemande();else if(a==='valider')mjValider(id);else if(a==='facturer')mjFacturer(id);else if(a==='titre')mjTitre(id);else if(a==='encaisser')mjEncaisser(id);else if(a==='verser')mjVersement();else if(a==='reponse')mjReponse(id);else if(a==='annuler')mjAnnDemander(id);
   else if(a==='reglages')mjReglages();else if(a==='pfact')mjImprimer(id,'facture');else if(a==='ptitre')mjImprimer(id,'titre');else if(a==='mois'){S.mjm=id;render()}});
 /* registre installé une fois par le compte administrateur */
 async function migrMjsc2(){
@@ -5231,7 +5264,7 @@ async function migrCtb4(){
 
 /* ---------- numéros automatiques (remis à zéro au 1er janvier, modifiables par l'administrateur seul) ---------- */
 function autoNext(r,f,v,pris){
-  if(r.id==='contribuables'&&(f.k==='code'||f.k==='numero'))return'';  // donnés par le serveur à l'enregistrement, jamais redonnés
+  if(r.id==='contribuables'&&(f.k==='code'||f.k==='numero')||r.id==='salle_mjsc'&&f.k==='numero')return'';  // donnés par le serveur à l'enregistrement, jamais redonnés
   const Y=todayStr().slice(0,4),g=f.autoPar?String(v[f.autoPar]||''):null,re=new RegExp('^(\\d+)/'+Y+'$');let m=0;
   for(const e of S.tous){if(e.registreId!==r.id)continue;if(g!=null&&String(e.v?.[f.autoPar]||'')!==g)continue;const x=String(e.v?.[f.k]||'').replace(/\s+/g,'').match(re);if(x)m=Math.max(m,+x[1])}
   for(const c of pris||[]){const x=String(c||'').replace(/\s+/g,'').match(re);if(x)m=Math.max(m,+x[1])}
@@ -5251,7 +5284,7 @@ function formEntree(rid,id){
   const vals=()=>{const v={};for(const f of champs(r)){const i=el['v_'+f.k];if(i)v[f.k]=i.value}return v};
   const maj=()=>{if(e)return;const v=vals();for(const f of A){const i=el['v_'+f.k];if(i&&autoOk(f,v))i.value=autoNext(r,f,v)}};
   for(const f of A){const i=el['v_'+f.k];if(!i)continue;if(!adm){i.readOnly=true;i.required=false;i.style.background='var(--bg2,#f3f1ec)'}
-    i.insertAdjacentHTML('afterend',`<small class="muted">${r.id==='contribuables'&&f.k==='code'&&!e?'Donné par le serveur à l\'enregistrement':'Numéro automatique'}${adm?' (modifiable par l\'administrateur pour harmoniser)':''}</small>`)}
+    i.insertAdjacentHTML('afterend',`<small class="muted">${(r.id==='contribuables'&&f.k==='code'||r.id==='salle_mjsc')&&!e?'Donné par le serveur à l\'enregistrement':'Numéro automatique'}${adm?' (modifiable par l\'administrateur pour harmoniser)':''}</small>`)}
   if(r.id==='contribuables'){const i=el.v_numero;if(i)i.closest('label').hidden=true}
   {const t=taxeVue(profile()),st=el.v_taxe;if(t&&st&&st.options)[...st.options].forEach(o=>{if(o.value&&(t==='urb')!==URB_RX.test(o.value)&&o.value!==st.value)o.remove()})}
   maj();if(df._autoH)df.removeEventListener('change',df._autoH);df._autoH=ev=>{if(!df.elements['v_'+A[0].k])return;if(!e&&ev.target.name&&ev.target.name.startsWith('v_')&&!A.some(f=>'v_'+f.k===ev.target.name))maj()};df.addEventListener('change',df._autoH);

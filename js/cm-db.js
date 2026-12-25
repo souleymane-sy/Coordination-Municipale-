@@ -79,9 +79,9 @@
       const { rh, ...reste } = data; data = reste;
       await ecritRh(id, rh);
     }
-    // le serveur donne lui-même le code et la référence d'un contribuable : on relit ce qu'il a enregistré
+    // le serveur donne lui-même le code et la référence d'un contribuable, le numéro d'une demande de salle : on relit ce qu'il a enregistré
     const q = sb.from('docs').upsert({ col, id, data }, { onConflict: 'col,id' });
-    const { data: L, error } = await (col === 'entrees' && data?.registreId === 'contribuables' ? q.select('data') : q);
+    const { data: L, error } = await (col === 'entrees' && ['contribuables', 'salle_mjsc'].includes(data?.registreId) ? q.select('data') : q);
     if (error) throw erreur(error);
     if (L?.[0]?.data) data = L[0].data;
     coll(col).set(id, data); signale(col);
@@ -105,12 +105,13 @@
     const { data, error, status } = r;
     if (error) {
       const x = new Error(error.message || ''); x.code = 'refus';
-      if (error.code === 'PGRST202' || error.code === '42883') x.message = 'Le serveur n\'a pas encore reçu le correctif 15 : aucun paiement ne peut être enregistré. Prévenez l\'administrateur.';
+      if (error.code === 'PGRST202' || error.code === '42883') x.message = `Le serveur n'a pas encore reçu le correctif ${/salle|plaques/.test(fn) ? 17 : 15} : rien n'est enregistré. Prévenez l'administrateur.`;
       else if (status === 401 || /^PGRST30/.test(error.code || '')) x.message = 'Votre session a expiré : reconnectez-vous, puis recommencez.';
       else if (!status || status >= 500 && !error.code) x.code = 'sans_reponse';
       throw x;
     }
-    if (!data || !data.data && !data.annulation) { const x = new Error(''); x.code = 'sans_reponse'; throw x }
+    if (!data || !data.data && !data.annulation && !data.fiches) { const x = new Error(''); x.code = 'sans_reponse'; throw x }
+    for (const x of data.fiches || []) coll('entrees').set(x.id, x.data);
     if (data.data) coll('entrees').set(data.fiche || args.p_id, data.data); if (data.annulation) { coll('annulations').set(data.annulation.id, data.annulation.data); signale('annulations') } if (data.recouvrement) coll('entrees').set(data.recouvrement.id, data.recouvrement.data);
     signale('entrees'); return data;
   }
@@ -143,6 +144,7 @@
     const snap = () => { const d = coll(col).get(id); return { id, exists: d !== undefined, data: () => d === undefined ? undefined : vue(col, id, d) } };
     return {
       id,
+      lu: async () => coll(col).get(id) || {},
       set: data => ecrit(col, id, data),
       update: patch => fusionne(col, id, patch),
       delete: () => supprime(col, id),
