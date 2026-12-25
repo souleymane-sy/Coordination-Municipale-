@@ -2,7 +2,7 @@
    Conçue et créée par Souleymane SY, Consultant spécialiste en gestion de projets (F’ASTACO Consulting). © 2026 Souleymane SY. Tous droits réservés.
    L'application s'ouvre même avec une connexion faible ; les données viennent toujours du serveur.
    Changer VERSION à chaque mise à jour pour que les appareils prennent la nouvelle version. */
-const VERSION = 'cm-2026-12-24-140';
+const VERSION = 'cm-2026-12-25-141';
 const FICHIERS = ['./', 'index.html', 'js/supabase.js', 'js/purify.min.js', 'js/qrcode.js', 'js/cm-db.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo.png', 'icons/realisations.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())) });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())) });
