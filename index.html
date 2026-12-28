@@ -390,7 +390,7 @@ footer .auteur{display:flex;align-items:center;gap:10px;font-size:13px;text-alig
 #cmprint{display:none}
 #cmprint .bon-page{font-family:Calibri,Arial,sans-serif;color:#111}
 #cmprint .bon-saut{page-break-before:always}
-#cmprint .bon{height:136mm;overflow:hidden;padding:2mm 4mm;box-sizing:border-box}
+#cmprint .bon{height:133mm;overflow:hidden;padding:2mm 4mm;box-sizing:border-box}
 #cmprint .bon-coupe{border-top:4px solid #777;margin:2mm 8mm}
 #cmprint .bon-tete{display:grid;grid-template-columns:auto 1fr auto;gap:4mm;align-items:start}
 #cmprint .bon-tete img{width:22mm;height:auto}
@@ -685,6 +685,9 @@ body.cmimp .navfl{display:none!important}@media print{.navfl{display:none!import
 /* impression A4 : une page */
 #cmprint .fpm{font-size:10pt}
 #cmprint .fpm-v,#cmprint .fpm-b li{min-height:5.2mm}
+.cm-contact{margin-top:8px;padding-top:3px;border-top:1.5px solid #1F3A5F;font:9.5px/1.35 "Times New Roman",Georgia,serif;color:#111;text-align:center;break-inside:avoid;page-break-inside:avoid}.cm-contact span{display:block}
+.cm-c-recu{margin-top:4px;padding-top:0;border:0}#cmprint .bon{position:relative}#cmprint .bon-page:not(:has(.bon-coupe)) .bon{height:auto;min-height:133mm;overflow:visible;padding-bottom:12mm}#cmprint .cm-c-bon{position:absolute;left:4mm;right:4mm;bottom:0;margin:0;background:#fff}#cmprint .cm-c-bon span{display:inline}#cmprint .cm-c-bon span+span::before{content:'– '}
+#cmprint .bon-page:has(.bon-coupe) .bon{line-height:1.2}#cmprint .bon-page:has(.bon-coupe) .bon-adm b{line-height:1.2}#cmprint .bon-page:has(.bon-coupe) .bon-tete img{width:19mm}#cmprint .bon-page:has(.bon-coupe) .bon-titre{margin:1.5mm auto .5mm}#cmprint .bon-page:has(.bon-coupe) .bon-objet{margin:.5mm 0 1.5mm}#cmprint .bon-page:has(.bon-coupe) .bon-t th{padding:.6mm}#cmprint .bon-page:has(.bon-coupe) .bon-t td{height:4.7mm}#cmprint .bon-page:has(.bon-coupe) .bon-sign{padding-top:2mm}
 .cm-trace{margin-top:10px;padding-top:4px;border-top:1px solid #bbb;font:10px/1.3 Arial,sans-serif;color:#444;text-align:right;page-break-inside:avoid;break-inside:avoid}#cmprint.f-t80 .cm-trace{text-align:center;font-size:9px}.cm-trace-e{font-size:13px;margin:-4px 0 10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){const t=c.closest('table');if(!t.tHead){c.dataset.l='';continue}let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=t.tHead.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -965,6 +968,9 @@ function vParams(){
     <label><span>Vision municipale</span><textarea name="vision">${esc(P.vision||'')}</textarea></label>
     <label><span>Devise ou slogan</span><input name="devise" value="${esc(P.devise||'')}"></label>
     <label><span>Vision affichée en bandeau, en haut de toutes les pages</span><input name="visionBandeau" value="${esc(P.visionBandeau??VISION0)}"></label>
+    <h2>Contacts imprimés au bas des documents</h2><p class="muted">Bons de commande, bordereaux, arrêtés, reçus, factures, fiches et rapports. Une modification s'applique aux prochaines impressions.</p>
+    <label><span>Adresse</span><input name="contactAdresse" value="${esc(P.contactAdresse??CONTACT0.adresse)}"></label>
+    <label><span>Téléphones (séparés par « / »)</span><input name="contactTel" value="${esc(P.contactTel??CONTACT0.tel)}"></label>
     <label class="row" style="font-weight:500"><input type="checkbox" name="provisoire" style="width:auto;min-height:0"${P.provisoire!==false?' checked':''}> Afficher la mention « Logo et textes provisoires »</label>
     <h2>Seuils du tableau de bord</h2><div class="row"><label style="flex:1"><span>Ligne rouge d'alerte (%)</span><input name="seuilAlerte" type="number" min="0" max="100" value="${esc(P.seuilAlerte??50)}"></label><label style="flex:1"><span>Ligne verte de performance (%)</span><input name="seuilPerf" type="number" min="0" max="100" value="${esc(P.seuilPerf??80)}"></label></div>
     <button class="pri" type="submit">Enregistrer</button>
@@ -2605,7 +2611,7 @@ function recuHtml(e,p,dup){
     ['Mode de paiement',p.cheque?'Chèque n° '+esc(p.cheque):p.depot?'Dépôt direct au Trésor, n° '+esc(p.depot):esc(p.mode||'')],...(p.quittance?[['Quittance n°',esc(p.quittance)]]:[]),['Agent recouvreur',esc(p.par||'')]];
   const qr=qrSvg(ctLienQr(v.code));
   return`<div class="recu">${p.annule?'<div class="recu-dup recu-ann">ANNULÉ</div>':dup?'<div class="recu-dup">DUPLICATA</div>':''}
-   <div class="recu-tete">${logoHtml(54)}<div><small>République du Sénégal</small><b>${COMMUNE_L}</b><small>Région de Dakar · Département de Pikine</small></div></div>
+   <div class="recu-tete">${logoHtml(54)}<div><small>République du Sénégal</small><b>${COMMUNE_L}</b><small>Région de Dakar · Département de Pikine</small></div></div>${contactHtml('cm-c-recu')}
    <div class="recu-titre"><b>REÇU DE PAIEMENT</b><span>N° ${esc(p.ticket||'')}</span></div>
    <div class="recu-montant">${nf(p.montant)} FCFA</div><div class="recu-lettres">${esc(majPrem(enLettres(p.montant)))} francs CFA</div>${p.annule?`<div class="recu-ok recu-ko">Reçu annulé le ${fmtD(String(p.annule.le||'').slice(0,10))} : ${esc(p.annule.motif||'')}</div>`:'<div class="recu-ok">✓ Payé</div>'}
    <table class="recu-t"><tbody>${L.filter(x=>x[1]).map(([k,x])=>`<tr><th>${k}</th><td>${x}</td></tr>`).join('')}</tbody></table>
@@ -2616,13 +2622,29 @@ function recuHtml(e,p,dup){
 /* Signature de traçabilité : agent connecté, en bas de tout document imprimé ou enregistré en PDF */
 function traceHtml(){const p=realProfile(),n=new Date(),q=p?fullName(p):'',f=p?(p.fonction||p.poste_ref||ROLES[p.roleCode]?.l||''):'';
   return`<div class="cm-trace">Document traité par : <b>${esc(q||'agent non identifié')}</b>${f?' ('+esc(f)+')':''} · le ${n.toLocaleDateString('fr-FR',{timeZone:'Africa/Dakar'})} à ${n.toLocaleTimeString('fr-FR',{timeZone:'Africa/Dakar',hour:'2-digit',minute:'2-digit'})} · COORDINATION &amp; GESTION MUNICIPALE</div>`}
-function cmImprimer(html,fmt){html=String(html||'')+traceHtml();
+/* Contacts de la Commune au bas de tout document imprimé, modifiables dans « Identité de la Commune ».
+   Chrome et Edge récents : pied de page répété sur chaque feuille. Autres navigateurs (iPhone) : même pied à la fin du document. */
+const CONTACT0={adresse:'Km 11,5 Route de Rufisque, en face arrêt SIPS',tel:'+221 33 872 71 41 / +221 77 656 16 60 / +221 77 553 35 88'};
+function contactL(){const P=S.params||{},a=String(P.contactAdresse??CONTACT0.adresse).trim(),t=String(P.contactTel??CONTACT0.tel).trim();
+  return a||t?[(P.nom||'Commune de Thiaroye sur Mer')+(a?' – '+a:''),t?'Tél. : '+t:''].filter(Boolean):[]}
+const contactHtml=c=>{const L=contactL();return L.length?`<div class="cm-contact ${c||''}">${L.map(x=>`<span>${esc(x)}</span>`).join(' ')}</div>`:''};
+const piedPage=()=>+(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]>=131;
+function contactPage(html){const L=contactL();if(!L.length||/class="(cm-contact|plaque)/.test(html))return{html,css:'',bas:0};
+  const saut='<div class="mpi-saut"></div>';if(!piedPage())return{html:html.split(saut).join(contactHtml()+saut)+contactHtml(),css:'',bas:0};
+  const q=t=>'"'+t.replace(/[\\"]/g,'\\$&').replace(/\s+/g,' ')+'"',ex=html.includes(saut);/* plusieurs exemplaires : pas de numéro de page */
+  return{html,bas:16,css:`@page{@bottom-center{content:${L.map(q).join(' "\\A " ')}${ex?'':' "\\A Page " counter(page) " / " counter(pages)'};white-space:pre;width:100%;vertical-align:top;text-align:center;font:7.5pt/1.25 "Times New Roman",Georgia,serif;color:#111;border-top:1pt solid #1F3A5F;padding-top:1mm;margin-top:1.5mm}}`}}
+/* Un document qui dépasse sa feuille de peu est légèrement réduit pour tenir sur une seule page */
+function ajustePage(b,fmt,bas){b.style.zoom='';if(b.querySelector('.mpi-saut,.bon-saut,.plaque,.bon-coupe')||fmt==='t80')return;
+  const m=fmt==='a4'||fmt==='a4l'?8:7,[w,h]=fmt==='a4'?[210,297]:fmt==='a4l'?[297,210]:[148,210],mm=96/25.4,H=(h-m-(bas||m))*mm,o=b.style.cssText;
+  const haut=z=>{b.style.cssText=`display:block;position:absolute;left:0;top:0;visibility:hidden;width:${(w-2*m)*mm}px;zoom:${z}`;return b.getBoundingClientRect().height};
+  let z=1,x=haut(1);if(x>H)for(z=.99;z>=.86&&(x=haut(z))>H-4;)z-=.01;b.style.cssText=o;if(z<1&&z>=.86)b.style.zoom=z.toFixed(2)}
+function cmImprimer(html,fmt){const cp=contactPage(String(html||''));html=cp.html+traceHtml();
   let b=$('#cmprint');if(!b){b=document.createElement('div');b.id='cmprint';document.body.appendChild(b)}
   let s=$('#cmpage');if(!s){s=document.createElement('style');s.id='cmpage';document.head.appendChild(s)}
-  s.textContent=fmt==='t80'?'@page{margin:2mm}':fmt==='a4'?'@page{size:A4 portrait;margin:8mm}':fmt==='a4l'?'@page{size:A4 landscape;margin:8mm}':'@page{size:A5 portrait;margin:7mm}';
+  s.textContent=fmt==='t80'?'@page{margin:2mm}':fmt==='a4'?'@page{size:A4 portrait;margin:8mm}':fmt==='a4l'?'@page{size:A4 landscape;margin:8mm}':'@page{size:A5 portrait;margin:7mm}';if(cp.css)s.textContent+=`@page{margin-bottom:${cp.bas}mm}`+cp.css;
   b.className='f-'+(fmt||'a5');b.innerHTML=html;document.body.classList.add('cmimp');
   const fin=()=>{document.body.classList.remove('cmimp');removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
-  setTimeout(()=>window.print(),120);
+  setTimeout(()=>{ajustePage(b,fmt,cp.bas);window.print()},120);
 }
 function ctRecuVoir(e,p,dup){
   onSave=null;S.recuEnc={e,p,dup};const fmt=localStorage.getItem('cmRecuFmt')||'a5';
@@ -3699,7 +3721,7 @@ function cmxBonHtml(b){
   const sig=`<div class="bon-sign"><u>${esc(b.qualite||'Le Chef de Bureau')}</u><i>${esc(b.signataire||fullName(realProfile()))}</i></div>`;
   const pied=BS?`<div class="bon-pied"><div class="bon-info"><p>ZONE / QUARTIER : <span>${esc(b.zone||'')}</span></p><p>Prénom et nom du bénéficiaire : <span>${esc(b.beneficiaire||'')}</span></p><p>N° CNI : <span>${esc(b.cni||'')}</span></p>${b.nature==='Prêt'?`<p>Matériel prêté, à rendre le : <span>${esc(b.retour?fmtD(b.retour):'')}</span></p>`:b.nature?`<p>Nature : <b>${b.nature==='Perte'?'Matériel perdu':'Don du Maire'}</b></p>`:''}<p class="bon-sig-g"><u>Signature</u></p></div>${sig}</div>`
     :`<div class="bon-pied"><div class="bon-info"><p>SERVICE : <span>${esc(b.service||'')}</span></p><p class="bon-sig-g"><u>Responsable bénéficiaire</u><br><i>${esc(b.responsable||'')}</i></p></div>${sig}</div>`;
-  return`<div class="bon">${tete}${titre}${b.objet?`<div class="bon-objet">${esc(String(b.objet).toUpperCase())}</div>`:''}<table class="bon-t"><thead><tr><th style="width:9%">N°</th><th>DÉSIGNATIONS</th><th style="width:18%">QUANTITÉ</th><th style="width:26%">MOTIF</th></tr></thead><tbody>${rows}</tbody></table>${pied}</div>`}
+  return`<div class="bon">${tete}${titre}${b.objet?`<div class="bon-objet">${esc(String(b.objet).toUpperCase())}</div>`:''}<table class="bon-t"><thead><tr><th style="width:9%">N°</th><th>DÉSIGNATIONS</th><th style="width:18%">QUANTITÉ</th><th style="width:26%">MOTIF</th></tr></thead><tbody>${rows}</tbody></table>${pied}${contactHtml('cm-c-bon')}</div>`}
 function cmxBonImprimer(id){const b=S.matieres.find(x=>x.id===id);if(!b)return;const h=cmxBonHtml(b),deux=(b.lignes||[]).length<=10;
   cmImprimer(deux?`<div class="bon-page">${h}<div class="bon-coupe"></div>${h}</div>`:`<div class="bon-page">${h}</div><div class="bon-page bon-saut">${h}</div>`,'a4')}
 /* un mouvement de sortie saisi seul (ancien formulaire) peut aussi s'imprimer comme bon */
@@ -6052,7 +6074,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='pform')return;e.preventDefault();
-  const fd=new FormData(e.target),o={nom:fd.get('nom').trim(),presentation:fd.get('presentation').trim(),vision:fd.get('vision').trim(),devise:fd.get('devise').trim(),visionBandeau:String(fd.get('visionBandeau')||'').trim(),provisoire:fd.get('provisoire')==='on',seuilAlerte:+fd.get('seuilAlerte')||50,seuilPerf:+fd.get('seuilPerf')||80,majLe:new Date().toISOString()};
+  const fd=new FormData(e.target),o={nom:fd.get('nom').trim(),presentation:fd.get('presentation').trim(),vision:fd.get('vision').trim(),devise:fd.get('devise').trim(),visionBandeau:String(fd.get('visionBandeau')||'').trim(),contactAdresse:String(fd.get('contactAdresse')||'').trim(),contactTel:String(fd.get('contactTel')||'').trim(),provisoire:fd.get('provisoire')==='on',seuilAlerte:+fd.get('seuilAlerte')||50,seuilPerf:+fd.get('seuilPerf')||80,majLe:new Date().toISOString()};
   if(S.pendingLogo)o.logo=S.pendingLogo;
   try{await S.db.doc('parametres/commune').set({...S.params,...o});S.pendingLogo=null;await log('Modification','Paramètres','Identité de la Commune');toast('Identité enregistrée')}
   catch(er){toast(er?.code==='invalid_argument'?'Refusé : droits d\'administration requis.':'Enregistrement impossible, réessayez.')}
