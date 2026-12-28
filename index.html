@@ -4543,7 +4543,12 @@ async function migrCirc2(){
 /* ---------- co-imputation : un courrier imputé à plusieurs services et responsables ----------
    Le service et le responsable principaux restent sur le courrier ; chaque service associé reçoit une tâche
    dans le registre central des tâches imputées (origine Bureau du courrier), liée au courrier. */
-function coimpOpts(svc){if(!svc)return'<option value="">Choisir d\'abord le service</option>';const A=S.users.filter(u=>u.statut!=='suspendu'),L=A.filter(u=>u.divisionId===svc);const sd=div(svc);if(sd&&/\bCOS\b|^cos$|orientation strat/i.test(sd.id+' '+(sd.sigle||'')+' '+(sd.nom||'')))for(const u of A)if(u.roleCode==='SP_COS'&&!L.includes(u))L.push(u);if(sd&&/^sm$|secr[ée]tariat municipal/i.test(sd.id+' '+(sd.nom||'')))for(const u of A)if(u.roleCode==='SM'&&!L.includes(u))L.push(u);return'<option value="">À désigner</option>'+L.map(u=>`<option value="${esc(u.id)}">${esc(fullName(u)+(u.fonction?' · '+u.fonction:''))}</option>`).join('')}
+/* Le Secrétaire municipal en personne : rôle SM, sinon fiche reliée à sa carte, sinon fonction ou nom (2026-12-28) */
+const smEstSvc=id=>{const d=div(id);return!!d&&(d.id==='sm'||/secretariat municipal|secretaire municipal/.test(normTxt(d.nom||'').replace(/\s+/g,' ')))};
+function smFiche(tous){const A=S.users.filter(u=>(u.nom||u.prenom)&&(tous||u.statut!=='suspendu')),c=(S.presentation||[]).find(c=>c.groupe==='sm'&&/^secretaire municipal$/.test(normTxt(c.poste||'').trim())),n=c?normTxt((c.prenom||'')+' '+(c.nom||'')).trim():'';
+  return A.find(u=>u.roleCode==='SM')||(c?.userId&&A.find(u=>u.id===c.userId))||A.find(u=>/^(le )?secretaire (general )?municipal$/.test(normTxt(u.fonction||'').trim()))||(n&&A.find(u=>normTxt(fullName(u)).trim()===n))||null}
+const smManque=()=>smFiche()?'':`<option value="" disabled>${smFiche(1)?'Secrétaire municipal : sa fiche est suspendue (Personnel)':'Secrétaire municipal : fiche à créer dans Personnel'}</option>`;
+function coimpOpts(svc){if(!svc)return'<option value="">Choisir d\'abord le service</option>';const A=S.users.filter(u=>u.statut!=='suspendu'),L=A.filter(u=>u.divisionId===svc);const sd=div(svc);if(sd&&/\bCOS\b|^cos$|orientation strat/i.test(sd.id+' '+(sd.sigle||'')+' '+(sd.nom||'')))for(const u of A)if(u.roleCode==='SP_COS'&&!L.includes(u))L.push(u);const smS=smEstSvc(svc),smU=smS&&smFiche();if(smU){const i=L.indexOf(smU);if(i>=0)L.splice(i,1);L.unshift(smU)}return'<option value="">À désigner</option>'+(smS?smManque():'')+L.map(u=>`<option value="${esc(u.id)}">${esc(fullName(u)+(u.fonction?' · '+u.fonction:''))}</option>`).join('')}
 /* ---------- double, triple imputation (2026-12-28) : lignes toujours visibles, au Cabinet, pour les courriers arrivés
    (registre courrier : le service principal est sur la fiche) et pour le courrier du Cabinet (correspondances_maire : toutes les lignes sont ici) ---------- */
 const COIMP_CAB='correspondances_maire';
@@ -5379,10 +5384,10 @@ function agentsFiltres(r){
   const lab=u=>fullName(u)+(u.fonction?' · '+u.fonction:'');
   const liste=tous=>{if(tous)return actifs;const sv=sf&&el['v_'+sf.k]?.value;
     const L=actifs.filter(u=>sv?u.divisionId===sv:((r.services||[]).includes(u.divisionId)||sp.includes(u.bureauId)||sp.includes(u.divisionId)||sp.includes(u.id)||(S.cb?.svc&&u.divisionId===S.cb.svc)));
-    for(const u of spc)if(!L.includes(u))L.push(u);return L.length?L:actifs};
+    for(const u of spc)if(!L.includes(u))L.push(u);if(sv&&smEstSvc(sv)){const u=smFiche();if(u&&!L.includes(u))L.push(u)}return L.length?L:actifs};
   for(const f of AG){const s0=el['v_'+f.k];if(!s0)continue;const id='ag_'+f.k;
     const remplir=()=>{const v=s0.value,tous=!!document.getElementById(id)?.checked;let L=liste(tous);if(v&&!L.some(u=>u.id===v)){const u=S.users.find(x=>x.id===v);if(u)L=[u,...L]}
-      L=L.slice().sort((a,b)=>fullName(a).localeCompare(fullName(b),'fr'));s0.innerHTML=sel(L.map(u=>[u.id,lab(u)]),v,f.req?null:'');if(f.req&&!v)s0.insertAdjacentHTML('afterbegin','<option value="" selected></option>')};
+      const smS=sf&&smEstSvc(el['v_'+sf.k]?.value),smU=smS&&smFiche();L=L.slice().sort((a,b)=>(b===smU)-(a===smU)||fullName(a).localeCompare(fullName(b),'fr'));s0.innerHTML=sel(L.map(u=>[u.id,lab(u)]),v,f.req?null:'')+(smS?smManque():'');if(f.req&&!v)s0.insertAdjacentHTML('afterbegin','<option value="" selected></option>')};
     s0.insertAdjacentHTML('afterend',`<span class="row" style="font-weight:500;gap:6px;font-size:13px;margin-top:4px"><input type="checkbox" id="${id}" style="width:auto;min-height:0"><span>Afficher tous les agents</span></span>`);
     document.getElementById(id).addEventListener('change',remplir);remplir();
     if(sf&&el['v_'+sf.k])el['v_'+sf.k].addEventListener('change',remplir)}
