@@ -297,6 +297,18 @@ h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:clamp(19px,2.2vw,22px)}h3{font-
 .tk .meta{font-size:12px;color:var(--mut)}
 .dots{display:flex;gap:3px;margin:6px 0}.dots i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--k) 25%,transparent)}.dots i.on{background:var(--k)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:38px}.seg button[aria-pressed=true]{background:#2370cd;color:#fff}
+/* « Voir » un courrier : la fiche et le fichier joint côte à côte (l'un au-dessus de l'autre sur téléphone) */
+dialog.partage[open]{display:flex;width:min(1700px,97vw);max-width:none;height:94vh;height:94dvh;max-height:none;overflow:hidden}
+dialog.partage>form{flex:0 0 44%;min-width:0;overflow:auto;overscroll-behavior:contain}
+#dvue{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#2b3a4f}
+#dvue .apbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#0f1b2d;color:#fff}
+#dvue .aptitre{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}#dvue .appages{color:#cfd8e3;font-size:13px}
+#dvue .apongl{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#1a2a40}#dvue .apongl button[aria-pressed=true]{background:#1a5fa0;border-color:#1a5fa0;color:#fff}
+#dvue .apcorps{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;text-align:center}
+#dvue .appage,#dvue .apimg{display:block;margin:0 auto 12px;max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+@media(max-width:900px){dialog.partage[open]{flex-direction:column;width:98vw;height:96vh;height:96dvh}dialog.partage>form{flex:0 0 48%;padding:14px}#dvue{border-top:4px solid #1a5fa0}#dvue .apbar{padding:6px 10px}#dvue .apcorps{padding:8px}}
+@media print{body.cmimp dialog.partage{display:none!important}}
+#cmprint.f-doc img{display:block;width:100%;height:var(--ph,285mm);object-fit:contain;break-after:page;break-inside:avoid}#cmprint.f-doc img:last-child{break-after:auto}
 #cm-apercu{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;animation:none;position:fixed;inset:0;z-index:9999;background:rgba(15,27,45,.96);display:flex;flex-direction:column}#cm-apercu .apbar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#0f1b2d;color:#fff;flex-wrap:wrap}#cm-apercu .aptitre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cm-apercu .appages{color:#cbd5e1}#cm-apercu .apcorps{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}#cm-apercu .appage{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:100%;height:auto}#cm-apercu .apimg{max-width:100%;height:auto}
 .montage{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#fff}
 .div[style*="--pc"]{background:color-mix(in srgb,var(--pc) 15%,var(--card));border-color:color-mix(in srgb,var(--pc) 40%,transparent);border-top:6px solid var(--pc);box-shadow:0 6px 18px color-mix(in srgb,var(--pc) 18%,transparent)}
@@ -1260,7 +1272,7 @@ function formEntree0(rid,id){
       h.push({d:now,qui,txt:sf&&e.v?.[r.statut]!==nv[r.statut]?`${sf.l} : ${e.v?.[r.statut]||'vide'} devient ${nv[r.statut]||'vide'}`:'Modification'});
       await S.db.doc('entrees/'+e.id).update({v:nv,serviceId,bureauId,majLe:now,majPar:qui,hist:h,...(S.entPlus?S.entPlus(nv,h,now,qui):{})})}
     else{const pre=(r.prefixe||'REG')+'-'+todayStr().slice(0,4)+'-',max=S.tous.filter(x=>x.registreId===r.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0);
-      await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(max+1).padStart(4,'0'),serviceId,bureauId,v:nv,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Création'}]})}
+      const neuve=await S.db.collection('entrees').add({registreId:r.id,ref:pre+String(max+1).padStart(4,'0'),serviceId,bureauId,v:nv,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Création'}]});S.entCree={id:neuve.id,registreId:r.id,v:nv}}
     toast('Enregistré');return true;
   });
 }
@@ -1777,19 +1789,22 @@ function fermeApercu(){const v=document.getElementById('cm-apercu');if(v){if(v._
 async function apercu(href,titre){
   fermeApercu();
   const v=document.createElement('dialog');v.id='cm-apercu';v.addEventListener('cancel',ev=>{ev.preventDefault();fermeApercu()});
-  v.innerHTML=`<div class="apbar"><strong class="aptitre"></strong><span class="appages muted"></span><a class="btn sm" id="cm-ap-dl" href="#" download>Télécharger</a><button class="sm" type="button" id="cm-ap-x">Fermer</button></div><div class="apcorps"><p class="muted" style="color:#fff">Chargement du document…</p></div>`;
+  v.innerHTML=`<div class="apbar"><strong class="aptitre"></strong><span class="appages muted"></span><button class="sm" type="button" data-apimp>🖨 Imprimer</button><a class="btn sm" id="cm-ap-dl" href="#" download>Télécharger</a><button class="sm" type="button" id="cm-ap-x">Fermer</button></div><div class="apcorps"><p class="muted" style="color:#fff">Chargement du document…</p></div>`;
   v.querySelector('.aptitre').textContent=titre||'Document';
   document.body.appendChild(v);v.showModal();document.body.style.overflow='hidden';
+  return apercuDans(v,href,titre)}
+/* lit le fichier et l'affiche dans v : visionneuse plein écran ou moitié droite de la fiche */
+async function apercuDans(v,href,titre){
   const corps=v.querySelector('.apcorps');
   try{
     // lien neuf à chaque ouverture : le serveur vérifie de nouveau le droit de lire la fiche
     const idf=href.match(/\/object\/sign\/fichiers\/([^?]+)/)?.[1];if(idf){href=await CM.assets.lien(decodeURIComponent(idf));if(!href)throw new Error('fichier absent ou accès non autorisé')}
     const r=await fetch(href);if(!r.ok)throw new Error('Fichier introuvable sur le serveur ('+r.status+')');
-    const buf=await r.arrayBuffer();const t=new Uint8Array(buf.slice(0,5));
+    const buf=await r.arrayBuffer();if(!document.body.contains(v))return;const t=new Uint8Array(buf.slice(0,5));
     const estPdf=String.fromCharCode(...t).startsWith('%PDF');
     const blob=new Blob([buf],{type:estPdf?'application/pdf':(r.headers.get('content-type')||'application/octet-stream')});
     v._url=URL.createObjectURL(blob);const dl=v.querySelector('#cm-ap-dl');dl.href=v._url;dl.download=(titre||'document').replace(/[\\/:*?"<>|]+/g,' ').slice(0,80)+(estPdf?'.pdf':(idf||'').match(/\.[a-z0-9]{2,5}$/i)?.[0]||'');
-    if(!estPdf){if(/^image\//.test(blob.type)){corps.innerHTML='';const im=new Image();im.src=v._url;im.alt=titre||'';im.className='apimg';corps.appendChild(im)}else corps.innerHTML='<p style="color:#fff">Aperçu impossible pour ce type de fichier : utilisez « Télécharger ».</p>';return}
+    if(!estPdf){if(/^image\//.test(blob.type)){corps.innerHTML='';const im=new Image();im.src=v._url;im.alt=titre||'';im.className='apimg';corps.appendChild(im);v._img=true}else corps.innerHTML='<p style="color:#fff">Aperçu impossible pour ce type de fichier : utilisez « Télécharger ».</p>';return}
     const pdfjs=await chargePdfjs();
     const doc=await pdfjs.getDocument({data:new Uint8Array(buf)}).promise;v._doc=doc;
     v.querySelector('.appages').textContent=doc.numPages+' page'+(doc.numPages>1?'s':'');corps.innerHTML='';
@@ -1807,6 +1822,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||a.closest('#cm-apercu'))return;
   if(!/\/storage\/v1\/object\/sign\//.test(a.getAttribute('href')||''))return;
   e.preventDefault();e.stopPropagation();
+  if(vueActive(a)){const i=decodeURIComponent(a.href.match(/\/object\/sign\/fichiers\/([^?]+)/)?.[1]||'');if(i){vueMontre(i,(df._vueL||[]).find(x=>x.id===i)?.n||'Fichier joint');return}}
   const carte=a.closest('.texte,section,.card');const h=carte?.querySelector('h3,h1,h2');
   apercu(a.href,(h?.textContent||a.textContent||'Document').trim());
 },true);
@@ -2201,10 +2217,10 @@ document.addEventListener('change',ev=>{const i=ev.target;if(i.type!=='file'||!i
     if(!b._f.some(g=>g.name===f.name&&g.size===f.size&&g.lastModified===f.lastModified))b._f.push(f)}
   i.value='';pjAffiche(b)});
 document.addEventListener('click',async ev=>{const x=ev.target.closest('[data-pjx]');if(x){const b=x.closest('[data-pjc]');b._f.splice(+x.dataset.pjx,1);pjAffiche(b);return}
-  const a=ev.target.closest('[data-pj]');if(!a)return;ev.preventDefault();a.disabled=true;let u='';try{u=await CM.assets.lien(a.dataset.pj)}catch(e){}a.disabled=false;
+  const a=ev.target.closest('[data-pj]');if(!a)return;ev.preventDefault();if(vueActive(a)){vueMontre(a.dataset.pj,a.dataset.pjn||'Fichier joint');return}a.disabled=true;let u='';try{u=await CM.assets.lien(a.dataset.pj)}catch(e){}a.disabled=false;
   if(u)apercu(u,a.dataset.pjn||'Fichier joint');else toast('Fichier absent du serveur, connexion coupée ou accès non autorisé.',5000)});
 /* Courrier imputé à plusieurs services : le scan du courrier suit chaque tâche liée, même s'il est joint après l'imputation. */
-const pjCourrier=c=>{const r=reg('courrier');if(!r||!c)return[];return champs(r).filter(f=>f.t==='fichier').flatMap(f=>pjList(c.v?.[f.k])).map((x,i,L)=>({id:x.id,n:'Courrier n° '+(c.v?.numero||c.ref||'')+(L.length>1?' ('+(i+1)+')':'')}))};
+const pjCourrier=c=>{const r=reg(c?.registreId||'courrier');if(!r||!c)return[];return champs(r).filter(f=>f.t==='fichier').flatMap(f=>pjList(c.v?.[f.k])).map((x,i,L)=>({id:x.id,n:'Courrier n° '+(c.v?.numero||c.ref||'')+(L.length>1?' ('+(i+1)+')':'')}))};
 async function pjSuitCourrier(){if(!S.db||S.view||!S.loaded.registres||!S.loaded.entrees||!S.meId)return;S.pjSc=S.pjSc||{};
   for(const t of S.entrees){if(!t.lien?.courrier||!(t.creeParId===S.meId||isAdmin(realProfile())))continue;const c=S.entrees.find(x=>x.id===t.lien.courrier);if(!c)continue;
     const L=pjCourrier(c),s=L.map(x=>x.id).join();if(s===pjList(t.pjc).map(x=>x.id).join()||S.pjSc[t.id]===s)continue;S.pjSc[t.id]=s;
@@ -3004,8 +3020,8 @@ function mpTabBc(p){const an=mpAn(),ed=mpEcrit(p),L=S.marches.filter(d=>d.type==
   return`<p class="muted">Bon de commande à imprimer en trois exemplaires (RFCT art. 91), avec calcul HT, TVA, TTC et contrôle du crédit de la ligne du budget 2027 ; certificat de service fait et procès verbal de réception (RFCT art. 85 et 86).</p>
    ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Fournisseur</th><th>Objet</th><th>Ligne budgétaire</th><th>Montant TTC</th><th>Crédit</th><th>Service fait</th><th></th></tr></thead><tbody>${L.map(b=>{const c=mpCalcBc(b),sf=b.sf?mpCalcSf(b):null;return`<tr><td><b>${esc(b.numero||'')}</b>${b.statut==='Annulé'?' '+mpTag('Annulé','c-gris'):''}</td><td>${fmtD(b.date)}</td><td>${esc(b.fournisseur||'')}</td><td>${esc(b.objet||'')}</td><td style="font-size:13px">${esc(b.ligne||'')}</td><td class="num">${nf(c.ttc)}</td><td>${c.creditKo?mpAl(c.creditKo):c.dispo!=null?'<span class="tag c-vert">Crédit suffisant</span>':''}</td><td>${sf?mpTag(sf.decision,/NON/.test(sf.decision)?'c-rouge':/compléter|RÉSERVES/.test(sf.decision)?'c-orange':'c-vert'):'<span class="muted">À établir</span>'}</td>
      <td><div class="row" style="gap:4px;flex-wrap:nowrap">${ed?`<button class="sm" type="button" data-mp="bcedit" data-id="${esc(b.id)}">Modifier</button>`:''}<button class="sm" type="button" data-mp="bcimp" data-id="${esc(b.id)}">Imprimer</button>${ed?`<button class="sm" type="button" data-mp="sf" data-id="${esc(b.id)}">Service fait</button>`:''}${b.sf?`<button class="sm" type="button" data-mp="sfimp" data-id="${esc(b.id)}">Certificat</button>`:''}${isAdmin(realProfile())?`<button class="sm del" type="button" data-mp="bcsuppr" data-id="${esc(b.id)}">Supprimer</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">Aucun bon de commande en ${esc(an)}.${ed?' Cliquez sur « + Nouveau bon de commande ».':''}</p>`}`}
-function mpBcForm(id){
-  const b=id?S.marches.find(x=>x.id===id):null,v=b?{...b}:{exercice:mpAn(),date:todayStr(),nature:'Fournitures',tva:'Oui',lignes:[{},{},{}],lieu:'Magasin de la mairie'},P=mpP(),adm=isAdmin(realProfile());
+function mpBcForm(id,mat){
+  const b=id?S.marches.find(x=>x.id===id):null,v=b?{...b}:{exercice:mat?todayStr().slice(0,4):mpAn(),date:todayStr(),nature:'Fournitures',tva:'Oui',lignes:[{},{},{}],lieu:'Magasin de la mairie'},P=mpP(),adm=isAdmin(realProfile());
   const lig=[...ligDepOpts()];if(v.ligne&&!lig.some(o=>o[0]===v.ligne))lig.push([v.ligne,v.ligne+' (ancienne valeur)']);let neuf=null;/* même bon si on recommence après une coupure */
   const L=(v.lignes&&v.lignes.length?v.lignes:[{}]).concat(b?[{}]:[]);
   const rows=L.map((l,i)=>mpBcLigne(i,l)).join('');
@@ -3014,26 +3030,26 @@ function mpBcForm(id){
     const d={exercice:+f.exercice||+mpAn(),date:f.date||todayStr(),objet:f.objet||'',nature:f.nature||'Fournitures',ligne:f.ligne||'',engagement:f.engagement||'',credit:f.credit===''?'':+f.credit,fournisseur:f.fournisseur,ninea:f.ninea||'',adresse:f.adresse||'',tel:f.tel||'',delai:f.delai||'',lieu:f.lieu||'',tva:f.tva||'Oui',marcheId:f.marcheId||'',statut:f.statut||'Établi',lignes};
     const now=new Date().toISOString(),qui=fullName(realProfile());
     if(b){if(adm&&f.numero&&f.numero!==b.numero){if(mpNumPris('bc',f.numero,b.id))return`Le numéro ${f.numero} est déjà celui d'un autre bon de commande.`;d.numero=f.numero}await S.db.doc('marches/'+b.id).update({...d,majLe:now,majPar:qui});toast('Bon de commande enregistré')}
-    else{if(neuf?.ex!==d.exercice)neuf={ex:d.exercice,numero:await mpNumBc(d.exercice),id:neuf?.id||mpId()};d.numero=neuf.numero;await S.db.doc('marches/'+neuf.id).set({type:'bc',...d,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui});toast('Bon de commande n° '+d.numero+' créé')}
+    else{if(neuf?.ex!==d.exercice)neuf={ex:d.exercice,numero:await mpNumBc(d.exercice),id:neuf?.id||mpId()};d.numero=neuf.numero;await S.db.doc('marches/'+neuf.id).set({type:'bc',...d,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui});toast('Bon de commande n° '+d.numero+' créé');if(mat){S.cmx.tab='cmd';setTimeout(render,300)}}
     await log(b?'Modification':'Création','Marchés publics','Bon de commande '+(d.numero||b?.numero||''));return true};
   const mOpts=mpMarches().filter(m=>m.statut!=='Annulé').map(m=>[m.id,`${m.numero} · ${String(m.objet||'').slice(0,60)}`]);
-  df.innerHTML=`<h2>${b?'Bon de commande n° '+esc(b.numero||''):'Nouveau bon de commande'}</h2><div class="two">
+  df.innerHTML=`<h2>${b?'Bon de commande n° '+esc(b.numero||''):mat?'Nouveau bon de commande fournisseur':'Nouveau bon de commande'}</h2><div class="two">
    ${b&&adm?`<label><span>Numéro (modifiable par le SP seulement)</span><input name="numero" value="${esc(b.numero||'')}"></label>`:b?`<label><span>Numéro</span><input value="${esc(b.numero||'')}" disabled></label>`:'<p class="muted" style="grid-column:1/-1">Le numéro sera attribué automatiquement à l\'enregistrement (série annuelle).</p>'}
    <label><span>Date *</span><input name="date" type="date" required value="${esc(v.date||'')}"></label><label><span>Exercice</span><input name="exercice" type="number" value="${esc(v.exercice||'')}"></label>
    <label style="grid-column:1/-1"><span>Objet de la commande</span><input name="objet" value="${esc(v.objet||'')}"></label>
-   <label><span>Nature</span><select name="nature">${sel(MP_NAT.map(n=>[n,n]),v.nature)}</select></label><label><span>Marché ou ligne du PPM concerné</span><select name="marcheId">${sel(mOpts,v.marcheId||'','Aucun')}</select></label>
+   <label><span>Nature</span><select name="nature">${sel((mat?['Fournitures']:MP_NAT).map(n=>[n,n]),v.nature)}</select></label><label><span>Marché ou ligne du PPM concerné</span><select name="marcheId">${sel(mOpts,v.marcheId||'','Aucun')}</select></label>
    <label style="grid-column:1/-1"><span>Imputation budgétaire (ligne du budget 2027)</span><select name="ligne">${sel(lig,v.ligne||'','Choisir')}</select></label>
    <label><span>N° de la fiche d'engagement</span><input name="engagement" value="${esc(v.engagement||'')}"></label><label><span>Crédit disponible avant engagement (vide = calculé depuis Finances)</span><input name="credit" type="number" value="${esc(v.credit??'')}"></label>
    <label><span>Fournisseur *</span><input name="fournisseur" required value="${esc(v.fournisseur||'')}"></label><label><span>NINEA ou RCCM</span><input name="ninea" value="${esc(v.ninea||'')}"></label>
    <label><span>Adresse du fournisseur</span><input name="adresse" value="${esc(v.adresse||'')}"></label><label><span>Contact du fournisseur</span>${telChamp('tel',v.tel)}</label>
    <label><span>Délai de livraison</span><input name="delai" value="${esc(v.delai||'')}" placeholder="Ex. 15 jours"></label><label><span>Lieu de livraison</span><input name="lieu" value="${esc(v.lieu||'')}"></label>
    <label><span>TVA applicable (${mpPct(P.tva)})</span><select name="tva">${sel([['Oui','Oui'],['Non','Non (exonéré)']],v.tva||'Oui')}</select></label><label><span>Situation</span><select name="statut">${sel([['Établi','Établi'],['Transmis au fournisseur','Transmis au fournisseur'],['Livré','Livré'],['Mandaté','Mandaté'],['Annulé','Annulé']],v.statut||'Établi')}</select></label></div>
-   <h3>Désignation</h3><div class="scroll"><table class="stack" id="mpbcl"><thead><tr><th>Désignation</th><th>Unité</th><th>Quantité</th><th>Prix unitaire HT</th><th>Montant HT</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <h3>Désignation</h3><div class="scroll"><table class="stack" id="mpbcl"><thead><tr><th>Désignation</th><th>Unité</th><th>Quantité</th><th>Prix unitaire HT</th><th>Montant HT</th></tr></thead><tbody>${rows}</tbody></table></div><datalist id="mpart">${cmxArt().map(a=>`<option value="${esc(a.designation||'')}">`).join('')}</datalist>
    <p><button type="button" class="sm" data-mp="bcl+">+ Ligne</button> <span id="mpbctot" class="muted"></span></p>
    <p class="muted" id="ferr" style="color:var(--red)"></p><div class="row" style="justify-content:flex-end"><button type="button" data-a="close">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>`;
   df.dataset.mpbc='1';mpBcTot();if(!dlg.open)dlg.showModal();
 }
-const mpBcLigne=(i,l)=>`<tr><td><input name="l_des_${i}" value="${esc(l.des||'')}"></td><td><input name="l_u_${i}" value="${esc(l.u||'')}" style="max-width:90px"></td><td><input name="l_q_${i}" type="number" step="any" value="${esc(l.q??'')}" style="max-width:100px"></td><td><input name="l_pu_${i}" type="number" step="any" value="${esc(l.pu??'')}" style="max-width:140px"></td><td class="num" data-mpht="${i}"></td></tr>`;
+const mpBcLigne=(i,l)=>`<tr><td><input name="l_des_${i}" list="mpart" value="${esc(l.des||'')}"></td><td><input name="l_u_${i}" value="${esc(l.u||'')}" style="max-width:90px"></td><td><input name="l_q_${i}" type="number" step="any" value="${esc(l.q??'')}" style="max-width:100px"></td><td><input name="l_pu_${i}" type="number" step="any" value="${esc(l.pu??'')}" style="max-width:140px"></td><td class="num" data-mpht="${i}"></td></tr>`;
 function mpBcTot(){if(!df.dataset.mpbc)return;const P=mpP();let ht=0;df.querySelectorAll('[data-mpht]').forEach(td=>{const i=td.dataset.mpht,q=+df.elements['l_q_'+i]?.value||0,pu=+df.elements['l_pu_'+i]?.value||0,m=Math.round(q*pu);ht+=m;td.textContent=m?nf(m):''});
   const tva=df.elements.tva?.value==='Non'?0:Math.round(ht*P.tva),ttc=ht+tva,lb=mpLigneBP(df.elements.ligne?.value),cr=df.elements.credit?.value,dispo=cr!==''&&cr!=null?+cr:lb?lb.dispo:null;
   const o=$('#mpbctot');if(o)o.innerHTML=`Total HT ${nf(ht)} · TVA ${nf(tva)} · <b>TTC ${nf(ttc)} FCFA</b>${dispo!=null?` · ${ttc>dispo?`<span class="tag c-rouge">Crédit insuffisant (${nf(dispo)} disponibles)</span>`:`<span class="tag c-vert">Crédit suffisant (${nf(dispo)} disponibles)</span>`}`:''}`}
@@ -3051,12 +3067,12 @@ function mpSfForm(id){const b=S.marches.find(x=>x.id===id);if(!b)return;const s=
 
 /* impressions */
 const mpEntete=t=>`<div class="mpi-tete">${logoHtml(54)}<div><small>République du Sénégal</small><b>COMMUNE DE THIAROYE SUR MER</b><small>Direction de l'administration générale et des finances</small></div></div><h1 class="mpi-titre">${t}</h1>`;
-function mpBcHtml(b,ex){const c=mpCalcBc(b);return`<div class="mpi">${mpEntete('BON DE COMMANDE')}<p class="mpi-ex">Exemplaire : <b>${esc(ex)}</b></p>
-  <table class="mpi-t"><tbody>${[['N° du bon de commande',esc(b.numero||'')],['Date',fmtD(b.date)],['Exercice',esc(b.exercice||'')],['Objet',esc(b.objet||'')],['Imputation budgétaire',esc(b.ligne||'')],['N° de la fiche d\'engagement',esc(b.engagement||'')],['Crédit disponible avant engagement',c.dispo!=null?nf(c.dispo)+' FCFA':''],['Fournisseur',esc(b.fournisseur||'')],['NINEA ou RCCM',esc(b.ninea||'')],['Adresse et téléphone',esc([b.adresse,fmtTel(b.tel)].filter(Boolean).join(' · '))],['Délai de livraison',esc(b.delai||'')],['Lieu de livraison',esc(b.lieu||'')]].map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+function mpBcHtml(b,ex){const c=mpCalcBc(b),four=/fournisseur/i.test(ex);return`<div class="mpi">${mpEntete('BON DE COMMANDE')}<p class="mpi-ex">Exemplaire : <b>${esc(ex)}</b></p>
+  <table class="mpi-t"><tbody>${[['N° du bon de commande',esc(b.numero||'')],['Date',fmtD(b.date)],['Exercice',esc(b.exercice||'')],['Objet',esc(b.objet||'')],['Imputation budgétaire',esc(b.ligne||'')],['N° de la fiche d\'engagement',esc(b.engagement||'')],['Crédit disponible avant engagement',c.dispo!=null?nf(c.dispo)+' FCFA':''],['Fournisseur',esc(b.fournisseur||'')],['NINEA ou RCCM',esc(b.ninea||'')],['Adresse et téléphone',esc([b.adresse,fmtTel(b.tel)].filter(Boolean).join(' · '))],['Délai de livraison',esc(b.delai||'')],['Lieu de livraison',esc(b.lieu||'')]].filter(x=>!four||x[0]!=='Crédit disponible avant engagement').map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
   <table class="mpi-l"><thead><tr><th>N°</th><th>Désignation</th><th>Unité</th><th>Quantité</th><th>Prix unitaire HT</th><th>Montant HT</th></tr></thead><tbody>${c.L.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.des||'')}</td><td>${esc(l.u||'')}</td><td class="num">${esc(l.q??'')}</td><td class="num">${nf(l.pu)}</td><td class="num">${nf(Math.round((+l.q||0)*(+l.pu||0)))}</td></tr>`).join('')}
    <tr><td colspan="5" class="num">Total HT</td><td class="num">${nf(c.ht)}</td></tr><tr><td colspan="5" class="num">TVA ${b.tva==='Non'?'(exonéré)':mpPct(c.tvaT)}</td><td class="num">${nf(c.tva)}</td></tr><tr><td colspan="5" class="num"><b>Total TTC</b></td><td class="num"><b>${nf(c.ttc)}</b></td></tr></tbody></table>
   <p>Arrêté le présent bon de commande à la somme de <b>${esc(majPrem(enLettres(c.ttc)))} francs CFA TTC</b>.</p>
-  <p class="mpi-petit">Contrôle du crédit : ${c.creditKo?esc(c.creditKo):c.dispo!=null?'crédit suffisant':'à vérifier'}. ${esc(c.seuil)}.</p>
+  ${four?'':`<p class="mpi-petit">Contrôle du crédit : ${c.creditKo?esc(c.creditKo):c.dispo!=null?'crédit suffisant':'à vérifier'}. ${esc(c.seuil)}.</p>`}
   <div class="mpi-sign"><div>Le Maire (ordonnateur)</div><div>Visa du receveur (fiche d'engagement)</div></div>
   <p class="mpi-petit">Établi en trois exemplaires : original joint au mandat, duplicata remis au fournisseur, souche conservée (RFCT art. 91). Bons provisoires interdits (art. 92).</p></div>`}
 function mpSfHtml(b){const s=b.sf||{},c=mpCalcSf(b);return`<div class="mpi">${mpEntete('CERTIFICAT DE SERVICE FAIT ET PROCÈS VERBAL DE RÉCEPTION')}
@@ -3195,15 +3211,15 @@ async function cmxNumero(sens,an){const pre=sens==='E'?'BE':'BS',re=new RegExp(`
   return`${pre} ${String(n).padStart(4,'0')}/${an}`}
 const cmxServices=()=>{const L=[];for(const d of S.divs.slice().sort((a,b)=>String(a.nom).localeCompare(String(b.nom)))){L.push([d.nom,d.nom]);for(const b of S.burs.filter(x=>x.divisionId===d.id).sort((a,b)=>String(a.nom).localeCompare(String(b.nom))))L.push([b.nom,' · '+b.nom])}return L};
 
-const CMX_TABS=[['stock','Articles et état du stock'],['fiche','Fiche de stock'],['recep','Bordereaux de réception'],['mvts','Journal des mouvements'],['bons','Bons de sortie et de commande'],['inv','Inventaire']];
+const CMX_TABS=[['stock','Articles et état du stock'],['fiche','Fiche de stock'],['cmd','Commandes aux fournisseurs'],['recep','Bordereaux de réception'],['mvts','Journal des mouvements'],['bons','Bons de sortie et commandes internes'],['inv','Inventaire']];
 function vMatieres(p){
   S.cmx=S.cmx||{tab:'stock',art:'',q:'',inv:''};const ed=cmxEcrit(p);
   if(!cmxPeut(p))return`<section class="band"><div class="wrap"><h1>Comptabilité des matières</h1><p class="note">Rubrique réservée au Maire, au SM, au SP, au chef de la DAGF et au Bureau des Finances et du Budget (comptable des matières).</p></div></section>`;
-  return`<section class="band"><div class="wrap"><div class="row between"><div><h1>Comptabilité des matières</h1><p class="muted">Arrivées par bordereau de réception, entrées et sorties du magasin par bon numéroté, fiche de stock au coût moyen pondéré et inventaire avec régularisation des écarts.</p></div></div>
-   ${ed?`<div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap"><button class="pri" type="button" data-cmx="brnew">+ Bordereau de réception</button><button class="pri" type="button" data-cmx="bonbci">+ Bon de commande interne</button><button class="pri" type="button" data-cmx="bonbs">+ Bon de sortie</button><button type="button" data-cmx="mvt" data-sens="E">+ Entrée sans bordereau (stock existant)</button><button type="button" data-cmx="art">+ Nouvel article</button><button type="button" data-cmx="artimp">Importer des articles (Excel ou CSV)</button><button type="button" data-cmx="invnew">+ Nouvel inventaire</button><button type="button" data-cmx="invimport">Importer un inventaire (Excel ou CSV)</button></div>`:''}
+  return`<section class="band"><div class="wrap"><div class="row between"><div><h1>Comptabilité des matières</h1><p class="muted">Commandes aux fournisseurs, arrivées par bordereau de réception, entrées et sorties du magasin par bon numéroté, fiche de stock au coût moyen pondéré et inventaire avec régularisation des écarts.</p></div></div>
+   ${ed?`<div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap">${mpEcrit(p)?'<button class="pri" type="button" data-cmx="cmdnew">+ Bon de commande fournisseur</button>':''}<button class="pri" type="button" data-cmx="brnew">+ Bordereau de réception</button><button class="pri" type="button" data-cmx="bonbci">+ Bon de commande interne</button><button class="pri" type="button" data-cmx="bonbs">+ Bon de sortie</button><button type="button" data-cmx="mvt" data-sens="E">+ Entrée sans bordereau (stock existant)</button><button type="button" data-cmx="art">+ Nouvel article</button><button type="button" data-cmx="artimp">Importer des articles (Excel ou CSV)</button><button type="button" data-cmx="invnew">+ Nouvel inventaire</button><button type="button" data-cmx="invimport">Importer un inventaire (Excel ou CSV)</button></div>`:''}
    <nav class="subnav" aria-label="Comptabilité des matières">${CMX_TABS.map(([k,l])=>`<a href="#matieres" data-cmx="tab" data-id="${k}"${S.cmx.tab===k?' aria-current="page"':''}>${l}</a>`).join('')}</nav>
    <div id="cmxbody">${cmxBody(p)}</div></div></section>`}
-function cmxBody(p){const t=S.cmx.tab;return t==='fiche'?cmxTabFiche(p):t==='mvts'?cmxTabMvts(p):t==='inv'?cmxTabInv(p):t==='bons'?cmxTabBons(p):t==='recep'?cmxTabRecep(p):cmxTabStock(p)}
+function cmxBody(p){const t=S.cmx.tab;return t==='fiche'?cmxTabFiche(p):t==='mvts'?cmxTabMvts(p):t==='inv'?cmxTabInv(p):t==='bons'?cmxTabBons(p):t==='recep'?cmxTabRecep(p):t==='cmd'?cmxTabCmd(p):cmxTabStock(p)}
 function cmxTabStock(p){const ed=cmxEcrit(p),q=String(S.cmx.q||'').toLowerCase(),L=cmxArt().filter(a=>!q||[a.code,a.designation,a.nature,a.categorie].join(' ').toLowerCase().includes(q)).map(a=>({a,f:cmxFiche(a.id)}));
   const tot=L.reduce((s,x)=>s+x.f.val,0),bas=L.filter(x=>+x.a.mini&&x.f.st<=+x.a.mini).length;
   return`<div class="kpis">${kpiCard('Articles',String(cmxArt().length),'Consommables et durables','#2370cd','▤')}${kpiCard('Valeur du stock',nf(tot),'FCFA au coût moyen pondéré','#2e9d63','✓')}${kpiCard('Sous le stock minimum',String(bas),'Articles à réapprovisionner',bas?'#c62828':'#2e9d63','!')}</div>
@@ -3282,6 +3298,8 @@ document.addEventListener('click',async ev=>{
   if(a==='bonimp'){cmxBonImprimer(id);return}
   if(a==='mvtbon'){const m=S.matieres.find(x=>x.id===id);if(!m)return;if(m.bonId&&S.matieres.some(x=>x.id===m.bonId)){cmxBonImprimer(m.bonId);return}const h=cmxBonHtml(cmxMvtBon(m));cmImprimer(`<div class="bon-page">${h}<div class="bon-coupe"></div>${h}</div>`,'a4');return}
   if(!cmxEcrit(realProfile())){toast('Consultation seulement.');return}
+  if(a==='cmdnew'){if(mpEcrit(realProfile()))mpBcForm(null,true);else toast('Saisie réservée aux agents habilités dans « Marchés publics ».');return}
+  if(a==='cmdrecu'){const x=S.marches.find(y=>y.id===id&&y.type==='bc');if(x)brForm(null,x);return}
   if(a==='brnew'){brForm();return}if(a==='bredit'){brForm(id);return}if(a==='brsup'){brSuppr(id);return}
   if(a==='brplus'){$('#brl').insertAdjacentHTML('beforeend',brLigne(df._brk()));brMaj();return}
   if(a==='brmoins'){if(df.querySelectorAll('.br-l').length>1)b.closest('.br-l').remove();else toast('Gardez au moins une ligne.');brMaj();return}
@@ -3716,25 +3734,25 @@ function brStockKo(bonId,neufs){for(const aid of new Set([...S.matieres.filter(m
   return''}
 function brLigne(k,l={}){const A=cmxArt();
   return`<div class="br-l" data-brl="${k}"><div class="br-lt"><b></b><button class="sm" type="button" data-cmx="brmoins">Retirer</button></div><div class="br-g">
-   <label class="br-w"><span>Article</span><select name="a${k}"><option value="">Choisir</option><option value="__n">➕ Nouvel article (pas encore dans la liste)</option>${sel(A.map(a=>[a.id,`${a.code||''} · ${a.designation||''} (${a.nature||''})`]),l.articleId||'')}</select></label>
-   <div class="br-n br-w" hidden><label class="br-w"><span>Désignation du nouvel article</span><input name="nd${k}"></label><label><span>Nature</span><select name="nn${k}">${sel(CM_NATURES.map(x=>[x,x]),'Consommable')}</select></label><label><span>Unité (carton, pièce…)</span><input name="nu${k}"></label><label><span>Code (vide = automatique)</span><input name="nc${k}"></label></div>
+   <label class="br-w"><span>Article</span><select name="a${k}"><option value="">Choisir</option><option value="__n"${l.neuf?' selected':''}>➕ Nouvel article (pas encore dans la liste)</option>${sel(A.map(a=>[a.id,`${a.code||''} · ${a.designation||''} (${a.nature||''})`]),l.articleId||'')}</select></label>
+   <div class="br-n br-w" hidden><label class="br-w"><span>Désignation du nouvel article</span><input name="nd${k}" value="${esc(l.neuf?l.designation:'')}"><input type="hidden" name="b${k}" value="${esc(l.bcDes||'')}"></label><label><span>Nature</span><select name="nn${k}">${sel(CM_NATURES.map(x=>[x,x]),'Consommable')}</select></label><label><span>Unité (carton, pièce…)</span><input name="nu${k}" value="${esc(l.neuf?l.unite:'')}"></label><label><span>Code (vide = automatique)</span><input name="nc${k}"></label></div>
    <label><span>Quantité prévue</span><input name="p${k}" type="number" step="any" min="0" value="${esc(l.prevu??'')}"></label><label><span>Quantité reçue</span><input name="q${k}" type="number" step="any" min="0" value="${esc(l.qte??'')}"></label>
    <label><span>Prix unitaire ou valeur estimée (FCFA)</span><input name="u${k}" type="number" step="any" min="0" value="${esc(l.pu??'')}"></label><label><span>État, marque, n° de série</span><input name="o${k}" value="${esc(l.obs||'')}"></label></div></div>`}
 function brMaj(){const L=[...df.querySelectorAll('.br-l')];let t=0;L.forEach((d,i)=>{const k=d.dataset.brl,v=n=>df.elements[n+k]?.value,m=(+v('q')||0)*(+v('u')||0);t+=m;d.querySelector('.br-lt b').textContent=`Ligne ${i+1}${m?' · '+nf(m)+' FCFA':''}`;d.querySelector('.br-n').hidden=v('a')!=='__n'});
   const e=$('#brtot');if(e)e.textContent=nf(t)+' FCFA';const o=df.elements.provenance?.value;if(o!=null){$('#brqui').textContent=(BR_ORI[o]||'Provenance')+' *';$('#brbc').hidden=o!=='Achat'}}
-function brForm(id){const b=id?S.matieres.find(x=>x.id===id):null;if(id&&!b)return;const p=realProfile(),moi=fullName(p),adm=isAdmin(p),bid=b?.id||'br-'+crypto.randomUUID(),L0=b?.lignes||[];
-  let prochain=Math.max(0,...L0.map(l=>+l.k||0))+1,num=b?.numero||'',be=b?.numeroBe||'',averti='';
+function brForm(id,cde){const b=id?S.matieres.find(x=>x.id===id):null;if(id&&!b)return;const p=realProfile(),moi=fullName(p),adm=isAdmin(p),bid=b?.id||'br-'+crypto.randomUUID(),L0=b?.lignes||[];
+  let prochain=Math.max(0,...(cde?cmdLignes(cde):L0).map(l=>+l.k||0))+1,num=b?.numero||'',be=b?.numeroBe||'',averti='';
   const recus=bc=>cmxBons('BR').filter(x=>x.bcId===bc.id&&x.id!==bid).map(x=>x.numero),bcs=(S.marches||[]).filter(d=>d.type==='bc'&&(d.statut!=='Annulé'||d.id===b?.bcId)).sort((x,y)=>String(y.date||'').localeCompare(String(x.date||'')));
   df.innerHTML=`<h2>${b?'Bordereau de réception '+esc(num):'Nouveau bordereau de réception'}</h2>
    <div class="two">${b&&adm?`<label style="grid-column:1/-1"><span>Numéro (modifiable par le SP seulement)</span><input name="numero" value="${esc(num)}"></label>`:''}
    <label><span>Date de réception *</span><input name="date" type="date" required value="${esc(b?.date||todayStr())}"></label>
-   <label><span>Origine du matériel *</span><select name="provenance" required>${sel(Object.keys(BR_ORI).map(x=>[x,x]),b?.provenance||'','Choisir')}</select></label>
-   <label id="brbc" style="grid-column:1/-1" hidden><span>Bon de commande lié (s'il existe)</span><select name="bcId"><option value="">Aucun</option>${sel(bcs.map(x=>[x.id,`${x.numero||''} · ${x.fournisseur||''} · ${x.objet||''}${recus(x).length?' (déjà reçu : '+recus(x).join(', ')+')':''}`]),b?.bcId||'')}</select></label>
-   <label><span id="brqui">Provenance *</span><input name="tiers" required value="${esc(b?.tiers||'')}"></label>
+   <label><span>Origine du matériel *</span><select name="provenance" required>${sel(Object.keys(BR_ORI).map(x=>[x,x]),b?.provenance||(cde?'Achat':''),'Choisir')}</select></label>
+   <label id="brbc" style="grid-column:1/-1" hidden><span>Bon de commande lié (s'il existe)</span><select name="bcId"><option value="">Aucun</option>${sel(bcs.map(x=>[x.id,`${x.numero||''} · ${x.fournisseur||''} · ${x.objet||''}${recus(x).length?' (déjà reçu : '+recus(x).join(', ')+')':''}`]),b?.bcId||cde?.id||'')}</select></label>
+   <label><span id="brqui">Provenance *</span><input name="tiers" required value="${esc(b?.tiers||cde?.fournisseur||'')}"></label>
    <label><span>N° du bordereau de livraison, facture ou acte</span><input name="reference" value="${esc(b?.reference||'')}"></label>
    <label><span>Livré par (prénom et nom)</span><input name="livreur" value="${esc(b?.livreur||'')}"></label>
    <label><span>Membres de la commission de réception</span><input name="commission" value="${esc(b?.commission||'')}"></label></div>
-   <h3 style="margin:16px 0 8px">Matériel reçu</h3><div id="brl">${(L0.length?L0:[{}]).map(l=>brLigne(l.k||prochain++,l)).join('')}</div>
+   <h3 style="margin:16px 0 8px">Matériel reçu</h3>${cde?`<p class="note">Lignes reprises du bon de commande n° ${esc(cde.numero||'')}, au prix unitaire hors taxes du bon. Comptez et indiquez ce qui est réellement livré ; retirez une ligne qui n'est pas livrée, elle restera à recevoir.</p>`:''}<div id="brl">${(L0.length?L0:cde?cmdLignes(cde):[{}]).map(l=>brLigne(l.k||prochain++,l)).join('')}</div>
    <div class="row between"><button type="button" data-cmx="brplus">+ Ajouter une ligne</button><p style="margin:0">Valeur totale : <b id="brtot"></b></p></div>
    <div class="two" style="margin-top:10px"><label style="grid-column:1/-1"><span>Observations ou réserves</span><textarea name="obs">${esc(b?.obs||'')}</textarea></label></div>
    ${pjChamp({k:'pieces',l:'Bordereau de livraison, facture, acte de don, photos'},b?.pieces)}
@@ -3748,9 +3766,9 @@ function brForm(id){const b=id?S.matieres.find(x=>x.id===id):null;if(id&&!b)retu
       if(aid==='__n'){const des=f['nd'+k]||'',nature=f['nn'+k]||'Consommable';if(!des)return n+'écrivez la désignation du nouvel article.';
         const deja=[...A.filter(x=>x.id!==`${bid}-a${k}`),...neufs].find(x=>cmxNorm(x.designation)===cmxNorm(des)&&x.nature===nature);if(deja)return n+`« ${des} » existe déjà (${deja.code}) : choisissez cet article dans la liste ou regroupez les lignes.`;
         let code=f['nc'+k]||'';if(code&&pris(code))return n+`le code ${code} est déjà utilisé par un autre article.`;a={id:`${bid}-a${k}`,code,designation:des,nature,unite:f['nu'+k]||'',neuf:1};neufs.push(a);if(code)codes.add(code)}
-      if(!a)return n+'article introuvable.';if(!(+f['q'+k]>0))return n+'indiquez la quantité reçue.';if(f['u'+k]===''||!(+f['u'+k]>=0))return n+'indiquez le prix unitaire, ou une valeur estimée.';
+      if(!a)return n+'article introuvable.';if(!(+f['q'+k]>0))return n+'indiquez la quantité reçue, ou retirez la ligne si elle n\'est pas livrée.';if(f['u'+k]===''||!(+f['u'+k]>=0))return n+'indiquez le prix unitaire, ou une valeur estimée.';
       if(L.some(l=>l.articleId===a.id&&l.pu===+f['u'+k]))return n+'même article au même prix qu\'une autre ligne : regroupez les quantités.';
-      L.push({k:+k,articleId:a.id,code:a.code||'',designation:a.designation||'',nature:a.nature||'',unite:a.unite||'',prevu:f['p'+k]===''?'':+f['p'+k],qte:+f['q'+k],pu:+f['u'+k],obs:f['o'+k]||''})}
+      L.push({k:+k,articleId:a.id,code:a.code||'',designation:a.designation||'',nature:a.nature||'',unite:a.unite||'',prevu:f['p'+k]===''?'':+f['p'+k],qte:+f['q'+k],pu:+f['u'+k],obs:f['o'+k]||'',bcDes:f.bcId?f['b'+k]||'':''})}
     if(!L.length)return'Ajoutez au moins un matériel reçu.';
     for(const a of neufs)if(!a.code){a.code=brCode(a.nature,codes);codes.add(a.code);L.filter(l=>l.articleId===a.id).forEach(l=>l.code=a.code)}
     const now=new Date().toISOString(),cree=b?.creeLe||now,an=String(f.date).slice(0,4),bc=f.provenance==='Achat'?bcs.find(x=>x.id===f.bcId):null;
@@ -3802,6 +3820,35 @@ function cmxTabRecep(p){const an=todayStr().slice(0,4),B=cmxBons('BR').filter(b=
    <div class="filters"><label><span>Rechercher</span><input id="brq" type="search" value="${esc(S.cmx.brq||'')}" placeholder="Numéro, fournisseur, donateur, article"></label><label><span>Origine</span><select id="bro">${sel(Object.keys(BR_ORI).map(x=>[x,x]),S.cmx.bro||'','Toutes')}</select></label><label><span>Nature</span><select id="brn">${sel(CM_NATURES.map(x=>[x,x]),S.cmx.brn||'','Toutes')}</select></label></div><div id="brliste">${brListe(p)}</div>`}
 const brFiltre=ev=>{const t=ev.target;if(!S.cmx||!['brq','bro','brn'].includes(t.id))return;S.cmx[t.id]=t.value;const l=$('#brliste');if(l)l.innerHTML=brListe(profile())};
 document.addEventListener('input',brFiltre);document.addEventListener('change',brFiltre);
+
+/* ---------- bons de commande aux fournisseurs (comptabilité des matières) ----------
+   Même registre et même série de numéros que Marchés publics (marches/{type:'bc'}) : jamais deux numérotations.
+   La livraison se suit par les bordereaux de réception liés (bcId) ; chaque ligne reçue garde la désignation commandée (bcDes). */
+const cmdBons=()=>S.marches.filter(d=>d.type==='bc'&&((d.nature||'Fournitures')==='Fournitures'||cmxBons('BR').some(x=>x.bcId===d.id))).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.numero||'').localeCompare(String(a.numero||''),'fr',{numeric:true}));
+/* quantités reçues par désignation commandée ; « autre » = une ligne reçue ne correspond à aucune ligne du bon */
+function cmdRecu(bc){const R=cmxBons('BR').filter(x=>x.bcId===bc.id),D=new Set((bc.lignes||[]).map(l=>cmxNorm(l.des))),m=new Map();let autre=false;
+  for(const b of R)for(const l of b.lignes||[]){const k=[l.bcDes,l.designation].map(x=>cmxNorm(x||'')).find(x=>x&&D.has(x));if(k)m.set(k,cmxQ((m.get(k)||0)+(+l.qte||0)));else autre=true}
+  return{R,m,autre}}
+function cmdReste(bc){const{R,m,autre}=cmdRecu(bc),g=new Map(m),L=(bc.lignes||[]).filter(l=>l.des&&+l.q>0).map(l=>{const k=cmxNorm(l.des),pris=Math.min(+l.q,g.get(k)||0);g.set(k,cmxQ((g.get(k)||0)-pris));return{...l,recu:pris,reste:cmxQ(+l.q-pris)}});return{R,autre,L,fini:L.length>0&&L.every(l=>l.reste<=0)}}
+function cmdEtat(bc){const x=cmdReste(bc);if(bc.statut==='Annulé')return{...x,k:'annule',t:'Annulé',c:'c-gris'};
+  if(!x.R.length)return/Livré|Mandaté/.test(bc.statut||'')?{...x,k:'attente',t:'Livré, bordereau à établir',c:'c-orange'}:{...x,k:'attente',t:'À recevoir',c:'c-bleu'};
+  return x.fini?{...x,k:'recu',t:'Reçu',c:'c-vert'}:x.autre?{...x,k:'partiel',t:'Réception à vérifier',c:'c-orange'}:{...x,k:'partiel',t:'Livraison partielle',c:'c-orange'}}
+/* lignes du bordereau préparées depuis le bon : la quantité reçue reste vide, elle se compte à la livraison */
+function cmdLignes(bc){const A=cmxArt(),L=cmdReste(bc).L.filter(l=>l.reste>0).map((l,i)=>{const a=A.find(x=>cmxNorm(x.designation)===cmxNorm(l.des));return{k:i+1,articleId:a?.id||'',neuf:!a,designation:l.des,unite:l.u||'',prevu:l.reste,pu:l.pu??'',bcDes:l.des}});return L.length?L:[{}]}
+function cmdListe(p){const q=cmxNorm(S.cmx.cmdq||''),ed=mpEcrit(p),rec=cmxEcrit(p),T=cmdBons(),L=T.filter(b=>!q||cmxNorm([b.numero,b.fournisseur,b.objet,b.ligne,...(b.lignes||[]).map(l=>l.des)].join(' ')).includes(q));
+  if(!L.length)return`<p class="note">${T.length?'Aucun bon de commande ne correspond à la recherche.':'Aucun bon de commande.'+(ed?' Pour acheter du matériel ou des fournitures, cliquez sur « + Bon de commande fournisseur ».':'')}</p>`;
+  return`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>N°</th><th>Fournisseur</th><th>Matériel commandé</th><th>Montant TTC</th><th>Livraison</th><th></th></tr></thead><tbody>${L.map(b=>{const X=(b.lignes||[]).filter(l=>l.des),e=cmdEtat(b);return`<tr><td>${fmtD(b.date)}</td><td style="white-space:nowrap"><b>${esc(b.numero||'')}</b></td><td>${esc(b.fournisseur||'')}</td><td>${esc(X.slice(0,2).map(l=>`${l.des} (${nq(l.q)})`).join(', '))}${X.length>2?` et ${X.length-2} autre${X.length>3?'s':''}`:''}</td><td class="num">${nf(mpTtc(b))}</td>
+     <td>${mpTag(e.t,e.c)}${e.k==='partiel'?`<br><span class="muted" style="font-size:12px">${esc(e.L.filter(l=>l.reste>0).slice(0,3).map(l=>`${l.des} : reste ${nq(l.reste)}`).join(' ; '))}</span>`:''}${e.R.length?`<br>${e.R.map(r=>`<button class="sm" type="button" data-cmx="brvoir" data-id="${esc(r.id)}">${esc(r.numero||'')}</button>`).join(' ')}`:''}</td>
+     <td><div class="row" style="gap:4px;flex-wrap:wrap"><button class="sm" type="button" data-mp="bcimp" data-id="${esc(b.id)}">Imprimer</button>${ed?`<button class="sm" type="button" data-mp="bcedit" data-id="${esc(b.id)}">Modifier</button>`:''}${rec&&/attente|partiel/.test(e.k)?`<button class="sm pri" type="button" data-cmx="cmdrecu" data-id="${esc(b.id)}">Recevoir la livraison</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
+function cmxTabCmd(p){
+  if(!mpPeut(p))return'<p class="note">Les bons de commande aux fournisseurs suivent les droits de la rubrique « Marchés publics ». Demandez au SP de vous y ajouter comme agent habilité.</p>';
+  const an=todayStr().slice(0,4),B=cmdBons().filter(b=>String(b.date||'').startsWith(an)&&b.statut!=='Annulé'),E=cmdBons().map(cmdEtat),n=k=>E.filter(e=>e.k===k).length;
+  return`<div class="kpis">${kpiCard('Commandes '+an,String(B.length),nf(B.reduce((s,b)=>s+mpTtc(b),0))+' FCFA TTC','#2370cd','▤')}${kpiCard('À recevoir',String(n('attente')),'Aucun bordereau de réception','#e08a00','↘')}${kpiCard('Livraisons partielles',String(n('partiel')),'Reste à livrer ou à vérifier',n('partiel')?'#c62828':'#2e9d63','!')}</div>
+   ${mpEcrit(p)&&cmxEcrit(p)?'<div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap"><button class="pri sm" type="button" data-cmx="cmdnew">+ Bon de commande fournisseur</button></div>':''}
+   <div class="filters" style="grid-template-columns:minmax(0,1fr)"><label><span>Rechercher</span><input id="cmdq" type="search" value="${esc(S.cmx.cmdq||'')}" placeholder="Numéro, fournisseur, matériel"></label></div><div id="cmdliste">${cmdListe(p)}</div>
+   <p class="muted" style="font-size:14px">Le bon de commande ne fait pas bouger le stock : c'est le bordereau de réception, établi à la livraison, qui fait entrer le matériel. Ces bons sont les mêmes que dans « Marchés publics », avec une seule série de numéros ; le service fait s'y enregistre.</p>`}
+document.addEventListener('input',ev=>{if(ev.target.id==='cmdq'&&S.cmx){S.cmx.cmdq=ev.target.value;const l=$('#cmdliste');if(l)l.innerHTML=cmdListe(profile())}});
+document.addEventListener('change',ev=>{const t=ev.target,x=df.dataset.mpbc&&df.contains(t)&&/^l_des_(\d+)$/.exec(t.name||'');if(!x)return;const u=df.elements['l_u_'+x[1]],a=cmxArt().find(a=>cmxNorm(a.designation)===cmxNorm(t.value));if(a&&u&&!u.value)u.value=a.unite||''});
 
 /* ---------- rubriques « Recettes » et « DST » du menu SUIVI ----------
    Tableaux de bord calculés à partir des registres existants (recouvrements, recettes, chantiers, interventions,
@@ -4478,13 +4525,13 @@ function fiHtml(e){const v=e?.v||{},I=fiImps(e),M={},autres=[],nm=id=>{const u=S
    <div class="fi-obs"><u><b>OBSERVATIONS</b></u> :${lignes(fiAvis(e),6)}</div>
    <div class="fi-visa"><b>Le Maire</b><br><span>(visa et cachet)</span></div>
    <p class="fi-pied">Chaque service imputé renseigne son traitement dans la plateforme (Suivi des tâches). Chaque service ou responsable qui termine sa tâche transmet le dossier au service ou agent compétent pour la suite. Le circuit du dossier est suivi sur la fiche du courrier.</p></div>`}
-function fiImprimer(id,tour){let e=id?S.entrees.find(x=>x.id===id):null;if(e&&tour!=null){const t=courImps(e)[+tour];if(t)e={...e,v:{...e.v,type_imputation:'',service_impute:'',responsable:'',date_imputation:'',echeance:'',instruction:'',...t.v},coimp:t.coimp,imps:courImps(e).slice(0,+tour)}}cmImprimer(fiHtml(e),'a4')}
+function fiImprimer(id,tour){let e=id?S.entrees.find(x=>x.id===id):null;if(e&&tour!=null){const t=courImps(e)[+tour];if(t)e={...e,v:{...e.v,type_imputation:'',service_impute:'',responsable:'',date_imputation:'',echeance:'',instruction:'',...t.v},coimp:t.coimp,imps:courImps(e).slice(0,+tour)}}cmImprimer(fiHtml(e&&courNorm(e)),'a4')}
 const fiAvis=e=>courImps(e).flatMap(t=>courAvisListe(t).filter(a=>a.n).map(a=>`Avis de ${courNom(a.resp)||div(a.svc)?.nom||''} (${fmtD(String(a.n.d).slice(0,10))}) : ${String(a.n.txt).replace(/\s+/g,' ').slice(0,260)}${String(a.n.txt).length>260?'…':''}`)).slice(-3).join('\n');
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fi]');if(!b)return;ev.preventDefault();
   if(b.dataset.fi==='imprimer')fiImprimer(b.dataset.id||'',b.dataset.tour);else if(b.dataset.fi==='reimputer'){courImputer(b.dataset.id)}});
 /* boutons dans la fiche du courrier */
 function fiBoutons(e){if(!e||e.registreId!=='courrier'||e.v?.type!=='Arrivée')return'';const p=profile(),imp=courImpute(e);
-  return`<div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap">${imp?`<button type="button" class="sm" data-fi="imprimer" data-id="${esc(e.id)}">Imprimer la fiche d'imputation</button>`:''}${courPeutImputer(p)&&S.db?`<button type="button" class="sm ${imp?'':'pri'}" data-fi="reimputer" data-id="${esc(e.id)}">${imp?'Corriger ou ajouter un service':'Imputer'}</button>${imp?`<button type="button" class="sm ${courRetour(e)?'pri':''}" data-cour="reimputer" data-id="${esc(e.id)}">Réimputer</button>`:''}`:''}</div>`}
+  return`<div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap">${imp?`<button type="button" class="sm" data-fi="imprimer" data-id="${esc(e.id)}">Imprimer la fiche d'imputation</button>`:''}${courPeutImputer(p)&&S.db?`<button type="button" class="sm ${imp?'':'pri'}" data-fi="reimputer" data-id="${esc(e.id)}">${imp?'Imputer aussi à un autre service':'Imputer'}</button>${imp?`<button type="button" class="sm ${courRetour(e)?'pri':''}" data-cour="reimputer" data-id="${esc(e.id)}">Réimputer</button>`:''}`:''}</div>`}
 async function migrCirc2(){
   if(S.migrCi2||S.params.migrCirc2||!S.params.migrCirc||!S.paramsOk||!S.loaded.registres||!isAdmin(realProfile()))return;const r=reg('courrier');if(!r||!champs(r).find(f=>f.k==='numero')?.auto)return;
   if(!champs(r).some(f=>f.k==='date_imputation'))return;S.migrCi2=true;
@@ -4497,23 +4544,47 @@ async function migrCirc2(){
    Le service et le responsable principaux restent sur le courrier ; chaque service associé reçoit une tâche
    dans le registre central des tâches imputées (origine Bureau du courrier), liée au courrier. */
 function coimpOpts(svc){if(!svc)return'<option value="">Choisir d\'abord le service</option>';const A=S.users.filter(u=>u.statut!=='suspendu'),L=A.filter(u=>u.divisionId===svc);const sd=div(svc);if(sd&&/\bCOS\b|^cos$|orientation strat/i.test(sd.id+' '+(sd.sigle||'')+' '+(sd.nom||'')))for(const u of A)if(u.roleCode==='SP_COS'&&!L.includes(u))L.push(u);if(sd&&/^sm$|secr[ée]tariat municipal/i.test(sd.id+' '+(sd.nom||'')))for(const u of A)if(u.roleCode==='SM'&&!L.includes(u))L.push(u);return'<option value="">À désigner</option>'+L.map(u=>`<option value="${esc(u.id)}">${esc(fullName(u)+(u.fonction?' · '+u.fonction:''))}</option>`).join('')}
-function coimpLigne(){const D=sortDivs().map(d=>`<option value="${esc(d.id)}">${esc(d.nom)}</option>`).join('');return`<div class="row coimp-l" style="gap:8px;align-items:flex-end;margin:6px 0;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:200px"><span>Service associé</span><select data-ci="svc"><option value="">Choisir</option>${D}</select></label><label style="margin:0;flex:1;min-width:200px"><span>Responsable</span><select data-ci="resp">${coimpOpts('')}</select></label><label style="margin:0;min-width:150px"><span>Imputation</span><select data-ci="typ">${FI_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><button type="button" class="sm" data-ci="moins">Retirer</button></div>`}
-function coimpForm(e,re){const deja=re?[]:S.entrees.filter(x=>(e.coimp||[]).some(c=>c.tache===x.id));
-  const z=df.querySelector('#ferr');if(!z)return;z.insertAdjacentHTML('beforebegin',`<div class="card coimp" style="margin:10px 0;padding:10px 12px"><b>Imputé aussi à d'autres services (co-imputation)</b><p class="muted" style="font-size:13px;margin:2px 0 6px">Le service et le responsable ci-dessus sont les principaux. Chaque service associé reçoit sa propre tâche, avec les mêmes instructions et le même délai, et la renseigne de son côté.</p>
-   ${deja.length?`<p style="font-size:14px;margin:4px 0">Déjà associés : ${deja.map(x=>esc((div(x.v?.service)?.nom||'')+(x.v?.responsable?' ('+fullName(S.users.find(u=>u.id===x.v.responsable))+')':''))).join(' ; ')}</p>`:''}
-   <div id="coimpL"></div><button type="button" class="sm" data-ci="plus">+ Ajouter un service</button></div>`)}
-async function coimpCreer(e){const L=[...df.querySelectorAll('.coimp-l')].map(l=>({svc:l.querySelector('[data-ci=svc]').value,resp:l.querySelector('[data-ci=resp]').value,typ:l.querySelector('[data-ci=typ]')?.value||'Pour exécution'})).filter(x=>x.svc);if(!L.length)return 0;
-  const ri=reg('instructions'),c=e;if(!ri)return 0;const now=new Date().toISOString(),qui=fullName(realProfile()),an=todayStr().slice(0,4),pre=(ri.prefixe||'INS')+'-'+an+'-';
+/* ---------- double, triple imputation (2026-12-28) : lignes toujours visibles, au Cabinet, pour les courriers arrivés
+   (registre courrier : le service principal est sur la fiche) et pour le courrier du Cabinet (correspondances_maire : toutes les lignes sont ici) ---------- */
+const COIMP_CAB='correspondances_maire';
+const courNorm=e=>e?.registreId!==COIMP_CAB?e:{...e,v:{...e.v,date:e.v?.date_reception,correspondant:e.v?.expediteur,libelle:e.v?.objet,instruction:e.v?.orientation,service_impute:'',responsable:'',date_imputation:(e.coimp||[]).map(c=>c.le).filter(Boolean).sort().pop()||''}};
+function coimpLigne(libre){const D=sortDivs().map(d=>`<option value="${esc(d.id)}">${esc(d.nom)}</option>`).join(''),ty=df.elements.v_type_imputation?.value||'Pour exécution';
+  return`<div class="row coimp-l" style="gap:8px;align-items:flex-end;margin:8px 0;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:180px"><span data-ci-n></span><select data-ci="svc"><option value="">Aucun</option>${D}</select></label><label style="margin:0;flex:1;min-width:180px"><span>Responsable</span><select data-ci="resp">${coimpOpts('')}</select></label><label style="margin:0;min-width:150px"><span>Imputation</span><select data-ci="typ">${FI_TYPES.map(t=>`<option${t===ty?' selected':''}>${t}</option>`).join('')}</select></label>${libre?'<button type="button" class="sm" data-ci="moins">Retirer</button>':''}</div>`}
+function coimpNums(){const z=df.querySelector('.coimp');if(!z)return;let n=+z.dataset.deb;z.querySelectorAll('[data-ci-n]').forEach(x=>{x.textContent=(n===1?'1er':n+'e')+' service imputé';n++})}
+function coimpForm(e,re){const cab=(e?.registreId||COIMP_CAB)===COIMP_CAB,deja=re?[]:(e?.coimp||[]),deb=deja.length+(cab?1:2),lignes=Math.max(1,4-deb);
+  const ancre=df.elements[cab?'v_orientation':'v_instruction']?.closest('label')||df.querySelector('#ferr');if(!ancre)return;
+  const h=`<div class="card coimp" data-deb="${deb}"${cab?' data-sik="v_type" data-siv="Arrivée"':''} style="grid-column:1/-1;margin:4px 0;padding:10px 12px;border-left:4px solid #1a86c8"><b>${cab?'Imputation : un, deux ou trois services':'Double ou triple imputation'}</b><p class="muted" style="font-size:13px;margin:2px 0 6px">${cab?'Chaque service choisi':'À remplir si le Maire impute aussi à un 2e ou à un 3e service ; laissez « Aucun » sinon. Chaque service'} reçoit sa propre tâche, avec les mêmes instructions et le même délai, et la renseigne de son côté.</p>
+   ${deja.length?`<p style="font-size:14px;margin:4px 0">Déjà imputé ${cab?'':'aussi '}à : ${deja.map(c=>esc((div(c.service)?.nom||'')+(c.responsable?' ('+courNom(c.responsable)+')':''))).join(' ; ')}</p>`:''}
+   <div id="coimpL">${Array.from({length:lignes},()=>coimpLigne()).join('')}</div><button type="button" class="sm" data-ci="plus">+ Ajouter un autre service</button></div>`;
+  ancre.insertAdjacentHTML(cab?'afterend':'beforebegin',h);coimpNums();applySi()}
+const coimpLu=()=>{const z=df.querySelector('.coimp');return!z||z.hidden?[]:[...z.querySelectorAll('.coimp-l')].map(l=>({svc:l.querySelector('[data-ci=svc]').value,resp:l.querySelector('[data-ci=resp]').value,typ:l.querySelector('[data-ci=typ]').value})).filter(x=>x.svc)};
+/* contrôle avant d'enregistrer : rien n'est écrit si une ligne est incohérente */
+function coimpErreur(d,deja){const L=coimpLu();if(!L.length)return'';const cab=!df.elements.v_service_impute,vus=new Set((deja||[]).map(c=>c.service+'/'+(c.responsable||'')));
+  if(!cab){if(!d.v_service_impute)return'Choisissez d\'abord le service imputé principal, puis le 2e et le 3e.';vus.add(d.v_service_impute+'/'+(d.v_responsable||''))}
+  if(cab&&(!d.v_orientation||!d.v_echeance))return'Pour imputer ce courrier, renseignez l\'instruction du Maire et le délai de réponse.';
+  for(const x of L){const k=x.svc+'/'+x.resp;if(vus.has(k))return`${div(x.svc)?.nom||'Ce service'} est choisi deux fois avec le même responsable.`;vus.add(k)}return''}
+/* « Modifier » un courrier arrivé et formulaires du courrier du Cabinet : mêmes lignes */
+function coimpBrancher(rid,id){const p=profile(),e=id?S.entrees.find(x=>x.id===id):null;if(!courPeutImputer(p))return;
+  if(rid==='courrier'){if(!e||e.v?.type!=='Arrivée')return}else if(rid!==COIMP_CAB||!df.elements.v_type)return;
+  coimpForm(e||{registreId:rid});const o=onSave;onSave=async d=>{const c=e?S.entrees.find(x=>x.id===id)||e:null,er=coimpErreur(d,c?.coimp);if(er)return er;const n0=coimpLu().length;let neuf=null,r;
+    if(n0&&rid===COIMP_CAB&&d.v_statut==='Reçue'&&[...(df.elements.v_statut?.options||[])].some(x=>x.value==='Orientée'))d.v_statut='Orientée';
+    S.entCree=null;S.entPlus=nv=>{neuf={...c,v:nv};return{}};try{r=await o(d)}finally{S.entPlus=null}
+    if(r===true&&n0){neuf=neuf||S.entCree;try{const n=await coimpCreer(neuf);toast(`Courrier enregistré et imputé à ${n} service(s)`)}catch(x){toast('Le courrier est enregistré, mais pas son imputation : '+(x?.message||'erreur'),9000)}}return r}}
+/* fiche du courrier du Cabinet : services imputés et leur traitement */
+function cabImpHtml(e){const L=e.coimp||[],p=profile();if(e.v?.type!=='Arrivée')return'';const ok=S.db&&courPeutImputer(p)&&canEditE(p,e),ri=reg('instructions');
+  return`<div class="row" style="gap:6px;margin:0 0 10px;flex-wrap:wrap">${L.length?`<button type="button" class="sm" data-fi="imprimer" data-id="${esc(e.id)}">Imprimer la fiche d'imputation</button>`:''}${ok?`<button type="button" class="sm ${L.length?'':'pri'}" data-ci="ouvrir" data-id="${esc(e.id)}">${L.length?'Imputer aussi à un autre service':'Imputer à un, deux ou trois services'}</button>`:''}</div>${L.length?`<div class="card" style="margin:0 0 12px;padding:10px 12px;font-size:14px;border-left:4px solid #1f8a4c"><b>Imputé à ${L.length} service${L.length>1?'s':''} : traitement</b><ul style="margin:6px 0 0;padding-inline-start:18px">${L.map(c=>courTrtHtml(S.entrees.find(x=>x.id===c.tache),ri,`${esc(div(c.service)?.nom||'')}${c.responsable?' · '+esc(courNom(c.responsable)):''} (${esc(String(c.type||'').toLowerCase())})`)).join('')}</ul></div>`:''}`}
+async function coimpCreer(e){const L=coimpLu();if(!L.length)return 0;
+  const ri=reg('instructions'),c=courNorm(e);if(!ri)throw new Error('registre des tâches introuvable');const now=new Date().toISOString(),qui=fullName(realProfile()),an=todayStr().slice(0,4),pre=(ri.prefixe||'INS')+'-'+an+'-';
   let max=S.entrees.filter(x=>x.registreId===ri.id&&String(x.ref||'').startsWith(pre)).reduce((m,x)=>Math.max(m,+String(x.ref).slice(pre.length)||0),0);const faits=[];
-  for(const x of L){const v={};for(const f of champs(ri))v[f.k]='';Object.assign(v,{date_reception:c.v?.date||todayStr(),origine:(champs(ri).find(f=>f.k==='origine')?.o||[]).includes('Bureau du Courrier')?'Bureau du Courrier':'Cabinet du Maire',
+  for(const x of L){const v={};for(const f of champs(ri))v[f.k]='';Object.assign(v,{date_reception:c.v?.date||todayStr(),origine:(champs(ri).find(f=>f.k==='origine')?.o||[]).includes('Bureau du Courrier')&&c.registreId!=='correspondances_maire'?'Bureau du Courrier':'Cabinet du Maire',
       objet:`${x.typ} · Courrier n° ${c.v?.numero||''} de ${c.v?.correspondant||''} : ${c.v?.libelle||''}${c.v?.instruction?'\nInstructions du Maire : '+c.v.instruction:''}`,service:x.svc,responsable:x.resp,date_imputation:c.v?.date_imputation||todayStr(),echeance:c.v?.echeance||'',priorite:c.v?.urgent==='Oui'?'Haute':'Normale',statut:'Imputé',
       pieces:`Fiche d'imputation n° ${c.v?.num_imputation||''} (co-imputation)`});
-    const r=await S.db.collection('entrees').add({registreId:ri.id,ref:pre+String(++max).padStart(4,'0'),serviceId:x.svc,bureauId:'',v,lien:{courrier:c.id},pjc:pjCourrier(S.entrees.find(y=>y.id===c.id)||c),typeImp:x.typ,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Co-imputation du courrier n° '+(c.v?.numero||'')}]});faits.push({service:x.svc,responsable:x.resp,type:x.typ,tache:r.id})}
-  await S.db.doc('entrees/'+c.id).update({coimp:[...(c.coimp||[]),...faits],majLe:now}).catch(()=>{});
+    const r=await S.db.collection('entrees').add({registreId:ri.id,ref:pre+String(++max).padStart(4,'0'),serviceId:x.svc,bureauId:'',v,lien:{courrier:c.id},pjc:pjCourrier(S.entrees.find(y=>y.id===c.id)||c),typeImp:x.typ,creeLe:now,creePar:qui,creeParId:S.meId,majLe:now,majPar:qui,hist:[{d:now,qui,txt:'Co-imputation du courrier n° '+(c.v?.numero||'')}]});faits.push({service:x.svc,responsable:x.resp,type:x.typ,tache:r.id,le:todayStr()})}
+  await S.db.doc('entrees/'+c.id).update({coimp:[...(c.coimp||[]),...faits],majLe:now});
   await log('Création','Courrier',`Co-imputation du courrier n° ${c.v?.numero||''} à ${faits.length} service(s)`);return faits.length}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ci]');if(!b||b.tagName==='SELECT')return;ev.preventDefault();
-  if(b.dataset.ci==='plus')$('#coimpL')?.insertAdjacentHTML('beforeend',coimpLigne());else if(b.dataset.ci==='moins')b.closest('.coimp-l')?.remove()});
-document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset?.ci==='svc'){const r=t.closest('.coimp-l')?.querySelector('[data-ci=resp]');if(r)r.innerHTML=coimpOpts(t.value)}});
+  if(b.dataset.ci==='plus')$('#coimpL')?.insertAdjacentHTML('beforeend',coimpLigne(1));else if(b.dataset.ci==='moins')b.closest('.coimp-l')?.remove();else if(b.dataset.ci==='ouvrir'){S.cb.svc=courCab()?.id||S.cb.svc;formEntree('correspondances_maire',b.dataset.id);setTimeout(()=>df.querySelector('.coimp')?.scrollIntoView({block:'center'}),60);return}else return;coimpNums()});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset?.ci==='typ')t.dataset.choisi=1;if(t.name==='v_type_imputation'&&t.value)df.querySelectorAll('.coimp-l [data-ci=typ]:not([data-choisi])').forEach(x=>{x.value=t.value});if(t.dataset?.ci==='svc'){const r=t.closest('.coimp-l')?.querySelector('[data-ci=resp]');if(r)r.innerHTML=coimpOpts(t.value)}});
 
 /* ---------- Réimputation du courrier (2026-12-23) ----------
    Le Maire demande d'abord un avis (« Pour avis ») : le dossier revient au Cabinet avec l'avis du service, puis l'Assistante du Maire
@@ -4605,9 +4676,9 @@ function courTrtHtml(t,r,titre){if(!t)return`<li><b>${titre}</b> : suivi non acc
    ${N.length?`<ul style="margin:2px 0 0;padding-inline-start:18px">${N.map(x=>`<li>${esc(fmt(x.d))} · ${esc(x.qui)} · <b>${esc(x.type)}</b> : ${esc(x.txt)}${pjNote(x)}</li>`).join('')}</ul>`:(!st||/imput|enregistr/i.test(st))&&!av?' <span class="muted">aucun traitement renseigné pour le moment</span>':''}</li>`}
 function courTraitement(e){const v=e.v||{},nm=id=>{const u=S.users.find(x=>x.id===id);return u?fullName(u):''},ri=reg('instructions');
   const L=[courTrtHtml(e,reg('courrier'),`${esc(div(v.service_impute)?.nom||'Service imputé')}${v.responsable?' · '+esc(nm(v.responsable)):''}`)];
-  for(const c of (Array.isArray(e.coimp)?e.coimp:[]))L.push(courTrtHtml(S.entrees.find(x=>x.id===c.tache),ri,`${esc(div(c.service)?.nom||c.service||'')}${c.responsable?' · '+esc(nm(c.responsable)):''} (service associé)`));
+  for(const c of (Array.isArray(e.coimp)?e.coimp:[]))L.push(courTrtHtml(S.entrees.find(x=>x.id===c.tache),ri,`${esc(div(c.service)?.nom||c.service||'')}${c.responsable?' · '+esc(nm(c.responsable)):''} (service associé, ${esc(String(c.type||'Pour exécution').toLowerCase())})`));
   return`<p style="margin:8px 0 2px"><b>Traitement par le ou les responsables</b></p><ul style="margin:0;padding-inline-start:18px">${L.join('')}</ul>`}
-{const v0=voirEntree;voirEntree=function(id){v0(id);const e=S.entrees.find(x=>x.id===id),h=courImpHtml(e);if(h)df.querySelector('h2+p')?.insertAdjacentHTML('afterend',h)}}
+{const v0=voirEntree;voirEntree=function(id){v0(id);const e=S.entrees.find(x=>x.id===id),h=e?.registreId==='correspondances_maire'?cabImpHtml(e):courImpHtml(e);if(h)df.querySelector('h2+p')?.insertAdjacentHTML('afterend',h)}}
 /* ---------- Circuit du courrier arrivée : Bureau du courrier (enregistrement, numéro) → Cabinet (Assistante du Maire : imputation après lecture du Maire) ----------
    Un seul enregistrement dans le registre du courrier : le Bureau du courrier saisit les références, le Cabinet complète l'imputation. */
 const COUR_IMP=['num_imputation','date_imputation','service_impute','responsable','type_imputation','instruction','echeance','avancement','urgent'];
@@ -4618,7 +4689,7 @@ function courAImputer(){const r=reg('courrier');if(!r)return[];return S.entrees.
 function courBloc(p){const r=reg('courrier');if(!r||!courPeutImputer(p))return'';const L=courAImputer(),t=todayStr(),ok=!!S.db;
   const j=e=>{const d=String(e.v?.date||e.creeLe||'').slice(0,10);return d?Math.max(0,Math.round((Date.parse(t)-Date.parse(d))/864e5)):0};
   return`<div class="card cour-imp"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0 0 6px;font-size:18px">Courriers arrivés à imputer <span class="tag ${L.length?'c-orange':'c-vert'}">${L.length}</span></h2><button type="button" class="sm" data-fi="imprimer">Fiche d'imputation vierge</button></div>
-   <p class="muted" style="font-size:14px;margin:0 0 8px">Chaque courrier est enregistré par le Bureau du courrier sous un numéro automatique (numéro du dossier). Il reste en attente d'imputation : service, responsable et instruction. Après lecture du Maire, l'Assistante du Maire renseigne l'imputation et le délai ; le dossier part alors dans le suivi des tâches du ou des responsables concernés.</p>
+   <p class="muted" style="font-size:14px;margin:0 0 8px">Chaque courrier est enregistré par le Bureau du courrier sous un numéro automatique (numéro du dossier). Il reste en attente d'imputation : service, responsable et instruction. Après lecture du Maire, l'Assistante du Maire renseigne l'imputation (un, deux, trois services ou plus) et le délai ; le dossier part alors dans le suivi des tâches du ou des responsables concernés.</p>
    ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>N° du courrier</th><th>Arrivé le</th><th>Expéditeur</th><th>Libellé</th><th>Nature</th><th>Situation</th><th></th></tr></thead><tbody>${L.map(e=>{const n=j(e);return`<tr><td><b>${esc(e.v?.numero||e.ref||'')}</b></td><td>${fmtD(e.v?.date)}</td><td>${esc(e.v?.correspondant||'')}</td><td>${esc(String(e.v?.libelle||'').slice(0,140))}${e.v?.urgent==='Oui'?' <span class="tag c-rouge">Urgent</span>':''}</td><td>${esc(e.v?.nature||'')}</td><td style="font-size:13px;min-width:220px">Enregistré par le Bureau du courrier au numéro <b>${esc(e.v?.numero||e.ref||'')}</b>.<br>En attente d'imputation : service, responsable et instruction. ${n>1?`<span class="tag c-rouge">${n} jours</span>`:n===1?'<span class="tag c-orange">1 jour</span>':'<span class="tag">Aujourd\'hui</span>'}</td><td><div class="row" style="gap:4px">${ok?`<button class="sm pri" type="button" data-cour="imputer" data-id="${esc(e.id)}">Imputer</button>`:''}<button class="sm" data-a="voirentree" data-id="${esc(e.id)}">Voir</button>${pjMarque(e)}</div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">Aucun courrier en attente d\'imputation.</p>'}</div>`}
 function courImputer(id,re){const r=reg('courrier'),e=S.entrees.find(x=>x.id===id);if(!r||!e)return;
   S.cb.svc=courCab()?.id||S.cb.svc;S.courImp=1;try{formEntree('courrier',id)}finally{S.courImp=0}const el=df.elements;
@@ -4634,6 +4705,7 @@ function courImputer(id,re){const r=reg('courrier'),e=S.entrees.find(x=>x.id===i
   const ni=el.v_num_imputation;if(ni&&!ni.value){const f=champs(r).find(x=>x.k==='num_imputation');if(f)ni.value=autoNext(r,f,{...e.v,type:'Arrivée'})}
   coimpForm(e,re);{const o=onSave;onSave=async d=>{let neuf=null,r;
     S.entPlus=(nv,hi,now,qui)=>{const c=S.entrees.find(x=>x.id===id)||e,plus=re?{imps:[...courImps(c),courTour(c,now,qui)],notes:[],coimp:[],avancement:null,difficulte:false,hist:[...hi.slice(0,-1),{d:now,qui,txt:`Réimputation ${String(nv.type_imputation||'').toLowerCase()} : ${div(nv.service_impute)?.nom||''}${nv.responsable?' ('+courNom(nv.responsable)+')':''}, après ${String(c.v?.type_imputation||'Pour exécution').toLowerCase()}`}]}:{};neuf={...c,v:nv,coimp:re?[]:c.coimp};return plus};
+    {const er=coimpErreur(d);if(er){S.entPlus=null;return er}}
     try{r=await o(d)}finally{S.entPlus=null}
     if(r===true){if(re){toast('Courrier réimputé');await log('Modification','Courrier',`Réimputation du courrier n° ${neuf?.v?.numero||''} ${String(neuf?.v?.type_imputation||'').toLowerCase()}`)}
       try{const n=await coimpCreer(neuf||e);if(n)toast(`Courrier ${re?'réimputé':'imputé'}, et à ${n} service(s) associé(s)`)}catch(x){toast('Co-imputation : '+(x?.message||'erreur'))}}return r}}
@@ -5279,7 +5351,7 @@ function autoFix(r,e,nv){
     if(e&&!adm){nv[f.k]=e.v?.[f.k]||autoNext(r,f,nv)}else if(!e&&!adm){nv[f.k]=autoNext(r,f,nv)}else if(!nv[f.k])nv[f.k]=autoNext(r,f,nv)}
 }
 function formEntree(rid,id){
-  formEntree0(rid,id);const r=reg(rid);if(!r)return;agentsFiltres(r);if(rid==='courrier'&&!S.courImp)setTimeout(()=>courFormBureau(id),0);const A=champs(r).filter(f=>f.auto);if(!A.length)return;
+  formEntree0(rid,id);const r=reg(rid);if(!r)return;agentsFiltres(r);if(rid==='courrier'&&!S.courImp)setTimeout(()=>courFormBureau(id),0);if(!S.courImp)coimpBrancher(rid,id);const A=champs(r).filter(f=>f.auto);if(!A.length)return;
   const adm=isAdmin(realProfile()),el=df.elements,e=id?S.entrees.find(x=>x.id===id):null;
   const vals=()=>{const v={};for(const f of champs(r)){const i=el['v_'+f.k];if(i)v[f.k]=i.value}return v};
   const maj=()=>{if(e)return;const v=vals();for(const f of A){const i=el['v_'+f.k];if(i&&autoOk(f,v))i.value=autoNext(r,f,v)}};
@@ -5780,6 +5852,45 @@ async function saveReg(b){
 
 /* ---------- formulaires ---------- */
 const dlg=$('#dlg'),df=$('#dform');
+/* ---------- « Voir » un courrier avec fichier joint : écran partagé en deux, la fiche d'un côté, le fichier de l'autre (2026-12-28) ---------- */
+const VUE_REGS=['courrier','correspondances_maire','audiences','agenda'];
+function vueVide(){const v=document.getElementById('dvue');if(v){if(v._url)URL.revokeObjectURL(v._url);v._doc?.destroy?.();v.remove()}}
+function vueFerme(){df._vue=null;vueVide();dlg.classList.remove('partage')}
+function vueMontre(id,nom){const L=df._vueL||[];vueVide();const v=document.createElement('aside');v.id='dvue';v.setAttribute('aria-label','Fichier joint');
+  v.innerHTML=`<div class="apbar"><strong class="aptitre"></strong><span class="appages"></span><button class="sm" type="button" data-apimp>🖨 Imprimer</button><button class="sm" type="button" data-vue="plein">Plein écran</button><a class="btn sm" id="cm-ap-dl" href="#" download>Télécharger</a></div>${L.length>1?`<div class="apongl">${L.map((x,i)=>`<button class="sm" type="button" data-vue="${esc(x.id)}" data-n="${esc(pjNom(x,i))}" aria-pressed="${x.id===id}">${esc(pjNom(x,i))}</button>`).join('')}</div>`:''}<div class="apcorps" tabindex="0"><p style="color:#fff">Chargement du document…</p></div>`;
+  v.querySelector('.aptitre').textContent=nom||'Fichier joint';v._id=id;v._nom=nom;dlg.appendChild(v);
+  (async()=>{let u='';try{u=await CM.assets.lien(id)}catch(e){}if(!document.body.contains(v))return;
+    if(u)apercuDans(v,u,nom);else{v.querySelector('.apcorps').innerHTML='<p style="color:#fff">Fichier absent du serveur, connexion coupée ou accès non autorisé.</p>'}})()}
+function vueOuvre(e){const L=e&&(VUE_REGS.includes(e.registreId)||e.lien?.courrier)?pjTous(e):[];if(!L.length)return vueFerme();
+  df._vue=df.firstElementChild;df._vueL=L;dlg.classList.add('partage');df.scrollTop=0;vueMontre(L[0].id,pjNom(L[0],0))}
+const vueActive=x=>dlg.classList.contains('partage')&&!!x.closest('#dform');
+new MutationObserver(()=>{if(df._vue&&!df.contains(df._vue))vueFerme()}).observe(df,{childList:true});
+dlg.addEventListener('close',vueFerme);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-vue]');if(!b)return;ev.preventDefault();const v=document.getElementById('dvue');
+  if(b.dataset.vue==='plein'){if(v)CM.assets.lien(v._id).then(u=>{if(u)apercu(u,v._nom)}).catch(()=>{})}else vueMontre(b.dataset.vue,b.dataset.n)});
+{const v5=voirEntree;voirEntree=function(id){v5(id);vueOuvre(S.entrees.find(x=>x.id===id))}}
+
+/* Imprimer le fichier joint tel quel (copie de l'archive) : une page du document par feuille, sans mention ajoutée */
+let apImpU=[];
+async function apercuImprime(v,b){if(!v?._url){toast('Le document n\'est pas encore chargé.');return}
+  if(!v._doc&&!v._img){toast('Ce type de fichier ne s\'imprime pas d\'ici : utilisez « Télécharger », puis imprimez-le depuis Word ou Excel.',6000);return}
+  const t0=b.textContent;b.disabled=true;const U=[];
+  try{let paysage=false;
+    if(v._img){U.push(v._url);const im=v.querySelector('.apimg');await im.decode().catch(()=>{});paysage=im.naturalWidth>im.naturalHeight*1.05}
+    else for(let i=1;i<=v._doc.numPages;i++){b.textContent=`Page ${i} / ${v._doc.numPages}…`;const pg=await v._doc.getPage(i),z=pg.getViewport({scale:1});if(i===1)paysage=z.width>z.height*1.05;
+      const vp=pg.getViewport({scale:Math.min(2340/Math.max(z.width,z.height),4)}),c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+      await pg.render({canvasContext:c.getContext('2d'),viewport:vp,intent:'print'}).promise;const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));c.width=c.height=0;if(!bl)throw new Error('mémoire insuffisante');U.push(URL.createObjectURL(bl))}
+    let w=$('#cmprint');if(!w){w=document.createElement('div');w.id='cmprint';document.body.appendChild(w)}
+    let s=$('#cmpage');if(!s){s=document.createElement('style');s.id='cmpage';document.head.appendChild(s)}
+    s.textContent=`@page{size:A4 ${paysage?'landscape':'portrait'};margin:5mm}`;w.className='f-doc';w.style.setProperty('--ph',paysage?'198mm':'285mm');w.innerHTML='';
+    for(const u of U){const im=new Image();im.src=u;im.alt='';await im.decode();w.appendChild(im)}
+    apImpU.forEach(u=>URL.revokeObjectURL(u));apImpU=v._img?[]:U;
+    document.body.classList.add('cmimp');const fin=()=>{document.body.classList.remove('cmimp');removeEventListener('afterprint',fin)};addEventListener('afterprint',fin);
+    await new Promise(r=>setTimeout(r,120));window.print();
+  }catch(e){if(!v._img)U.forEach(u=>URL.revokeObjectURL(u));toast('Impression impossible : '+(e?.message||'erreur')+'. Utilisez « Télécharger ».',6000)}
+  finally{b.disabled=false;b.textContent=t0}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-apimp]');if(!b)return;ev.preventDefault();apercuImprime(b.closest('#cm-apercu,#dvue'),b)});
+
 function field(f,v){
   if(f.t==='h')return`<h3 style="grid-column:1/-1;margin:14px 0 0">${f.l}</h3>`;
   const val=v[f.k];if(f.t==='files')return pjChamp(f,val);
